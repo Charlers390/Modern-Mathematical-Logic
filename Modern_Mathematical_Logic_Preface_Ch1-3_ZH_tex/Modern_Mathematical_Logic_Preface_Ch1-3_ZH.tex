@@ -1,0 +1,3148 @@
+%!TEX program = lualatex
+\documentclass[11pt, a4paper, oneside, openany]{book}
+
+% ==================== 字体与中文支持 (LuaLaTeX) ====================
+\usepackage{fontspec}
+\usepackage[provide=*]{babel}
+\babelprovide[import, main]{chinese}
+
+\setmainfont{Noto Serif CJK SC}[AutoFakeSlant=0.18]
+\setsansfont{Noto Sans CJK SC}
+\setmonofont{Noto Sans Mono CJK SC}
+\newfontfamily\latinextfont{DejaVu Serif}
+
+% ==================== 页面与版式 ====================
+\usepackage[
+  a4paper,
+  top=2.5cm,
+  bottom=2.5cm,
+  left=2.6cm,
+  right=2.6cm,
+  headheight=15pt
+]{geometry}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{fancyhdr}
+
+% ==================== 配色方案 (Oxford Navy & Burgundy) ====================
+\definecolor{oupnavy}{HTML}{1B365D}
+\definecolor{oupburgundy}{HTML}{7A203A}
+\definecolor{oupslate}{HTML}{4A5568}
+\definecolor{ouprule}{HTML}{CBD5E0}
+\definecolor{oupbg}{HTML}{F7F9FC}
+
+% ==================== 数学与定理环境 ====================
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{bm}
+
+\newtheoremstyle{oupthm}%
+  {8pt}{8pt}{\normalfont}{}%
+  {\bfseries\color{oupnavy}}{}{0.6em}%
+  {\thmname{#1}\thmnumber{ #2}\thmnote{（#3）}}
+
+\newtheoremstyle{oupdef}%
+  {8pt}{8pt}{\normalfont}{}%
+  {\bfseries\color{oupburgundy}}{}{0.6em}%
+  {\thmname{#1}\thmnumber{ #2}\thmnote{（#3）}}
+
+\theoremstyle{oupthm}
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+
+\theoremstyle{oupdef}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{notation}[theorem]{记号}
+\newtheorem{example}[theorem]{例}
+\newtheorem{hope}[theorem]{期望}
+
+\renewcommand{\proofname}{\textbf{\color{oupnavy}证明}}
+\renewcommand{\qedsymbol}{\ensuremath{\square}}
+
+% ==================== 章节标题样式 (纯原生 LaTeX) ====================
+\makeatletter
+\def\@makechapterhead#1{%
+  \vspace*{10\p@}%
+  {\parindent \z@ \raggedright \normalfont\sffamily
+    \ifnum \c@secnumdepth >\m@ne
+      \if@mainmatter
+        {\fontsize{13}{15}\selectfont\bfseries\color{oupburgundy} 第 \thechapter\ 章}\par\nobreak
+        \vskip 8\p@
+      \fi
+    \fi
+    \interlinepenalty\@M
+    {\fontsize{22}{27}\selectfont\bfseries\color{oupnavy} #1}\par\nobreak
+    \vskip 6\p@
+    {\color{oupnavy}\hrule height 1.2pt}%
+    \vskip 22\p@
+  }}
+\def\@makeschapterhead#1{%
+  \vspace*{10\p@}%
+  {\parindent \z@ \raggedright \normalfont\sffamily
+    \interlinepenalty\@M
+    {\fontsize{22}{27}\selectfont\bfseries\color{oupnavy} #1}\par\nobreak
+    \vskip 6\p@
+    {\color{oupnavy}\hrule height 1.2pt}%
+    \vskip 22\p@
+  }}
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-3.2ex \@plus -1ex \@minus -.2ex}%
+  {1.6ex \@plus .2ex}%
+  {\normalfont\sffamily\Large\bfseries\color{oupnavy}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-2.6ex\@plus -0.8ex \@minus -.2ex}%
+  {1.1ex \@plus .2ex}%
+  {\normalfont\sffamily\large\bfseries\color{oupburgundy}}}
+\makeatother
+
+% ==================== 目录与中文名称 ====================
+\renewcommand{\contentsname}{目\quad 录}
+\renewcommand{\chaptername}{第 \thechapter\ 章}
+\renewcommand{\labelenumii}{(\alph{enumii})}
+
+% ==================== 页眉与页脚 ====================
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\chaptermark}[1]{\markboth{\ifnum\value{chapter}>0 第 \thechapter\ 章\quad #1\else #1\fi}{}}
+\renewcommand{\sectionmark}[1]{\markright{\thesection\quad #1}}
+\fancyhead[L]{\small\color{oupslate}\leftmark}
+\fancyhead[R]{\small\color{oupslate}\rightmark}
+\fancyfoot[C]{\small\color{oupslate}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{ouprule}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{
+  \fancyhf{}
+  \fancyfoot[C]{\small\color{oupslate}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% ==================== 段落微调 ====================
+\linespread{1.22}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt plus 1pt minus 1pt}
+\emergencystretch=2.5em
+
+% ==================== 超链接与层级 PDF 书签 ====================
+\usepackage[
+  unicode,
+  colorlinks=true,
+  linkcolor=oupnavy,
+  citecolor=oupburgundy,
+  urlcolor=oupburgundy,
+  bookmarks=true,
+  bookmarksnumbered=true,
+  bookmarksopen=true,
+  bookmarksopenlevel=2,
+  pdfstartview=FitH,
+  pdftitle={现代数理逻辑（前言至第3章）},
+  pdfauthor={Joseph Mileti（中文精译版）},
+  pdfsubject={Modern Mathematical Logic - Preface through Chapter 3}
+]{hyperref}
+\usepackage{bookmark}
+
+\begin{document}
+
+% ==================== 封面页 ====================
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{center}
+  \vspace*{1.8cm}
+  {\color{oupburgundy}\sffamily\large 剑桥大学出版社经典教材中文精译本}\\[0.5cm]
+  {\color{oupnavy}\rule{\textwidth}{1.8pt}}\\[0.9cm]
+  {\sffamily\bfseries\fontsize{32}{38}\selectfont\color{oupnavy} 现代数理逻辑}\\[0.55cm]
+  {\fontsize{18}{22}\selectfont\color{oupslate} Modern Mathematical Logic}\\[0.6cm]
+  {\sffamily\large\color{oupburgundy} 前言、致谢与第 1—3 章}\\[0.9cm]
+  {\color{oupnavy}\rule{\textwidth}{1.8pt}}\\[2.2cm]
+
+  {\Large\bfseries 著\ 者：Joseph Mileti}\\[0.4cm]
+  {\normalsize\color{oupslate} 格林内尔学院（Grinnell College）}\\[1.6cm]
+
+  \begin{minipage}{0.82\textwidth}
+    \centering
+    \fcolorbox{ouprule}{oupbg}{%
+      \begin{minipage}{0.92\textwidth}
+        \vspace{10pt}
+        \small\color{oupslate}
+        \textbf{\color{oupnavy}本卷收录范围}\\[4pt]
+        前言（Preface）\;\textbullet\; 致谢（Acknowledgments）\\[2pt]
+        第 1 章：导论（Introduction，1.1–1.5 节）\\[2pt]
+        第 2 章：归纳与递归（Induction and Recursion，2.1–2.5 节及习题 1–19）\\[2pt]
+        第 3 章：命题逻辑（Propositional Logic，3.1–3.8 节及习题 1–36）
+        \vspace{10pt}
+      \end{minipage}
+    }
+  \end{minipage}
+
+  \vfill
+  {\small\color{oupslate} 原著：Cambridge University Press, 2023 \;\textbullet\; Lua\LaTeX{} 精排书签版}
+\end{center}
+\end{titlepage}
+
+% ==================== 前置部分与目录 ====================
+\frontmatter
+\pdfbookmark[0]{目录}{toc}
+\tableofcontents
+\clearpage
+
+\chapter*{前言}
+\addcontentsline{toc}{chapter}{前言}
+\markboth{前言}{}
+
+数理逻辑的领域十分宽广，这一学科在数学、计算机科学和哲学中都扮演着重要角色。尽管本书触及上述每一个学科，但它主要是为高年级本科生或低年级研究生阶段的数学专业学生编写的。本书假定读者熟悉典型抽象代数入门课程的内容，包括能够自如地阅读与撰写数学证明。具备额外的数学背景（尤其是一些组合数学与分析学知识）会有所帮助，但并非严格必需。
+
+\section*{本书的进路}
+
+数理逻辑在数学界多少存在一点“形象问题”。人们常常以为这门学科关心的只是病态对象、奇异现象和古怪的自指，或者认为逻辑学家主要只关心搭建一套审慎而严格的数学基础。然而，与大多数数学家一样，数理逻辑学家同样致力于寻找结构、美感以及与数学其他领域的联系。
+
+我撰写本书的主要目标之一，就是强调数理逻辑的数学面向。除了像对待数学的任何其他分支那样来展开这门学科之外，本书还涵盖了与随机图、代数闭域以及实数闭集结构之间的联系。我还特意收录了许多代数示例，以帮助阐明核心思想与定理。尽管这些选择提高了对读者前置知识的要求，但它们的确让这门学科显得更加鲜活且贴近主流数学。
+
+本书的另一个主要目标，是将数理逻辑作为一个统一而连贯的整体来呈现。本书并未急于直奔不完全性定理，而是在途中系统地展开了模型论、集合论与可计算性理论的基础内容。尽管证明论未获同等篇幅的展开，我在命题逻辑与一阶逻辑中均选用了自然演绎证明系统。通过在命题逻辑阶段认真对待句法层面，该语境下的完全性定理与紧致性定理为读者过渡到更复杂的一阶逻辑版本做好了铺垫。
+
+虽然我详尽地推演了许多技术性（有时略显繁琐的）构造，但全书随着篇幅推进会逐步放宽形式化的严格程度。我力求避免陷入不必要的琐碎细节，但我深信，让初学者亲眼看到如何对研究对象进行推理与操作至关重要——尤其是因为大多数读者此前几乎没有处理句法对象的经验。我当年学习这门学科时曾对这些思想倍感吃力，因为许多教材在我尚未掌握相应工具箱之前，就匆匆转向了不够严谨的定义与论证。我希望本书既能培养读者独立撰写论证的信心，又能帮助他们顺利过渡到更前沿的研究——在那里，形式化往往退居幕后，因为它被（理所当然地）视为常规且乏味的技术细节。
+
+有一个地方我比多数教材讲得更为细致，那就是递归定义。我在第~\ref{ch:2}~章引入了一个关于归纳与递归的一般框架，随后将（实质上）所有有穷递归构造都纳入这一框架之中。我在讲授这门课程时，通常会较快地略过该章，把大部分细节留给充满好奇心且乐于深究的读者。我自己在做学生时若能读到这样的处理方式一定会受益匪浅，但我也理解许多其他读者可能会觉得这种细致程度与一般性略显枯燥，更希望尽快进入第~\ref{ch:3}~章。当然，并没有唯一正确的学习路径；不过我发现，能够以这种一般方式看待递归，确实非常有助于过渡到第 9 章的超穷递归，也有助于更好地理解第 11 章的原始递归。
+
+我选择用两种方式来定义可计算函数：一种通过（归纳）生成，另一种借助机器模型。花时间理解并运用这两种进路、并证明它们的等价性，丘奇—图灵论题（Church–Turing thesis）背后的核心直觉便会自然浮现。当然，采取这一进路的代价是，可计算性理论部分的篇幅比一般逻辑导论教材要长得多。然而，在仔细研习过可计算性之后，不完全性与不可判定性结果就会变得显著更加流畅、透明且易于消化。此外，通过在可计算性理论的语境下引入各种编码方案，用哥德尔数来编码公式就变得完全自然，因为那不过是常规编码的又一个例子而已。
+
+对于集合论，我发现大多数教材往往在两种进路之间二选一：要么采用不假定任何形式逻辑背景的朴素处理方式，要么是假定读者已完全驾轻就熟而飞速掠过早期内容的高阶专著。我希望第 8 章能在此提供一条有益的中间道路。它花时间展示了如何在一阶集合论内部编码数学，同时强调这种进路的深远后果。特别地，它循序渐进地引导读者认识到一个（对初学者而言）令人震惊的事实：通常的数学公理存在着许多不同的模型。
+
+\section*{灵活的组织与教学安排}
+
+本书包含的内容超过典型的单学期逻辑课程。我在芝加哥大学用两个学季成功讲授了本书的绝大部分内容，也在格林内尔学院（Grinnell College）的单学期课程中讲授了前 10 章的大部分内容（在后一种情形下，意味着我选择略去了不完全性定理）。不过，还有许多其他教学路径可供选择。第~\ref{ch:3}~章至第 6 章是全书的核心（第 6.6 节或许可以除外），在此之后，以下三个模块彼此之间基本独立：
+\begin{itemize}
+  \item 第 7 章：模型论。
+  \item 第 8 章和第 9 章：集合论。
+  \item 第 11 章和第 12 章：可计算性与不完全性。
+\end{itemize}
+因此，在完成至第 6.5 节的核心内容后，可以按以下任意一种方式继续：
+\begin{enumerate}
+  \item 若希望以传统且高效的方式直达最重要的不完全性与不可判定性结果，可以直接跳至第 11 章，然后讲授第 12 章的前三节。
+  \item 若希望在前一方案的基础上进一步拓展不完全性与不可判定性结果，可以加入第 7 章的前两节，并在最后涵盖第 12 章的最后两节。尽管第 7.2 节并非第 12.4 节的严格先修内容，但我发现，对非标准模型有一定熟悉度与操作经验，无疑非常有助于理解可表示函数与可表示关系。
+  \item 若愿意舍弃不完全性结果以换取更多集合论内容，可以直接跳至第 8 章，接着讲授第 9 章。在此基础上，第 10 章是将集合论工具反哺逻辑学的绝佳收官之作，尽管其中的部分结果确实依赖于第 7.1 节的内容。了解一些额外的模型论知识无疑有助于把握思想脉络，但并非严格必需。
+\end{enumerate}
+
+\section*{习题}
+
+习题附于每章末尾，但按正文对应小节分组并标明节号。习题难度各异：既有帮助熟悉定义的常规验证，也有核心定理的有趣应用，还有更具挑战性的问题（要么需要更精深的数学思想，要么拓展了本书的核心概念）。较难的习题以及需要额外数学知识的习题均标有 $(*)$ 或 $(**)$。
+
+\section*{记号}
+
+我还应说明，本书采用了几处非标准记号。在一阶逻辑中，我严格区分 $\varphi(\mathsf{x}_1, \dots, \mathsf{x}_n)$ 与 $\varphi[t_1, \dots, t_n]$：前者仅用于引入一个公式并显式列出其自由变元，而后者表示将相应项代入各变元所得的结果。由于我们可以将变元代入其自身，在实际使用公式时，我有时也会写作 $\varphi[\mathsf{x}_1, \dots, \mathsf{x}_n]$ 以强调自由变元。在讨论结构中的语义真值时，我也在 $\models$ 符号的两侧将语义概念与句法概念彻底分离。例如，给定一个 $\mathcal{L}$-结构 $\mathcal{M}$ 以及 $a_1, \dots, a_n \in M$，我写作 $(\mathcal{M}, a_1, \dots, a_n) \models \varphi$，而不是 $\mathcal{M} \models \varphi[a_1, \dots, a_n]$ 之类的记法。
+
+\chapter*{致谢}
+\addcontentsline{toc}{chapter}{致谢}
+\markboth{致谢}{}
+
+本书脱胎于我 2005 年刚开始讲授数理逻辑时编写的一套课程讲义。在过去的 15 年里，我在多门课程和独立研习项目中不断打磨这些讲义。在所有这些阶段中，我的学生以各种方式给予了我莫大帮助。多年来他们提出的问题、反馈和勘误显著提升了本书的结构与质量。我由衷感谢他们付出的时间与热情，以及对早期草稿的耐心。
+
+Damir Dzhafarov、Denis Hirschfeldt、Antonio Montalbán、Richard Shore 和 Mariya Soskova 在他们的课程中使用了本书的早期草稿，并在这一过程中各自提供了宝贵的反馈与有益的鼓励。我还要感谢我的博士论文导师 Carl Jockusch，感谢他教给我如此之多的数理逻辑知识，并在我学术生涯的早期阶段发挥了重要作用。
+
+剑桥大学出版社在整个出版过程中给予了我大力支持，并真心致力于本书的成功。多位审稿人提出了许多深思熟虑的意见、想法与建议，我都已吸收采纳。
+
+最后，如果没有我的妻子 Jen 的鼓励与支持，我无法想象本书能够完成。她温和地督促我完成写作，是我经常交流想法的倾听者，并且自始至终信任我。过去几年里我们遭遇了诸多阻碍（甚至包括真正倒下的大树），但她始终坚定不移地支持我完成这一项目。
+
+\mainmatter
+
+\chapter{导论}
+\label{ch:1}
+
+\section{数理逻辑的本质}
+\label{sec:1.1}
+
+数理逻辑起源于对以下三者的编纂与形式化尝试：
+\begin{itemize}
+  \item 数学的语言。
+  \item 数学的基本假设。
+  \item 可容许的证明规则。
+\end{itemize}
+
+这一纲领的丰硕成果之一，便是能够用数学本身来研究数学语言与数学推理。例如，我们最终将给出形式证明的精确数学定义；为了避免与我们当前对“证明”的直观理解相混淆，我们将把这些对象称为\textbf{演绎}（deductions）。可以把我们最终给出的演绎定义类比为连续性的精确数学定义——后者取代了模糊的“一笔画出、笔尖不离纸面的图像”。一旦以这种方式将概念编纂下来，我们就把演绎转化成了精确的数学对象，从而能够运用常规的数学推理来证明关于演绎的数学定理。例如，这将开启证明某些数学陈述\emph{不存在}演绎的可能性。
+
+一些初涉数理逻辑的读者会对整个事业感到困惑。例如，如果你怀着“数理逻辑的作用在于为数学奠定基础、使数学更加精确和可靠”这一信念步入该学科，那么前述描述听起来很可能有些循环论证，而这几乎必然会带来极大的困惑。你可能会问自己：
+\begin{quote}
+好吧，我们刚刚给出了一个像样的演绎定义。然而，我们并没有依照这个形式定义来证明关于演绎的性质，而是用我在其他数学课上习惯的常规非形式证明风格来证明关于演绎的性质。我为什么要信任这些关于演绎的非形式证明？我们怎么可能（使用演绎）去形式地证明关于演绎的事情？这难道不是循环论证吗？这就是为什么我们只给出非形式证明的原因吗？我原以为学完这门课会对数学的哲学基础感到更踏实，但我们不过是在数学上又叠了一层，现在同时有了非形式证明和演绎，这让整件事显得更加可疑了。
+\end{quote}
+
+另一些初学者则看不出这有什么问题。毕竟，数学是我们确立真理的最可靠方法，其有效性从未受到过严肃的怀疑。这样的人可能会对上述疑虑作如下回应：
+\begin{quote}
+我们给出了演绎的数学定义，用数学去证明关于演绎的性质有什么不对？显然存在一个真实数学的“现实世界”，我们只是在那个世界里构建某种可供数学分析的数学推理模型。能够通过构建这种内部模型来对数学证明展开数学研究，这其实非常酷。所有这些哲学思辨和对可靠基础的焦虑既令人厌倦，又可能毫无意义。我们还是继续学习正题吧！
+\end{quote}
+
+我们应当如此轻率地打发第一位富于哲学思考的学生吗？答案当然取决于你自己的哲学立场，不过作为一名专攻逻辑、且对基础问题抱有明确兴趣的数学家，我愿意分享我的看法。我坚信，在初读本书内容时（如果你愿意，甚至可以永远如此），你应当把所有哲学问题暂且抛诸脑后，带着“接受一个可用常规数学方法加以研究的独立数学实在”的视角进入这门学科。在你的脑海中，应当小心区分常规的“真实”数学推理与我们正在构建的精确形式数学推理模型。给其中一个领域命名有助于将这两个领域区分开来，因此人们常把（我们将置身其中展开工作的）常规数学领域称为\textbf{元理论}（metatheory）。关于这些思想的更深入讨论，见第 8.2 节。
+
+我们最终将给出能够支撑整个数学事业——包括数理逻辑本身——的形式理论的例子，例如一阶集合论。一旦以这种方式发展出集合论，我们就能对第一位学生给出合理的答复，并提供关于数学本质的其他站得住脚的哲学解释。同样，参见第 8.2 节。
+
+那些最初怀着哲学目标发展起来的思想与技术，如今已在数学的其他分支和计算机科学中找到了广泛应用。像所有成熟的数学领域一样，这门学科也发展出了自己极具吸引力的内部问题，而这些问题往往（无论好坏）已脱离了其哲学根源。二十世纪三十年代之后发展起来的绝大多数数理逻辑内容，关心的都是这些内部问题、衍生问题以及在其他领域的应用，如今基础性研究只是数理逻辑中很小（但依然重要）的一部分。因此，即便你对这门学科偏哲学的面向毫无兴趣，这里依然有一套令人叹服、优美且在数学上富有应用价值的理论值得你投入精力。
+
+\section{数学的语言}
+\label{sec:1.2}
+
+为了建立数学的形式模型，我们必须解决的首要、也可能是最核心的问题，是如何处理数学的语言。本节将勾勒发展形式语言的基本思想与动机，而把精确细致的正式定义留待后文。
+
+我们当然不应当使用英语（或任何其他自然语言），因为自然语言不断演变、常常含混不清，而且允许构造出非数学的陈述或表达高度主观情感的句子。一旦抛弃自然语言，我们唯一的选择就是发明自己的形式语言。乍看之下，开发一种通用语言的想法似乎令人望而生畏：我们怎么可能写出一种形式语言，能够同时表达几何、代数、分析以及数学所有其他领域的思想，更不用说那些尚未发展出来的领域？我们对这一问题的应对策略是：避免（有意识地）企图毕其功于一役。
+
+与其从底层开始、试图定义那些无法继续拆解的基本数学陈述，不如先思考如何从已有的数学陈述构造出新的数学陈述。最简单的方法，就是把业已确立的数学陈述用“且”（and）、“或”（or）、“非”（not）和“蕴涵”（implies）组合起来。为了在英语与我们的形式语言之间（以及元理论与形式模型之间）保持清晰区分，我们为每一种组合方式引入一个符号，并称这些符号为\textbf{联结词}（connectives）：
+\begin{itemize}
+  \item $\wedge$，预期含义为“且”（and）。
+  \item $\vee$，预期含义为“或”（or）。
+  \item $\neg$，预期含义为“非”（not）。
+  \item $\to$，预期含义为“蕴涵”（implies）。
+\end{itemize}
+
+为了暂时搁置“究竟什么构成基本陈述”这一棘手问题，我们的第一次尝试是直接取一个任意集合，将其元素视作基本陈述，然后用联结词以一切可能的方式将它们组合起来。
+
+例如，假设我们从集合 $P = \{\mathsf{A}, \mathsf{B}, \mathsf{C}\}$ 出发。我们将 $\mathsf{A}, \mathsf{B}, \mathsf{C}$ 视作基本陈述，而不必关心它们究竟表达什么。现在我们想用联结词（可能反复地）组合 $P$ 中的元素。然而，这种朴素想法很快会遇到麻烦：$\mathsf{A} \wedge \mathsf{B} \vee \mathsf{C}$ 的含义应当是“$\mathsf{A}$ 成立，并且 $\mathsf{B}$ 或 $\mathsf{C}$ 成立”（对应于 $\mathsf{A} \wedge (\mathsf{B} \vee \mathsf{C})$），还是“$\mathsf{A}$ 与 $\mathsf{B}$ 同时成立，或者 $\mathsf{C}$ 成立”（对应于 $(\mathsf{A} \wedge \mathsf{B}) \vee \mathsf{C}$）？我们需要某种方法来消除这种歧义。最自然的做法或许是插入括号以明确分组方式（我们最终还会看到克服这一问题的其他自然方法）。现在我们描述该语言的\textbf{公式}（formulas）集合：首先规定 $P$ 中的每个元素都是公式，然后按以下规则生成其他公式：
+\begin{itemize}
+  \item 若 $\varphi$ 和 $\psi$ 是公式，则 $(\varphi \wedge \psi)$ 是公式。
+  \item 若 $\varphi$ 和 $\psi$ 是公式，则 $(\varphi \vee \psi)$ 是公式。
+  \item 若 $\varphi$ 是公式，则 $(\neg \varphi)$ 是公式。
+  \item 若 $\varphi$ 和 $\psi$ 是公式，则 $(\varphi \to \psi)$ 是公式。
+\end{itemize}
+例如，$((\neg(\mathsf{B} \vee ((\neg \mathsf{A}) \to \mathsf{C}))) \vee \mathsf{A})$ 就是一个公式。这一简洁的设定称为\textbf{命题逻辑}（propositional logic）；尽管它对数学语言作了大幅简化，但仔细研究它已经能引出许多有趣的问题与定理。我们将在第~\ref{ch:3}~章专门研习它。
+
+当然，数学语言远比仅用命题逻辑所能获得的语言丰富多样。构造更复杂、更有趣的数学陈述的一个重要途径，是使用量词“对所有”（for all）和“存在”（there exists）。我们引入符号 $\forall$ 和 $\exists$，预期含义分别为“对所有”和“存在”。为了使用这些符号，我们需要\textbf{变元}（variables）作为量化的对象，并用字母 $\mathsf{x}, \mathsf{y}, \mathsf{z}$ 等来表示变元。然而走到这一步后，我们必须改进对基本陈述的朴素构想，因为如果不知道 $\mathsf{x}$ 在 $\mathsf{B}$ “内部”的作用，就无从解释像 $\forall \mathsf{x}\mathsf{B}$ 这样的陈述。
+
+让我们再思考一下基本陈述。如前所述，试图一次性为数学的所有领域设计基本陈述似乎令人却步，因此不妨孤立地考察各个领域。以群论为例：群是一个集合 $G$，配备一个二元运算 $\cdot$（即 $\cdot$ 接收两个元素 $x, y \in G$ 并产生 $G$ 中的一个新元素 $x \cdot y$）和一个元素 $e$，满足以下条件：
+\begin{itemize}
+  \item 结合律：对所有 $x, y, z \in G$，有 $(x \cdot y) \cdot z = x \cdot (y \cdot z)$。
+  \item 单位元：对所有 $x \in G$，有 $x \cdot e = x = e \cdot x$。
+  \item 逆元：对所有 $x \in G$，存在 $y \in G$ 使得 $x \cdot y = e = y \cdot x$。
+\end{itemize}
+尽管把 $\cdot$ 写在群的两个元素之间是习惯做法，且确实更赏心悦目，但为了使不同数学领域的记号保持统一，我们改用标准的函数记法。在此设定下，群是一个集合 $G$，配备一个函数 $f \colon G \times G \to G$ 和一个元素 $e$，满足：
+\begin{itemize}
+  \item 对所有 $x, y, z \in G$，有 $f(f(x, y), z) = f(x, f(y, z))$。
+  \item 对所有 $x \in G$，有 $f(x, e) = x = f(e, x)$。
+  \item 对所有 $x \in G$，存在 $y \in G$ 使得 $f(x, y) = e = f(y, x)$。
+\end{itemize}
+
+为了让我们的语言能够表述关于群的陈述，我们引入一个\textbf{函数符号}（function symbol）$\mathsf{f}$ 来代表群运算，以及一个\textbf{常元符号}（constant symbol）$\mathsf{e}$ 来代表群的单位元。既然群运算应接收群的两个元素，那么若 $\mathsf{x}$ 和 $\mathsf{y}$ 是变元，我们就应允许构造 $\mathsf{f}(\mathsf{x}, \mathsf{y})$，它（一旦为 $\mathsf{x}$ 和 $\mathsf{y}$ 指派了群中元素后）应当指代群的一个元素。同样，我们也应允许以这种方式使用常元符号，从而可以构造诸如 $\mathsf{f}(\mathsf{x}, \mathsf{e})$ 的表达式。一旦构造出此类表达式，我们就应允许像使用变元那样在更复杂的表达式中使用它们，例如 $\mathsf{f}(\mathsf{f}(\mathsf{x}, \mathsf{e}), \mathsf{y})$。每一个通过用函数符号 $\mathsf{f}$（可能反复地）组合变元与常元符号 $\mathsf{e}$ 而形成的表达式，称为一个\textbf{项}（term）。直观上，一旦我们为变元指派了元素，一个项就命名了群中的某个特定元素。
+
+有了命名群中元素的方式，我们现在就可以描述基本陈述了。关于两个群元素我们所能说的最基本的事情，就是它们是否相等；因此我们引入一个新的\textbf{等号}（equality symbol），沿用习惯记为 $=$。给定两个项 $t_1$ 和 $t_2$，我们称表达式 $(t_1 = t_2)$ 为一个\textbf{原子公式}（atomic formula）。这些就是我们的基本陈述。
+
+有了原子公式，我们就可以运用旧的联结词和新的量词来构造（可能很复杂的）陈述，同样称它们为\textbf{公式}。首先，所有原子公式都是公式；给定已知公式，可以用上述联结词将它们组合起来；此外，若 $\varphi$ 是公式且 $\mathsf{x}$ 是变元，则以下两者也是公式：
+\begin{itemize}
+  \item $\forall \mathsf{x}\varphi$。
+  \item $\exists \mathsf{x}\varphi$。
+\end{itemize}
+
+或许在不知不觉间，我们已经描述出了一种相当强大的语言，能够表达许多非平凡的陈述。例如，我们可以在这种语言中写出表达群公理的公式：
+\begin{itemize}
+  \item $\forall \mathsf{x}\forall \mathsf{y}\forall \mathsf{z}(\mathsf{f}(\mathsf{f}(\mathsf{x}, \mathsf{y}), \mathsf{z}) = \mathsf{f}(\mathsf{x}, \mathsf{f}(\mathsf{y}, \mathsf{z})))$。
+  \item $\forall \mathsf{x}((\mathsf{f}(\mathsf{x}, \mathsf{e}) = \mathsf{x}) \wedge (\mathsf{f}(\mathsf{e}, \mathsf{x}) = \mathsf{x}))$。
+  \item $\forall \mathsf{x}\exists \mathsf{y}((\mathsf{f}(\mathsf{x}, \mathsf{y}) = \mathsf{e}) \wedge (\mathsf{f}(\mathsf{y}, \mathsf{x}) = \mathsf{e}))$。
+\end{itemize}
+我们还可以写出表示群是阿贝尔群的公式：
+\[
+  \forall \mathsf{x}\forall \mathsf{y}(\mathsf{f}(\mathsf{x}, \mathsf{y}) = \mathsf{f}(\mathsf{y}, \mathsf{x}))，
+\]
+以及表示群的中心非平凡的公式：
+\[
+  \exists \mathsf{x}(\neg(\mathsf{x} = \mathsf{e}) \wedge \forall \mathsf{y}(\mathsf{f}(\mathsf{x}, \mathsf{y}) = \mathsf{f}(\mathsf{y}, \mathsf{x})))。
+\]
+或许略显遗憾的是，我们也能写出句法完全正确、但没人会说出口的公式，例如
+\[
+  \forall \mathsf{x}\exists \mathsf{y}\exists \mathsf{x}(\neg(\mathsf{e} = \mathsf{e}))。
+\]
+不过，我们完全能够容忍一些不自然的陈述，它们的存在反而让生成与推理真正重要的陈述变得更加容易。
+
+如果想考察群论以外的领域怎么办？交换环论也不成问题，只要允许我们调整函数符号与常元符号的个数即可。我们只需引入两个接收两个自变量的函数符号 $\mathsf{a}$ 和 $\mathsf{m}$（其中 $\mathsf{a}$ 代表加法，$\mathsf{m}$ 代表乘法）以及两个常元符号 $\mathsf{0}$ 和 $\mathsf{1}$（其中 $\mathsf{0}$ 代表加法单位元，$\mathsf{1}$ 代表乘法单位元）。在这种语言中写出交换环的公理易如反掌。
+
+换一个颇不相同的例子：偏序理论如何处理？回顾偏序是一个集合 $P$ 配备 $P \times P$ 的一个子集 $<$（我们写作 $x < y$ 表示 $(x, y)$ 属于该子集），满足以下条件：
+\begin{itemize}
+  \item 反自反性：对所有 $x \in P$，有 $x \not< x$。
+  \item 传递性：若 $x, y, z \in P$ 满足 $x < y$ 且 $y < z$，则 $x < z$。
+\end{itemize}
+类比于处理群运算时所用的句法，我们将采用把序关系符号写在两个自变量前面的记法。尽管等号仍写在中间，这种做法眼下看来可能有些古怪，但我们将会看到，这一约定为其他类似对象提供了统一的记号。于是我们引入一个\textbf{关系符号}（relation symbol）$\mathsf{R}$（预期代表 $<$），保留等号 $=$，但不再需要常元符号或函数符号。
+
+在此设定下（没有常元符号和函数符号），我们仅有的项（即偏序元素的名称）就是变元。然而，我们的原子公式更加丰富了，因为现在关于偏序的元素可以作出两种基本断言：它们是否相等，以及它们是否由序关系相联系。因此，原子公式形如 $t_1 = t_2$ 和 $\mathsf{R}(t_1, t_2)$，其中 $t_1, t_2$ 为项。由这些原子公式出发，我们按上述方式构造出全部公式。
+
+现在我们可以写出表达偏序公理的公式：
+\begin{itemize}
+  \item $\forall \mathsf{x}\neg \mathsf{R}(\mathsf{x}, \mathsf{x})$。
+  \item $\forall \mathsf{x}\forall \mathsf{y}\forall \mathsf{z}((\mathsf{R}(\mathsf{x}, \mathsf{y}) \wedge \mathsf{R}(\mathsf{y}, \mathsf{z})) \to \mathsf{R}(\mathsf{x}, \mathsf{z}))$。
+\end{itemize}
+我们还可以写出表示该偏序为线序的公式：
+\[
+  \forall \mathsf{x}\forall \mathsf{y}(\mathsf{x} = \mathsf{y} \vee (\mathsf{R}(\mathsf{x}, \mathsf{y}) \vee \mathsf{R}(\mathsf{y}, \mathsf{x})))，
+\]
+以及表示存在极大元的公式：
+\[
+  \exists \mathsf{x}\forall \mathsf{y}(\neg \mathsf{R}(\mathsf{x}, \mathsf{y}))。
+\]
+
+总体思路在于：通过在常元符号、关系符号和函数符号的类型与数量上保留灵活性，我们就能够处理数学的众多领域。我们称这一体系为\textbf{一阶逻辑}（first-order logic）。对一阶逻辑的分析将占据本书的绝大部分篇幅。
+
+当然，我们并不宣称一阶逻辑能表达数学中的一切，也不宣称上述每一种设定都能表达各自领域中所有重要的概念。例如在群论设定中，我们可以用公式
+\[
+  \forall \mathsf{x}(\mathsf{f}(\mathsf{x}, \mathsf{x}) = \mathsf{e})
+\]
+表达每个非单位元的阶为 $2$，但似乎很难表达“群中每个元素都有有限阶”。自然的猜测是
+\[
+  \forall \mathsf{x}\exists \mathsf{n}(\mathsf{x}^{\mathsf{n}} = \mathsf{e})，
+\]
+但这基于两个原因行不通：首先，我们的变元是对所考察群的元素量化，而不是对自然数量化；其次，我们在语言中并未设置允许写出 $\mathsf{x}^{\mathsf{n}}$ 这种表达式的构造。对于每个固定的 $n$，我们确实可以表达这一点（对 $n = 3$ 可写 $\mathsf{f}(\mathsf{f}(\mathsf{x}, \mathsf{x}), \mathsf{x})$，对 $n = 4$ 可写 $\mathsf{f}(\mathsf{f}(\mathsf{f}(\mathsf{x}, \mathsf{x}), \mathsf{x}), \mathsf{x})$），但如果不允许对自然数量化，就不清楚如何将其一般化。
+
+再举一例：试着表达一个群是单群（即没有非平凡正规子群）。直觉上自然想对群 $G$ 的所有子集 $H$ 量化，说“如果 $H$ 恰好是正规子群，那么 $H$ 要么是平凡子群，要么是整个群”。然而，我们无法对子集进行量化。允许此类构造当然是可行的，这将导向\textbf{二阶逻辑}（second-order logic）。我们甚至可以更进一步，允许对子集的集合进行量化（例如，表达一个环是诺特环的一种方式是说每个非空理想集都有极大元），这将导向\textbf{三阶逻辑}（third-order logic），依此类推。
+
+初学者往往觉得奇怪：为什么我们主要聚焦于一阶逻辑？特别关注一阶逻辑的原因有很多（我们将在学习过程中逐步体会），眼下只需把它看作一个简洁的范例——一种能够表达数学众多分支中许多重要内容的语言。事实上，我们最终将会理解：恰恰是一阶逻辑的局限性，使我们能够证明关于它的强大定理；而这些强大定理又让我们得以推导出引人入胜的数学结论。
+
+\section{句法与语义}
+\label{sec:1.3}
+
+在前面的讨论中，我们引入了若干旨在指代特定数学概念的符号（例如用 $\wedge$ 代替“且”，用 $\forall$ 代替“对所有”，用函数符号 $\mathsf{f}$ 代替群运算 $f$）。在形式符号与如何解释这些符号之间建立并维持清晰的区分，是数理逻辑的一个基本方面。
+
+使用符号、联结词和量词写出的形式陈述的基本结构，称为我们所发展逻辑的\textbf{句法}（syntax）。句法对应于所讨论语言的语法，而不考虑任何含义。想象一位英语老师，他完全不在乎你文章的内容，只在乎句子是否合乎语法——这正是一门逻辑的句法所关心的全部内容。句法本质上是组合性的，它基于简单规则，提供了在不了解符号预期含义的情况下操作符号的可容许方式。
+
+我们被允许（或被迫）解释符号、联结词和量词的方式，称为给定逻辑的\textbf{语义}（semantics）。在一门逻辑中，通常有些符号是我们必须以特定刚性方式加以解释的。例如，在前述例子中，我们把符号 $\wedge$ 解释为“且”。在命题逻辑设定下，这尚未完全确定如何解释一个公式，因为我们还没有说明如何解释 $P$ 中的元素。在此我们拥有一定的灵活性，但一旦规定将 $P$ 中的某些元素解释为真、其余解释为假，我们的公式就表达了非真即假的陈述。
+
+一阶逻辑的情形更为复杂。由于存在量词，为了解释一个公式，首先要做的是固定一个集合 $X$，作为量词取值范围的对象集合。有了这样一个\textbf{论域}（universe）$X$ 之后，我们可以将每个 $k$ 元函数符号 $\mathsf{f}$ 解释为实际函数 $f \colon X^k \to X$，将每个 $k$ 元关系符号 $\mathsf{R}$ 解释为 $X^k$ 的一个子集，将每个常元符号 $\mathsf{c}$ 解释为 $X$ 中的一个元素。一旦通过提供此类解释确定了我们在谈论什么，我们就能把公式视作表达有意义的陈述。例如，若固定一个群 $G$，并将 $\mathsf{f}$ 解释为群运算、$\mathsf{e}$ 解释为单位元，那么公式
+\[
+  \forall \mathsf{x}\forall \mathsf{y}(\mathsf{f}(\mathsf{x}, \mathsf{y}) = \mathsf{f}(\mathsf{y}, \mathsf{x}))
+\]
+是真还是假，取决于 $G$ 是否为阿贝尔群。
+
+请务必在脑海中始终保持句法与语义之间的清晰界限。本学科的许多基本定理都涉及句法与语义的相互作用。例如，假设 $\Gamma$ 是一个公式集，$\varphi$ 是一个公式。我们最终将定义“$\Gamma$ 蕴涵（implies）公式 $\varphi$”的含义。在我们所要讨论的逻辑中，存在两种基本但表面上截然不同的进路。一种说明 $\Gamma$ 中的公式蕴涵 $\varphi$ 的方式是\emph{语义的}：每当我们给出一个使 $\Gamma$ 中所有公式都为真的解释时，$\varphi$ 也恰好为真。例如，若我们在命题逻辑中工作，且 $\Gamma = \{((\mathsf{A} \wedge \mathsf{B}) \vee \mathsf{C})\}$、$\varphi = (\mathsf{A} \vee \mathsf{C})$，则在此意义下 $\Gamma$ 蕴涵 $\varphi$，因为每当我们为 $\mathsf{A}, \mathsf{B}, \mathsf{C}$ 指派真假值使 $\Gamma$ 中的公式为真时，$\varphi$ 也必为真。另一种我们将发展的进路是\emph{句法的}：我们将把演绎定义为由某些可容许句法操作构造出的“形式证明”，并规定若存在见证演绎，则 $\Gamma$ 在此意义下蕴涵 $\varphi$。一阶逻辑（以及命题逻辑）的\textbf{可靠性定理}（Soundness Theorem）与\textbf{完全性定理}（Completeness Theorem）断言：语义版本与句法版本完全重合。因此，我们竟然可以（令人惊叹地！）仅靠纯粹的句法操作来模拟数学推理。
+
+\section{这一切的意义何在}
+\label{sec:1.4}
+
+数理逻辑的一个重要面向——常被误以为是\emph{唯一}的面向——是它使我们能够运用数学工具来研究数学推理。上一节的最后一句话就是绝佳例证：完全性定理表明，我们仅凭符号上的句法规则就能刻画“一个数学陈述由其他数学陈述推出”这一概念。尽管这一结果在计算、哲学和基础层面上都颇具意义，它的价值远不止于此。它的一个简单推论是\textbf{紧致性定理}（Compactness Theorem），该定理揭示了关于数学推理的深刻事实，并在数学内部拥有许多引人入胜的应用。
+
+尽管我们起初发展逻辑只是抱着处理某些特定数学领域的谦逊目标，但一个美妙而令人惊讶的事实是：我们可以将（几乎）全部数学嵌入到一个优雅而自然的一阶系统中——一阶集合论。由此，我们获得了证明某些数学陈述独立于通常集合论公理的可能性。换言之，我们或许能够证明存在某些公式 $\varphi$，使得（从通常公理出发）既不存在 $\varphi$ 的演绎，也不存在 $(\neg\varphi)$ 的演绎。不仅如此，集合论本身也已蓬勃发展为一个拥有自身深刻内部问题的精妙领域。
+
+如果我们完全搁置基础问题和演绎，仅仅审视通过建立精确语言来刻画某个数学领域所取得的成果，同样会涌现出其他极其有趣且根本的研究课题。手握一种语言，我们如今有办法讨论哪些对象在该语言中是\textbf{可定义的}（definable）。例如，考虑交换环的语言：若固定一个特定的交换环，公式 $\exists \mathsf{y}(\mathsf{m}(\mathsf{x}, \mathsf{y}) = \mathsf{1})$ 含有一个自由变元 $\mathsf{x}$，并“定义”了该环中的可逆元集合。既然我们能对公式展开数学推理，我们就开辟了证明某一对象任何定义之复杂度下界的可能性，甚至能证明在给定语言中不存在这样的定义。
+
+另一条与之紧密相关的路径是将精确语言的定义发扬光大，它通向\textbf{模型论}（model theory）这一学科。在群论中，我们陈述若干公理并由此出发研究这些公理的所有可能实现（即所有可能的群）。然而正如我们所见，群公理只是出现在一种可能语言中的一组可能公理。相反，我们可以研究所有可能的语言与所有可能的公理集，考察一般性的定理以及不同实现之间如何相互比较。在此意义下，模型论堪称一种“抽象的抽象代数”。
+
+最后，尽管在眼下看来它如何融入其中还远不明朗，\textbf{可计算性理论}（computability theory）与上述主题息息相关。要窥见这种联系的第一缕微光，只需注意到计算机编程语言同样是具有精确语法、且在句法与语义之间有清晰区分的形式语言。然而，这种联系远比表面所见深刻得多。计算问题早在我们研究命题逻辑（第~\ref{sec:3.2}~节末尾）和一阶逻辑（第 4.2 节与第 4.5 节末尾）时便会初露端倪。我们最终将会看到，可计算集在理解自然数中的可定义性方面起着关键作用，而这一联系将在第 12 章把我们引向不完全性定理。
+
+\section{术语与记号}
+\label{sec:1.5}
+
+下面简要介绍贯穿全书使用的若干术语与记号。我们对自然数和有限序列的定义是着眼于集合论而选取的；进入第 8 章后，我们将为其中部分概念引入新记号，但仍沿用相同的约定。
+
+\begin{definition}\label{def:1.5.1}
+我们记 $\mathbb{N} = \{0, 1, 2, \dots\}$，并记 $\mathbb{N}^+ = \mathbb{N} \setminus \{0\}$。
+\end{definition}
+
+给定自然数 $n$，组合数学中常用记号 $[n]$ 表示集合 $\{1, 2, \dots, n\}$。我们选择改从 $0$ 开始，以便为第 8.4 节中自然数的正式定义做好铺垫。
+
+\begin{definition}\label{def:1.5.2}
+对每个 $n \in \mathbb{N}$，我们记 $[n] = \{m \in \mathbb{N} : m < n\}$，即 $[n] = \{0, 1, 2, \dots, n-1\}$。
+\end{definition}
+
+\begin{notation}\label{not:1.5.3}
+设 $f \colon A \to B$ 为一个函数。给定 $X \subseteq A$，我们用 $f \upharpoonright X$ 表示将 $f$ 限制于 $X$ 所得的以 $X$ 为定义域、$B$ 为陪域的函数。
+\end{notation}
+
+我们将频繁处理有限序列。尽管有限序列常被视作原始对象，我们选择将长度为 $n$ 的序列定义为以 $\{0, 1, \dots, n-1\}$ 为定义域的函数。这些思想在集合论中的展开参见第 8.5 节。
+
+\begin{definition}\label{def:1.5.4}
+设 $X$ 为一个集合。给定 $n \in \mathbb{N}$，我们称函数 $\sigma \colon [n] \to X$ 为 $X$ 上\textbf{长度为 $n$ 的有限序列}（finite sequence from $X$ of length $n$）。我们用 $X^n$ 表示 $X$ 上所有长度为 $n$ 的有限序列组成的集合。我们用 $\lambda$ 表示唯一的长度为 $0$ 的序列，故 $X^0 = \{\lambda\}$。最后，给定 $X$ 上的有限序列 $\sigma$，我们用 $|\sigma|$ 表示 $\sigma$ 的长度。
+\end{definition}
+
+\begin{definition}\label{def:1.5.5}
+给定集合 $X$，我们记 $X^* = \bigcup_{n \in \mathbb{N}} X^n$，即 $X^*$ 是 $X$ 上所有有限序列组成的集合。
+\end{definition}
+
+我们通过按顺序列出元素来表示有限序列。例如，若 $X = \{a, b\}$，则序列 $aababbba$ 是 $X^*$ 的一个元素。有时为了清晰起见，我们会插入逗号而写作 $a, a, b, a, b, b, b, a$。
+
+\begin{definition}\label{def:1.5.6}
+若 $\sigma, \tau \in X^*$，我们用 $\sigma\tau$ 表示 $\sigma$ 与 $\tau$ 的\textbf{拼接}（concatenation）。
+\end{definition}
+
+\begin{definition}\label{def:1.5.7}
+若 $\sigma, \tau \in X^*$，如果存在某个 $n$ 使得 $\sigma = \tau \upharpoonright [n]$，则称 $\sigma$ 是 $\tau$ 的一个\textbf{前段}（initial segment），并写作 $\sigma \sqsubseteq \tau$。如果 $\sigma \sqsubseteq \tau$ 且 $\sigma \neq \tau$，则称 $\sigma$ 是 $\tau$ 的一个\textbf{真前段}（proper initial segment），并写作 $\sigma \sqsubset \tau$。
+\end{definition}
+
+由于我们将用记号 $\bar{a}$ 和 $\underline{a}$ 表示其他概念，因此采用以下记号来表示等价类。
+
+\begin{notation}\label{not:1.5.8}
+给定集合 $A$ 上的等价关系 $\sim$ 以及 $a \in A$，我们通常用 $[a]$ 表示 $a$ 的等价类，即 $[a] = \{b \in A : a \sim b\}$。
+\end{notation}
+
+若 $\sim$ 是 $A$ 上的等价关系，则 $[a]$ 是 $A$ 的一个子集。给定集合的所有子集组成的集合将在全书研究中发挥重要作用。
+
+\begin{definition}\label{def:1.5.9}
+给定集合 $A$，我们用 $\mathcal{P}(A)$ 表示 $A$ 的所有子集组成的集合，称 $\mathcal{P}(A)$ 为 $A$ 的\textbf{幂集}（power set）。
+\end{definition}
+
+例如，$\mathcal{P}(\{1, 2\}) = \{\varnothing, \{1\}, \{2\}, \{1, 2\}\}$ 且 $\mathcal{P}(\varnothing) = \{\varnothing\}$。简单的组合论证表明，若 $|A| = n$，则 $|\mathcal{P}(A)| = 2^n$。
+
+我们也常常需要在单个输入处修改函数的值，因此为这一操作引入专门记号会十分方便。
+
+\begin{notation}\label{not:1.5.10}
+设 $f \colon A \to B$ 为一个函数，且设 $c \in A$、$d \in B$。我们用 $f[c \leadsto d]$ 表示定义域为 $A$、陪域为 $B$ 的如下函数：
+\[
+  f[c \leadsto d](a) =
+  \begin{cases}
+    d & \text{若 } a = c, \\
+    f(a) & \text{否则。}
+  \end{cases}
+\]
+也就是说，$f[c \leadsto d]$ 在除 $c$ 以外的所有输入上均与 $f$ 一致，而在 $c$ 处取值为 $d$。
+\end{notation}
+
+
+\chapter{归纳与递归}
+\label{ch:2}
+
+归纳法证明与递归定义是处理自然数时的基本工具。然而，这类思想的变体还在许多其他场合大显身手。事实上，更为精巧和奇特的归纳法证明与递归定义是数理逻辑中的两项核心工具。我们最终将在第 9 章发展这些思想的\emph{超穷}（transfinite）版本，使我们得以迈入奇异的无穷领域，而这些技术在集合论与模型论中都不可或缺。在本章中，我们先发展较为温和的工具——沿着像自然数那样由单步过程生成的结构所进行的归纳与递归。这类归纳与递归有时也称为\textbf{结构归纳与结构递归}（structural）。
+
+\section{\texorpdfstring{$\mathbb{N}$}{N} 上的归纳与递归}
+\label{sec:2.1}
+
+我们首先汇集关于自然数上归纳与递归的基本事实。我们并不试图证明 $\mathbb{N}$ 上的归纳论证或递归定义是有效方法，因为在我们将采用的常规数学视角下它们是“显然的”；而且要做到这一点，我们必须先固定定义 $\mathbb{N}$ 的语境。我们最终确实会在公理集合论的语境下完成这一构造（见第 8.4 节与第 8.5 节），但这并非我们当前的目标。尽管本节中各结果的直观内容读者或许早已熟知，我们的目的仅仅是以更精确的方式审慎地编纂这些事实，以便顺利过渡到更复杂的归纳与递归形式。
+
+\begin{definition}\label{def:2.1.1}
+我们定义 $S \colon \mathbb{N} \to \mathbb{N}$ 为：对所有 $n \in \mathbb{N}$，$S(n) = n + 1$。
+\end{definition}
+
+这里选用字母 $S$ 是因为它是\textbf{后继}（successor）的首字母。归纳法常被表述为：“若 $0$ 具有某性质，且每当 $n$ 具有该性质时 $S(n)$ 也具有该性质，则可断定每个 $n \in \mathbb{N}$ 都具有该性质。”我们使用集合来更形式化地陈述这一思想（从而避免显式提及“性质”），因为我们总可以构造集合 $X = \{n \in \mathbb{N} : n \text{ 具有给定性质}\}$。
+
+\begin{theorem}[$\mathbb{N}$ 上的归纳法——步进形式]\label{thm:2.1.2}
+假设 $X \subseteq \mathbb{N}$ 满足 $0 \in X$，且每当 $n \in X$ 时都有 $S(n) \in X$。则 $X = \mathbb{N}$。
+\end{theorem}
+
+递归定义常被非形式地描述为：“在定义 $f(S(n))$ 时，除了可以引用 $n$ 之外，还允许引用 $f(n)$ 的值。”例如，设 $f \colon \mathbb{N} \to \mathbb{N}$ 为阶乘函数 $f(n) = n!$。人们通常看到 $f$ 由以下递归定义给出：
+\begin{align*}
+  f(0) &= 1, \\
+  f(S(n)) &= S(n) \cdot f(n) \qquad \text{对所有 } n \in \mathbb{N}。
+\end{align*}
+为了能够将递归推广到其他情形，我们希望以更抽象、更严格的方式形式化这一思想；特别地，我们希望避免在 $f$ 的\emph{定义}中出现直接的自指。
+
+假设 $X$ 是一个集合，我们试图递归地定义一个函数 $f \colon \mathbb{N} \to X$。我们需要什么？我们当然想知道 $f(0)$，并且需要一种“方法”，告诉我们如何根据对 $n$ 和 $f(n)$ 之值的了解来定义 $f(S(n))$。如果想要避免在引用 $f(n)$ 的值时出现对 $f$ 的自指援引，我们就需要一种无论 $f(n)$ 的实际具体取值是什么都能告诉我们下一步该如何做的方法——也就是说，需要一种对任何可能值（而不仅仅是最终恰好成为 $f(n)$ 的那个值）都能指明下一步操作的方法。从形式上看，这种“方法”可由一个函数 $g \colon \mathbb{N} \times X \to X$ 给出，它指明下一步该做什么。直观上，该函数充当一个迭代器，它说：“如果上一步我们处理的是输入 $n$，且我们恰好令 $f(n)$ 等于 $x \in X$，那么我们就应当把 $f(S(n))$ 定义为值 $g(n, x)$。”
+
+有了这些铺垫，现在陈述下面这条定理：无论我们想为 $f(0)$ 指派什么值，也无论我们拥有怎样的迭代函数 $g \colon \mathbb{N} \times X \to X$，都存在唯一的函数 $f \colon \mathbb{N} \to X$ 遵守这些规则。
+
+\begin{theorem}[$\mathbb{N}$ 上的递归——步进形式]\label{thm:2.1.3}
+设 $X$ 为集合，$y \in X$，且 $g \colon \mathbb{N} \times X \to X$。则存在唯一的函数 $f \colon \mathbb{N} \to X$ 具有以下两条性质：
+\begin{enumerate}
+  \item $f(0) = y$。
+  \item 对所有 $n \in \mathbb{N}$，$f(S(n)) = g(n, f(n))$。
+\end{enumerate}
+\end{theorem}
+
+在阶乘函数的情形中，取 $X = \mathbb{N}$、$y = 1$，并定义 $g \colon \mathbb{N} \times \mathbb{N} \to \mathbb{N}$ 为 $g(n, x) = S(n) \cdot x$。定理~\ref{thm:2.1.3} 断言存在唯一的函数 $f \colon \mathbb{N} \to \mathbb{N}$ 使得：
+\begin{enumerate}
+  \item $f(0) = y = 1$。
+  \item 对所有 $n \in \mathbb{N}$，$f(S(n)) = g(n, f(n)) = S(n) \cdot f(n)$。
+\end{enumerate}
+请注意，我们是如何把对自指的一切提及都移出 $g$ 的定义，并将全部重担交由断言“存在唯一行为恰当（即同时满足初始条件与相应递归方程）的函数”的定理来承担的。
+
+$\mathbb{N}$ 上还有另一种版本的归纳法，有时称为“强归纳法”（strong induction），它诉诸自然数的序关系而非后继函数的步进。
+
+\begin{theorem}[$\mathbb{N}$ 上的归纳法——序形式]\label{thm:2.1.4}
+假设 $X \subseteq \mathbb{N}$，且每当 $n \in \mathbb{N}$ 具有“对所有 $m < n$ 都有 $m \in X$”的性质时，就有 $n \in X$。则 $X = \mathbb{N}$。
+\end{theorem}
+
+请注意，此处无需单独处理 $n = 0$ 的基础情形，因为不存在满足 $m < 0$ 的 $m \in \mathbb{N}$，该情形空洞地成立。换言之，如果我们不附加任何关于 $n$ 的额外假设就成功证明了陈述“每当对所有满足 $m < n$ 的 $m \in \mathbb{N}$ 都有 $m \in X$ 时，就有 $n \in X$”，那么该陈述对 $n = 0$ 也为真，由此可推出 $0 \in X$（因为“每当”从句对 $n = 0$ 平凡为真）。当然，如果你愿意单独证明基础情形，也并无坏处。
+
+那么，需要援引不止前一个值的递归该如何处理？例如，考虑斐波那契数列 $f \colon \mathbb{N} \to \mathbb{N}$，其定义为 $f(0) = 0$、$f(1) = 1$，且对所有 $n \ge 2$ 有 $f(n) = f(n-1) + f(n-2)$。我们当然可以修改前面的递归版本，使其能够回看两个位置，但强迫自己只能回看固定有限个位置既短视又受限。例如，如果我们想定义一个函数 $f$，使得当 $n \ge 2$ 为偶数时在定义 $f(n)$ 时使用 $f(n/2)$ 呢？为了囊括所有这类可能性，我们希望表达“可以使用\emph{所有}更小处的值”的能力。因此，不再使用函数 $g \colon \mathbb{N} \times X \to X$（其中第二个输入编码 $f$ 的前一个值），我们现在要把许多值打包在一起。其思想是把所有先前的值编码为一个有限序列：定义 $f(4)$ 时，应当能够访问序列 $(f(0), f(1), f(2), f(3))$。既然我们将长度为 $n$ 的序列定义为以 $[n]$ 为定义域的函数，我们实际上是说定义 $f(4)$ 时应能访问 $f \upharpoonright [4]$。不过，为了绕开自指，我们应当让函数 $g$ 接收 $X$ 中元素的任意有限序列作为输入；如果恰好 $\sigma \in X^*$ 是 $f$ 的前 $n$ 个值的正确序列，那么 $g(\sigma)$ 就将是 $f$ 的下一个值。回顾给定集合 $X$，我们用 $X^*$ 表示 $X$ 中元素的所有有限序列组成的集合。
+
+\begin{theorem}[$\mathbb{N}$ 上的递归——序形式]\label{thm:2.1.5}
+设 $X$ 为集合，且 $g \colon X^* \to X$。则存在唯一的函数 $f \colon \mathbb{N} \to X$，使得对所有 $n \in \mathbb{N}$ 都有 $f(n) = g(f \upharpoonright [n])$。
+\end{theorem}
+
+请注意，与定理~\ref{thm:2.1.3} 的情形不同，我们无需为 $g$ 单独传入表示当前位置 $n$ 的自变量，因为只需取序列 $f \upharpoonright [n]$ 的长度即可随时获知 $n$。
+
+有了这一框架，处理斐波那契数就非常简单：令 $X = \mathbb{N}$，定义 $g \colon \mathbb{N}^* \to \mathbb{N}$ 为
+\[
+  g(\sigma) =
+  \begin{cases}
+    0 & \text{若 } |\sigma| = 0, \\
+    1 & \text{若 } |\sigma| = 1, \\
+    \sigma(n-2) + \sigma(n-1) & \text{若 } |\sigma| = n \text{ 且 } n \ge 2。
+  \end{cases}
+\]
+定理~\ref{thm:2.1.5} 断言存在唯一的函数 $f \colon \mathbb{N} \to \mathbb{N}$，使得对所有 $n \in \mathbb{N}$ 都有 $f(n) = g(f \upharpoonright [n])$。于是有：
+\begin{itemize}
+  \item $f(0) = g(f \upharpoonright [0]) = g(\lambda) = 0$，其中 $\lambda$ 为空序列。
+  \item $f(1) = g(f \upharpoonright [1]) = g(0) = 1$，其中传入 $g$ 的自变量 $0$ 是唯一元素为 $0$ 的长度为 $1$ 的序列。
+  \item 对所有 $n \ge 2$，$f(n) = g(f \upharpoonright [n]) = f(n-2) + f(n-1)$。
+\end{itemize}
+
+\section{生成}
+\label{sec:2.2}
+
+数学中处处都会遇到考察某个子集“生成”什么的情境。例如，给定群（向量空间、环等）的一个子集，我们可能想考察该子集所生成的子群（子空间、理想等）；又如，给定图的一个顶点子集，我们可能想考察图中从给定子集出发可达的所有顶点集合。在第~\ref{ch:1}~章中，我们谈到了如何从基本公式出发利用联结词生成所有公式。这类情境在后文中将如此频繁地出现，以至于将它们全部统一到一个共同框架中大有裨益。
+
+\begin{definition}\label{def:2.2.1}
+设 $A$ 为集合且 $k \in \mathbb{N}^+$。函数 $h \colon A^k \to A$ 称为 $A$ 上的一个\textbf{$k$ 元函数}（$k$-ary function）。数 $k$ 称为函数 $h$ 的\textbf{元数}（arity）。$1$ 元函数有时称为\textbf{一元的}（unary），$2$ 元函数有时称为\textbf{二元的}（binary）。
+\end{definition}
+
+\begin{definition}\label{def:2.2.2}
+假设 $A$ 为集合，$B \subseteq A$，$\mathcal{H}$ 为一族函数，使得每个 $h \in \mathcal{H}$ 对某个 $k \in \mathbb{N}^+$ 都是 $A$ 上的 $k$ 元函数。我们称 $(A, B, \mathcal{H})$ 为一个\textbf{简单生成系统}（simple generating system）。在此情形下，对每个 $k \in \mathbb{N}^+$，我们用 $\mathcal{H}_k$ 表示 $\mathcal{H}$ 中所有 $k$ 元函数组成的集合。
+\end{definition}
+
+例如，设 $A$ 为一个群，$B \subseteq A$ 为包含 $A$ 的单位元的子集。假设我们想考察 $B$ 所生成的 $A$ 的子群。涉及的运算是群运算与求逆，因此令 $\mathcal{H} = \{h_1, h_2\}$，其中：
+\begin{itemize}
+  \item $h_1 \colon A^2 \to A$ 由 $h_1(x, y) = x \cdot y$ 给出。
+  \item $h_2 \colon A \to A$ 由 $h_2(x) = x^{-1}$ 给出。
+\end{itemize}
+合在一起，$(A, B, \mathcal{H})$ 就是一个简单生成系统。
+
+再举一例：设 $V$ 为 $\mathbb{R}$ 上的向量空间，$B \subseteq V$ 为包含零向量的子集。假设我们想考察 $B$ 所生成的 $V$ 的子空间。涉及的运算是向量加法与标量乘法，因此令 $\mathcal{H} = \{g\} \cup \{h_r : r \in \mathbb{R}\}$，其中：
+\begin{itemize}
+  \item $g \colon V^2 \to V$ 由 $g(v, w) = v + w$ 给出。
+  \item 对每个 $r \in \mathbb{R}$，$h_r \colon V \to V$ 由 $h_r(v) = r \cdot v$ 给出。
+\end{itemize}
+合在一起，$(V, B, \mathcal{H})$ 是一个简单生成系统。请注意，在此例中 $\mathcal{H}$ 包含不可数多个函数（对每个 $r \in \mathbb{R}$ 各有一个）。
+
+在某些情境下，自然想放入 $\mathcal{H}$ 的函数并非全函数（即在某些输入上没有输出），或者是“多值的”。例如，在考察域的某子集所生成的子域时，我们希望包含对所有非零元素求乘法逆元的运算；在将其放入 $\mathcal{H}$ 时，并没有显而易见的办法在 $0$ 处定义它。
+
+\begin{definition}\label{def:2.2.3}
+设 $A$ 为集合且 $k \in \mathbb{N}^+$。函数 $h \colon A^k \to \mathcal{P}(A)$ 称为 $A$ 上的一个\textbf{集值 $k$ 元函数}（set-valued $k$-ary function）。我们称 $k$ 为 $h$ 的\textbf{元数}。$1$ 元集值函数有时称为\textbf{一元的}，$2$ 元集值函数有时称为\textbf{二元的}。
+\end{definition}
+
+\begin{definition}\label{def:2.2.4}
+假设 $A$ 为集合，$B \subseteq A$，$\mathcal{H}$ 为一族函数，使得每个 $h \in \mathcal{H}$ 对某个 $k \in \mathbb{N}^+$ 都是 $A$ 上的集值 $k$ 元函数。我们称 $(A, B, \mathcal{H})$ 为一个\textbf{生成系统}（generating system）。在此情形下，对每个 $k \in \mathbb{N}^+$，我们用 $\mathcal{H}_k$ 表示 $\mathcal{H}$ 中所有多值 $k$ 元函数组成的集合。
+\end{definition}
+
+例如，设 $F$ 为一个域，$B \subseteq F$ 为同时包含 $0$ 和 $1$ 的子集。我们想考察 $B$ 生成的 $F$ 的子域。涉及的运算是加法、乘法以及取加法逆元和乘法逆元，因此令 $\mathcal{H} = \{h_1, h_2, h_3, h_4\}$，其中：
+\begin{itemize}
+  \item $h_1 \colon F^2 \to \mathcal{P}(F)$ 由 $h_1(a, b) = \{a + b\}$ 给出。
+  \item $h_2 \colon F^2 \to \mathcal{P}(F)$ 由 $h_2(a, b) = \{a \cdot b\}$ 给出。
+  \item $h_3 \colon F \to \mathcal{P}(F)$ 由 $h_3(a) = \{-a\}$ 给出。
+  \item $h_4 \colon F \to \mathcal{P}(F)$ 由
+  \[
+    h_4(a) =
+    \begin{cases}
+      \{a^{-1}\} & \text{若 } a \neq 0, \\
+      \varnothing & \text{若 } a = 0
+    \end{cases}
+  \]
+  给出。
+\end{itemize}
+合在一起，$(F, B, \mathcal{H})$ 就是一个生成系统。
+
+作为需要输出多个值的例子，考虑在有向图中生成从给定顶点子集出发可达的所有顶点。由于一个顶点可能有多条出边，每当我们到达一个顶点时，可能希望一次性加入多个顶点。假设 $G$ 是一个顶点集为 $V$、边集为 $E$ 的有向图，且 $B \subseteq V$。我们用有序对来编码边，故 $E \subseteq V^2$。我们想考察 $V$ 中利用 $E$ 中的边从 $B$ 出发可达的子集：如果已经生成了 $v \in V$，且存在从 $v$ 指向另一顶点 $w$ 的（有向）边，那么我们就应当生成 $w$。为此令 $\mathcal{H} = \{h\}$，其中 $h \colon V \to \mathcal{P}(V)$ 定义为 $h(v) = \{w \in V : (v, w) \in E\}$。合在一起，$(V, B, \mathcal{H})$ 就是一个生成系统。
+
+注意，若有一个简单生成系统 $(A, B, \mathcal{H})$，我们可以为其关联生成系统 $(A, B, \mathcal{H}')$，其中 $\mathcal{H}' = \{h' : h \in \mathcal{H}\}$，而若 $h \colon A^k \to A$ 是 $\mathcal{H}_k$ 中的元素，则 $h' \colon A^k \to \mathcal{P}(A)$ 定义为 $h'(a_1, \dots, a_k) = \{h(a_1, \dots, a_k)\}$。
+
+给定生成系统 $(A, B, \mathcal{H})$，我们想定义从 $B$ 出发利用 $\mathcal{H}$ 中的函数所生成的 $A$ 的元素集合。实现这一点有多种自然方式。下面我们讨论三种进路：第一种是“自上而下”（from above），第二和第三种是“自下而上”（from below）。对于简单生成系统，每种描述都可略作简化，但处理更一般的情形也并不困难多少。贯穿本节，我们将始终使用以下三个例子：
+\begin{enumerate}
+  \item 第一个例子是简单生成系统，其中 $A = \mathbb{R}$（或 $\mathbb{N}$），$B = \{7\}$，$\mathcal{H} = \{h\}$，其中 $h \colon \mathbb{R} \to \mathbb{R}$ 是函数 $h(x) = 2x$。
+  \item 第二个例子是由如下群给出的简单生成系统：令 $A = S_4$，$B = \{id, (1\;2), (2\;3), (3\;4)\}$，$\mathcal{H} = \{h_1, h_2\}$，其中 $h_1$ 是二元群运算，$h_2$ 是一元求逆函数。这里群运算是函数复合，从右向左作用；例如 $h_1((1\;2), (2\;3)) = (1\;2)(2\;3) = (1\;2\;3)$。
+  \item 第三个例子是由如下有向图给出的生成系统：令顶点集 $A = \{1, 2, 3, \dots, 8\}$，边集为
+  \[
+    E = \{(1, 1), (1, 2), (1, 7), (2, 8), (3, 1), (4, 4), (5, 7), (6, 1), (6, 2), (6, 5), (8, 3)\}。
+  \]
+  在此例中，令 $B = \{3\}$ 且 $\mathcal{H} = \{h\}$，其中 $h \colon A \to \mathcal{P}(A)$ 为 $h(v) = \{w \in A : (v, w) \in E\}$。例如，$h(1) = \{1, 2, 7\}$，$h(2) = \{8\}$，$h(7) = \varnothing$。
+\end{enumerate}
+
+\subsection*{自上而下}
+
+我们的第一种进路是“自顶向下”的。给定生成系统 $(A, B, \mathcal{H})$，我们希望将 $\mathcal{H}$ 中的元素（可能反复地）作用于 $B$ 中的元组，直到形成某种\emph{闭包}（closure）。与其思考机械的迭代过程，不如直接思考我们所期望的最终产物。从根本上说，我们想要一个在 $\mathcal{H}$ 中所有函数下\emph{封闭}的集合，这就引出了如下定义。
+
+\begin{definition}\label{def:2.2.5}
+设 $(A, B, \mathcal{H})$ 为生成系统，且 $J \subseteq A$。如果 $J$ 具有以下两条性质，则称 $J$ 是\textbf{归纳的}（inductive）：
+\begin{enumerate}
+  \item $B \subseteq J$。
+  \item 若 $k \in \mathbb{N}^+$、$h \in \mathcal{H}_k$ 且 $a_1, \dots, a_k \in J$，则 $h(a_1, \dots, a_k) \subseteq J$。
+\end{enumerate}
+\end{definition}
+注意，如果直接处理简单生成系统（即未编码为集值函数），则应将 $h(a_1, \dots, a_k) \subseteq J$ 替换为 $h(a_1, \dots, a_k) \in J$。
+
+给定生成系统 $(A, B, \mathcal{H})$，我们当然有一个平凡的归纳集例子，因为直接取 $A$ 本身即可。当然，我们不想要随随便便一个归纳集；直观上，我们想要\emph{最小的}那个。让我们在此语境下检视上述三个例子：
+\begin{enumerate}
+  \item 对于第一个简单生成系统例子（$A = \mathbb{R}$，$B = \{7\}$，$\mathcal{H} = \{h\}$，$h(x) = 2x$），集合 $\mathbb{R}$、$\mathbb{Z}$、$\mathbb{N}$ 以及 $\{n \in \mathbb{N} : n \text{ 是 } 7 \text{ 的倍数}\}$ 都是归纳的，但它们似乎都不是我们想要的。
+  \item 对于群论例子，$S_4$ 当然是归纳集，但并不明显是否还有其他归纳集。
+  \item 在有向图例子中，集合 $\{1, 2, 3, 5, 7, 8\}$、$\{1, 2, 3, 4, 7, 8\}$ 和 $\{1, 2, 3, 7, 8\}$ 都是归纳的，而最后一个看起来正是我们所要寻找的。
+\end{enumerate}
+
+一般而言，如果想谈论 $A$ 的\emph{最小}归纳子集，我们需要证明这样的对象确实存在。这正是“自上而下”思想发挥作用之处：我们并不直接构造最小归纳集，而是把所有归纳集全部取交。
+
+\begin{proposition}\label{prop:2.2.6}
+设 $(A, B, \mathcal{H})$ 为生成系统。存在唯一的归纳集 $I$，使得对每一个归纳集 $J$ 都有 $I \subseteq J$。
+\end{proposition}
+
+\begin{proof}
+先证存在性。令 $I$ 为所有归纳集的交，即
+\[
+  I = \{a \in A : \text{对每个归纳集 } J \text{ 都有 } a \in J\}。
+\]
+直接由定义可知，若 $J$ 是归纳的，则 $I \subseteq J$。因此只需证明集合 $I$ 本身是归纳的。
+\begin{itemize}
+  \item 任取 $b \in B$。由归纳集的定义，对每个归纳集 $J$ 都有 $b \in J$，故 $b \in I$。因此 $B \subseteq I$。
+  \item 任取 $k \in \mathbb{N}^+$、$h \in \mathcal{H}_k$ 及 $a_1, \dots, a_k \in I$。给定任意归纳集 $J$，由于 $I \subseteq J$，有 $a_1, \dots, a_k \in J$；又因 $J$ 是归纳的，故 $h(a_1, \dots, a_k) \subseteq J$。因此对每个归纳集 $J$ 均有 $h(a_1, \dots, a_k) \subseteq J$，从而由 $I$ 的定义得 $h(a_1, \dots, a_k) \subseteq I$。
+\end{itemize}
+综合以上两点，得出 $I$ 是归纳的。
+
+再证唯一性。假设 $I_1$ 和 $I_2$ 都是归纳集，且对每个归纳集 $J$ 均有 $I_1 \subseteq J$ 和 $I_2 \subseteq J$。特别地，必同时有 $I_1 \subseteq I_2$ 与 $I_2 \subseteq I_1$，故 $I_1 = I_2$。
+\end{proof}
+
+\begin{definition}\label{def:2.2.7}
+设 $(A, B, \mathcal{H})$ 为生成系统。我们将上一命题中的唯一集合记为 $I(A, B, \mathcal{H})$，或在上下文清楚时简记为 $I$。
+\end{definition}
+
+\subsection*{自下而上：分层构造}
+
+第二种思路是建立一个层级体系。我们从最底层的 $B$ 出发，然后对 $B$ 中的元素应用 $\mathcal{H}$ 中的函数，以生成（可能）新的元素。接着，我们可能需要再次对这些新找到的元素应用 $\mathcal{H}$ 中的函数以生成更多元素，依此类推。不过在这一过程中我们仍然希望保留旧元素——因为若 $h \in \mathcal{H}$ 是二元的，$b \in B$，且我们在第一轮生成了新元素 $a$，那么下一轮就需要把 $h(b, a)$ 也纳入进来。换言之，我们应当维护迄今生成元素的累积列表，反复对迄今生成的所有组合应用 $\mathcal{H}$ 中的元素，从而不断攀登层级。下面是形式定义。
+
+\begin{definition}\label{def:2.2.8}
+设 $(A, B, \mathcal{H})$ 为生成系统。我们递归地定义 $A$ 的子集序列 $V_n(A, B, \mathcal{H})$（简称 $V_n$）如下：
+\begin{align*}
+  V_0 &= B, \\
+  V_{n+1} &= V_n \cup \{c \in A : \text{存在 } k \in \mathbb{N}^+,\, h \in \mathcal{H}_k \text{ 及 } a_1, \dots, a_k \in V_n \text{ 使得 } c \in h(a_1, \dots, a_k)\}。
+\end{align*}
+令 $V(A, B, \mathcal{H}) = V = \bigcup_{n \in \mathbb{N}} V_n = \{a \in A : \text{存在 } n \in \mathbb{N} \text{ 使得 } a \in V_n\}$。
+\end{definition}
+
+注意，若直接处理简单生成系统（未编码为集值函数），则应将 $V_{n+1}$ 的定义替换为
+\[
+  V_{n+1} = V_n \cup \{h(a_1, \dots, a_k) : k \in \mathbb{N}^+,\, h \in \mathcal{H}_k,\, a_1, \dots, a_k \in V_n\}。
+\]
+
+让我们在这一语境下检视上述三个例子：
+\begin{enumerate}
+  \item 对于第一个简单生成系统例子，有 $V_0 = B = \{7\}$。由于 $V_0$ 只有一个元素，而 $\mathcal{H}$ 中唯一的函数 $h$ 是一元的且 $h(7) = 14$，故 $V_1 = \{7, 14\}$。对这两个元素分别应用 $h$ 得 $14$ 和 $28$，故 $V_2 = \{7, 14, 28\}$。由此不难验证 $V_3 = \{7, 14, 28, 56\}$。一般地，看来有 $V_n = \{7 \cdot 2^m : 0 \le m \le n\}$，且确实可以对 $\mathbb{N}$ 用归纳法证明这一点，从而得出 $V = \{7 \cdot 2^m : m \in \mathbb{N}\}$（见例~\ref{ex:2.3.2}）。
+  \item 对于群论例子，我们从 $V_0 = B = \{id, (1\;2), (2\;3), (3\;4)\}$ 出发。为确定 $V_1$，向 $V_0$ 中加入 $V_0$ 所有元素的逆以及 $V_0$ 中任意两元素的乘积。由于 $V_0$ 中每个元素都是自身的逆，只需将 $V_0$ 中不同元素两两相乘：$(1\;2)(2\;3) = (1\;2\;3)$，$(2\;3)(1\;2) = (1\;3\;2)$ 等等。算尽所有可能，得
+  \[
+    V_1 = \{id, (1\;2), (2\;3), (3\;4), (1\;2\;3), (1\;3\;2), (1\;2)(3\;4), (2\;3\;4), (2\;4\;3)\}。
+  \]
+  注意 $V_1$ 在求逆下封闭，但接下来需要将 $V_1$ 中的元素两两相乘以得到 $V_2$ 的新元素。例如 $(1\;2)(1\;3\;2) = (1\;3) \in V_2$，$(1\;2)(2\;3\;4) = (1\;2\;3\;4) \in V_2$。计算表明 $V_3$ 包含 $S_4$ 的 $24$ 个元素中的 $20$ 个（除 $(1\;4)$、$(1\;4)(2\;3)$、$(1\;3\;2\;4)$ 和 $(1\;4\;2\;3)$ 之外的全部元素），而 $V_4 = S_4$。由此推出对所有 $n \ge 4$ 均有 $V_n = S_4$。
+  \item 对于有向图例子，从 $V_0 = B = \{3\}$ 出发。由 $h(3) = \{1\}$ 得 $V_1 = \{1, 3\}$。对 $V_1$ 中每个元素应用 $h$，有 $h(1) = \{1, 2, 7\}$ 及 $h(3) = \{1\}$，故 $V_2 = \{1, 2, 3, 7\}$。继续下去，$h(2) = \{8\}$，$h(7) = \varnothing$，故 $V_3 = \{1, 2, 3, 7, 8\}$。下一层仍有 $V_4 = \{1, 2, 3, 7, 8\}$，由此推出对所有 $n \ge 3$ 有 $V_n = \{1, 2, 3, 7, 8\}$，从而 $V = \{1, 2, 3, 7, 8\}$。
+\end{enumerate}
+
+\begin{proposition}\label{prop:2.2.9}
+设 $(A, B, \mathcal{H})$ 为生成系统。若 $m, n \in \mathbb{N}$ 且 $m \le n$，则 $V_m \subseteq V_n$。
+\end{proposition}
+
+\begin{proof}
+由定义立即可知对所有 $n \in \mathbb{N}$ 有 $V_n \subseteq V_{n+1}$。固定任意 $m$ 并对 $n \ge m$ 作归纳即得结论。
+\end{proof}
+
+\begin{proposition}\label{prop:2.2.10}
+设 $(A, B, \mathcal{H})$ 为生成系统。对所有 $c \in V$，要么 $c \in B$，要么存在 $k \in \mathbb{N}^+$、$h \in \mathcal{H}_k$ 及 $a_1, \dots, a_k \in V$ 使得 $c \in h(a_1, \dots, a_k)$。
+\end{proposition}
+
+\begin{proof}
+任取 $c \in V$。由于 $V = \bigcup_{n \in \mathbb{N}} V_n$，存在 $n \in \mathbb{N}$ 使得 $c \in V_n$。令 $m \in \mathbb{N}$ 为满足 $c \in V_m$ 的最小值（因 $(\mathbb{N}, <)$ 是良序，这样的 $m$ 存在）。分两种情形：
+\begin{itemize}
+  \item 若 $m = 0$，则 $c \in V_0$，故 $c \in B$。
+  \item 若 $m > 0$，则 $m - 1 \in \mathbb{N}$，且由 $m$ 的极小性知 $c \notin V_{m-1}$。由 $V_m$ 的定义，存在 $k \in \mathbb{N}^+$、$h \in \mathcal{H}_k$ 及 $a_1, \dots, a_k \in V_{m-1}$ 使得 $c \in h(a_1, \dots, a_k)$。 \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection*{自下而上：见证序列}
+
+通过对迄今累积的一切元素反复应用 $\mathcal{H}$ 来建立层级 $V_n$ 的构造自然且优雅；然而各层级的规模可能迅速膨胀。如果我们想论证 $A$ 的某个给定元素可以被生成，我们希望能够给出一个直接的理由，而不必在途中生成各种无关元素。基于这一想法，我们的第三种方法考察那些因为我们能看到一个“见证构造”而被迫放入集合中的 $A$ 的元素。
+
+\begin{definition}\label{def:2.2.11}
+设 $(A, B, \mathcal{H})$ 为生成系统。一个\textbf{见证序列}（witnessing sequence）是指一个元素 $\sigma \in A^* \setminus \{\lambda\}$，使得对所有 $j < |\sigma|$，以下两条之一成立：
+\begin{enumerate}
+  \item $\sigma(j) \in B$。
+  \item 存在 $k \in \mathbb{N}^+$、$h \in \mathcal{H}_k$ 以及 $i_1, \dots, i_k < j$，使得 $\sigma(j) \in h(\sigma(i_1), \dots, \sigma(i_k))$。
+\end{enumerate}
+若 $\sigma$ 是一个见证序列，我们称它为 $\sigma(|\sigma| - 1)$ 的一个\textbf{见证序列}（即该序列最后一个元素的见证序列）。
+\end{definition}
+
+注意，若直接处理简单生成系统，则应将 $\sigma(j) \in h(\sigma(i_1), \dots, \sigma(i_k))$ 替换为 $\sigma(j) = h(\sigma(i_1), \dots, \sigma(i_k))$。
+
+\begin{definition}\label{def:2.2.12}
+设 $(A, B, \mathcal{H})$ 为生成系统。令
+\[
+  W(A, B, \mathcal{H}) = W = \{a \in A : \text{存在 } a \text{ 的见证序列}\}。
+\]
+有时只考察由有界长度序列见证的元素也很有用，因此对每个 $n \in \mathbb{N}^+$，令
+\[
+  W_n = \{a \in A : \text{存在 } a \text{ 的长度为 } n \text{ 的见证序列}\}。
+\]
+注意 $W = \bigcup_{n \in \mathbb{N}^+} W_n$。
+\end{definition}
+
+让我们在这最后一种语境下检视上述三个例子：
+\begin{enumerate}
+  \item 对于第一个简单生成系统例子，长度为 $3$ 的序列 $7, 14, 28$ 是一个见证序列：第一个元素在 $B$ 中，第二个是对第一个应用 $h$ 的结果，第三个是对第二个应用 $h$ 的结果。因此 $28 \in W$，且实际上 $28 \in W_3$。注意 $7, 14, 7, 28$ 也是 $28$ 的见证序列。
+  \item 对于群论例子，
+  \[
+    (2\;3),\; (3\;4),\; (2\;3\;4),\; (1\;2),\; (1\;2\;3\;4)
+  \]
+  是长度为 $5$ 的见证序列，因为第 1、2、4 个元素在 $B$ 中，$(2\;3\;4) = (2\;3)(3\;4)$，且 $(1\;2\;3\;4) = (1\;2)(2\;3\;4)$。由此知 $(1\;2\;3\;4) \in W$。我们可以将其延拓为：
+  \[
+    (2\;3),\; (3\;4),\; (2\;3\;4),\; (1\;2),\; (1\;2\;3\;4),\; (1\;3)(2\;4)，
+  \]
+  这里用到了 $(1\;2\;3\;4)(1\;2\;3\;4) = (1\;3)(2\;4)$（注意见证序列定义中的 $i_\ell$ 不必互不相同）。因此 $(1\;3)(2\;4) \in W$。
+  \item 对于有向图例子，序列 $3, 1, 1, 1, 2, 3, 8, 3, 2$ 尽管效率不高，但仍是 $2$ 的一个见证序列。
+\end{enumerate}
+
+第一个简单观察是：截断一个见证序列，剩下的仍是见证序列。
+
+\begin{proposition}\label{prop:2.2.13}
+若 $\sigma$ 是见证序列且 $|\sigma| = n$，则对所有满足 $m < n$ 的 $m \in \mathbb{N}^+$，$\sigma \upharpoonright [m]$ 仍是见证序列。
+\end{proposition}
+
+另一个直接观察是：拼接两个见证序列，结果仍是见证序列。
+
+\begin{proposition}\label{prop:2.2.14}
+若 $\sigma$ 和 $\tau$ 是见证序列，则 $\sigma\tau$ 也是见证序列。
+\end{proposition}
+
+最后，由于我们总可以插入多余的 $B$ 中元素（假定 $B$ 非空，否则结论平凡），我们有以下观察：
+
+\begin{proposition}\label{prop:2.2.15}
+设 $(A, B, \mathcal{H})$ 为生成系统。若 $m \le n$，则 $W_m \subseteq W_n$。
+\end{proposition}
+
+\subsection*{三种定义的等价性}
+
+现在我们证明刚才发展的三种不同构造都产生同一个集合。
+
+\begin{theorem}\label{thm:2.2.16}
+给定生成系统 $(A, B, \mathcal{H})$，有
+\[
+  I(A, B, \mathcal{H}) = V(A, B, \mathcal{H}) = W(A, B, \mathcal{H})。
+\]
+\end{theorem}
+
+\begin{proof}
+记 $I = I(A, B, \mathcal{H})$，$V = V(A, B, \mathcal{H})$，$W = W(A, B, \mathcal{H})$。
+
+我们先证 $V$ 是归纳的，从而得出 $I \subseteq V$。首先注意 $B = V_0 \subseteq V$。现设 $k \in \mathbb{N}^+$、$h \in \mathcal{H}_k$ 且 $a_1, \dots, a_k \in V$。对每个 $1 \le i \le k$，可取 $n_i$ 使 $a_i \in V_{n_i}$。令 $m = \max\{n_1, \dots, n_k\}$。由命题~\ref{prop:2.2.9}，对所有 $i$ 有 $a_i \in V_m$，故 $h(a_1, \dots, a_k) \subseteq V_{m+1}$，进而 $h(a_1, \dots, a_k) \subseteq V$。因此 $V$ 是归纳的，由 $I$ 的定义得 $I \subseteq V$。
+
+接下来证 $W$ 是归纳的，从而得出 $I \subseteq W$。对每个 $b \in B$，序列 $b$ 是见证序列，故 $b \in W_1 \subseteq W$，即 $B \subseteq W$。现设 $k \in \mathbb{N}^+$、$h \in \mathcal{H}_k$ 且 $a_1, \dots, a_k \in W$，任取 $c \in h(a_1, \dots, a_k)$。对每个 $1 \le i \le k$，取 $a_i$ 的见证序列 $\sigma_i$。由命题~\ref{prop:2.2.14}，拼接所有 $\sigma_i$ 所得序列 $\sigma_1 \cdots \sigma_k$ 是见证序列。由于 $a_1, \dots, a_k$ 均作为项出现在该序列中，在末尾追加元素 $c$ 所得的 $\sigma_1 \cdots \sigma_k c$ 就是 $c$ 的见证序列，故 $c \in W$。因 $c$ 任意，有 $h(a_1, \dots, a_k) \subseteq W$。因此 $W$ 是归纳的，由 $I$ 的定义得 $I \subseteq W$。
+
+再对 $n \in \mathbb{N}$ 用归纳法证 $V_n \subseteq I$，从而得出 $V \subseteq I$。因 $I$ 是归纳的，有 $V_0 = B \subseteq I$。对于归纳步骤，设 $n \in \mathbb{N}$ 满足 $V_n \subseteq I$，证 $V_{n+1} \subseteq I$。由定义，
+\[
+  V_{n+1} = V_n \cup \{c \in A : \text{存在 } k \in \mathbb{N}^+,\, h \in \mathcal{H}_k \text{ 及 } a_1, \dots, a_k \in V_n \text{ 使得 } c \in h(a_1, \dots, a_k)\}。
+\]
+由归纳假设知 $V_n \subseteq I$。再设 $k \in \mathbb{N}^+$、$h \in \mathcal{H}_k$、$a_1, \dots, a_k \in V_n$，并任取 $c \in h(a_1, \dots, a_k)$。因 $V_n \subseteq I$，有 $a_1, \dots, a_k \in I$，又因 $I$ 是归纳的，故 $h(a_1, \dots, a_k) \subseteq I$，从而 $c \in I$。因 $c$ 任意，得 $V_{n+1} \subseteq I$。由归纳法，对所有 $n \in \mathbb{N}$ 有 $V_n \subseteq I$，故 $V \subseteq I$。
+
+最后对 $n \in \mathbb{N}^+$ 用归纳法证 $W_n \subseteq I$，从而得出 $W \subseteq I$。长度为 $1$ 的见证序列只能是 $B$ 的单个元素，故 $W_1 = B \subseteq I$（因 $I$ 是归纳的）。对于归纳步骤，设 $n \in \mathbb{N}^+$ 满足 $W_n \subseteq I$，证 $W_{n+1} \subseteq I$。任取长度为 $n + 1$ 的见证序列 $\sigma$。由命题~\ref{prop:2.2.13}，对所有 $m < n$，$\sigma \upharpoonright [m+1]$ 是长度为 $m + 1$ 的见证序列，故 $\sigma(m) \in W_{m+1}$。由命题~\ref{prop:2.2.15}，当 $m < n$ 时 $W_{m+1} \subseteq W_n$，从而 $\sigma(m) \in W_n$，进而在归纳假设下对所有 $m < n$ 有 $\sigma(m) \in I$。由见证序列的定义，要么 $\sigma(n) \in B$，要么存在 $i_1, \dots, i_k < n$ 使得 $\sigma(n) \in h(\sigma(i_1), \dots, \sigma(i_k))$。无论哪种情形，因 $I$ 是归纳的，均有 $\sigma(n) \in I$。故 $W_{n+1} \subseteq I$。由归纳法，对所有 $n \in \mathbb{N}^+$ 有 $W_n \subseteq I$，从而 $W \subseteq I$。
+\end{proof}
+
+\begin{definition}\label{def:2.2.17}
+设 $(A, B, \mathcal{H})$ 为生成系统。我们将 $I, V, W$ 的共同值记为 $G(A, B, \mathcal{H})$，或简记为 $G$。
+\end{definition}
+
+能够从三种不同视角看待生成的元素集往往十分有益，因为我们在证明定理时可以选用最方便的那一种。例如，利用命题~\ref{prop:2.2.10}，我们立刻得到以下推论：
+
+\begin{corollary}\label{cor:2.2.18}
+设 $(A, B, \mathcal{H})$ 为生成系统。对所有 $c \in G$，要么 $c \in B$，要么存在 $k \in \mathbb{N}^+$、$h \in \mathcal{H}_k$ 及 $a_1, \dots, a_k \in G$ 使得 $c \in h(a_1, \dots, a_k)$。
+\end{corollary}
+
+我们还可以利用 $V_n$ 构造获得关于 $G$ 大小的信息；全书将多次用到这一结果。
+
+\begin{proposition}\label{prop:2.2.19}
+设 $(A, B, \mathcal{H})$ 为一个（未必简单的）生成系统。假定 $B$ 可数、$\mathcal{H}$ 可数（即 $\mathcal{H}$ 中至多有可数多个函数），且对每个 $h \in \mathcal{H}_k$ 及 $a_1, \dots, a_k \in A$，集合 $h(a_1, \dots, a_k)$ 可数。则 $G$ 可数。
+\end{proposition}
+
+\begin{proof}
+我们对 $n \in \mathbb{N}$ 用归纳法证明所有 $V_n$ 均可数。由于 $V_0 = B$ 且按假设 $B$ 可数，故 $V_0$ 可数。现设 $n \in \mathbb{N}$ 且 $V_n$ 可数。我们有
+\[
+  V_{n+1} = V_n \cup \{c \in A : \text{存在 } k \in \mathbb{N}^+,\, h \in \mathcal{H}_k \text{ 及 } a_1, \dots, a_k \in V_n \text{ 使得 } c \in h(a_1, \dots, a_k)\}。
+\]
+任取 $h \in \mathcal{H}$，设 $k$ 为 $h$ 的元数。既然 $V_n$ 可数，由原书附录推论 A.1.5 可知 $V_n^k$ 可数。又因对所有 $a_1, \dots, a_k \in A$ 集合 $h(a_1, \dots, a_k)$ 可数，故
+\[
+  \{c \in A : \text{存在 } (a_1, \dots, a_k) \in V_n^k \text{ 使得 } c \in h(a_1, \dots, a_k)\} = \bigcup_{(a_1, \dots, a_k) \in V_n^k} h(a_1, \dots, a_k)
+\]
+是可数个可数集之并（指标集为 $V_n^k$），因而是可数的。又因 $h \in \mathcal{H}$ 任意且 $\mathcal{H}$ 可数，集合
+\[
+  \{c \in A : \text{存在 } k \in \mathbb{N}^+,\, h \in \mathcal{H}_k \text{ 及 } (a_1, \dots, a_k) \in V_n^k \text{ 使得 } c \in h(a_1, \dots, a_k)\}
+\]
+是可数个上述可数集之并（指标集为 $\mathcal{H}$），因而也是可数的。$V_{n+1}$ 是该集合与 $V_n$ 的并，两者皆可数（后者由归纳假设），故 $V_{n+1}$ 可数。由归纳法，对所有 $n \in \mathbb{N}$ 有 $V_n$ 可数。
+
+最后，$G = V = \bigcup_{n \in \mathbb{N}} V_n$ 是可数个可数集之并，故 $G$ 可数。
+\end{proof}
+
+\section{步进归纳法}
+\label{sec:2.3}
+
+既然已经建立了生成的概念，我们现在可以将生成集上的归纳法证明形式化。借助自上而下的 $I$ 的定义，我们在这里得到了一个平凡的证明。
+
+\begin{proposition}[步进归纳法]\label{prop:2.3.1}
+设 $(A, B, \mathcal{H})$ 为生成系统。假设 $X \subseteq A$ 满足以下条件：
+\begin{enumerate}
+  \item $B \subseteq X$。
+  \item 每当 $k \in \mathbb{N}^+$、$h \in \mathcal{H}_k$ 且 $a_1, \dots, a_k \in X$ 时，都有 $h(a_1, \dots, a_k) \subseteq X$。
+\end{enumerate}
+则 $G \subseteq X$。因此，若 $X \subseteq G$，则 $X = G$。
+\end{proposition}
+
+\begin{proof}
+假设本身恰好断言 $X$ 是归纳的，故由 $I$ 的定义立即得 $G = I \subseteq X$。
+\end{proof}
+
+注意，如果直接处理简单生成系统（未编码为集值函数），则应将 $h(a_1, \dots, a_k) \subseteq X$ 替换为 $h(a_1, \dots, a_k) \in X$。运用命题~\ref{prop:2.3.1} 的证明简称为（$G$ 上的）“归纳法证明”。证明第一条 $B \subseteq X$ 是\textbf{基础情形}（base case），即表明所有初始元素都属于 $X$；证明第二条是\textbf{归纳步骤}（inductive step），即表明若我们有若干 $X$ 中的元素并对它们应用某个 $h$，结果完全由 $X$ 的元素构成。
+
+下一个例子（正是前面各种构造中的第一个例子）展示了如何显式刻画 $G$。请注意我们在论证中用到了两种不同的归纳法：一个方向用 $\mathbb{N}$ 上的归纳法，另一个方向用刚才描述的 $G$ 上的归纳法。
+
+\begin{example}\label{ex:2.3.2}
+考虑如下简单生成系统：令 $A = \mathbb{R}$，$B = \{7\}$，$\mathcal{H} = \{h\}$，其中 $h \colon \mathbb{R} \to \mathbb{R}$ 是函数 $h(x) = 2x$。显式确定 $G$。
+\end{example}
+
+\begin{proof}
+如前所述，所求集合看来应是 $\{7, 14, 28, 56, \dots\}$，更形式地写作 $\{7 \cdot 2^n : n \in \mathbb{N}\}$。令 $X = \{7 \cdot 2^n : n \in \mathbb{N}\}$。
+
+先证 $X \subseteq G$：对 $n \in \mathbb{N}$ 用归纳法证明对所有 $n \in \mathbb{N}$ 有 $7 \cdot 2^n \in G$。因为 $G$ 是归纳的，$B \subseteq G$，故 $7 \cdot 2^0 = 7 \cdot 1 = 7 \in G$。任取 $n \in \mathbb{N}$ 使 $7 \cdot 2^n \in G$。由于 $G$ 是归纳的，知 $h(7 \cdot 2^n) \in G$；而 $h(7 \cdot 2^n) = 2 \cdot 7 \cdot 2^n = 7 \cdot 2^{n+1}$，故 $7 \cdot 2^{n+1} \in G$。由 $\mathbb{N}$ 上的归纳法，对所有 $n \in \mathbb{N}$ 有 $7 \cdot 2^n \in G$，从而 $X \subseteq G$。
+
+再对 $G$ 用归纳法证 $G \subseteq X$，即利用命题~\ref{prop:2.3.1} 证明 $X$ 是归纳的。首先 $B \subseteq X$，因为 $7 = 7 \cdot 1 = 7 \cdot 2^0 \in X$。任取 $x \in X$，取 $n \in \mathbb{N}$ 使 $x = 7 \cdot 2^n$，则 $h(x) = 2 \cdot x = 7 \cdot 2^{n+1} \in X$。故由归纳法得 $G \subseteq X$。
+
+结合两个包含关系，得出 $X = G$。
+\end{proof}
+
+在许多我们感兴趣的情形中，很难给出集合 $G$ 的简单显式描述。命题~\ref{prop:2.3.1} 形式的归纳法在这些场合大放异彩，因为它使我们即使难以把握 $G$ 中元素的具体模样，也能够证明关于 $G$ 中所有元素的性质。下面举一例。给定 $a, b \in \mathbb{Z}$，我们用记号 $a \mid b$ 表示 $a$ 整除 $b$（即存在 $m \in \mathbb{Z}$ 使得 $b = am$）。
+
+\begin{example}\label{ex:2.3.3}
+考虑如下简单生成系统：令 $A = \mathbb{Z}$，$B = \{6, 183\}$，$\mathcal{H} = \{h\}$，其中 $h \colon A^3 \to A$ 由 $h(k, m, n) = k \cdot m + n$ 给出。则对所有 $n \in G$，均有 $3 \mid n$。
+\end{example}
+
+\begin{proof}
+令 $X = \{n \in \mathbb{Z} : n \text{ 能被 } 3 \text{ 整除}\}$。我们用归纳法证明 $G \subseteq X$。先处理基础情形：注意到 $6 = 3 \cdot 2$ 且 $183 = 3 \cdot 61$，故 $B \subseteq X$。
+
+再做归纳步骤：假设 $k, m, n \in X$，取 $\ell_1, \ell_2, \ell_3 \in \mathbb{Z}$ 使 $k = 3\ell_1$、$m = 3\ell_2$、$n = 3\ell_3$。于是
+\begin{align*}
+  h(k, m, n) &= k \cdot m + n \\
+  &= (3\ell_1) \cdot (3\ell_2) + 3\ell_3 \\
+  &= 9\ell_1\ell_2 + 3\ell_3 \\
+  &= 3(3\ell_1\ell_2 + \ell_3)，
+\end{align*}
+故 $h(k, m, n) \in X$。
+
+由归纳法（即命题~\ref{prop:2.3.1}），得 $G \subseteq X$。因此 $G$ 的每个元素都能被 $3$ 整除。
+\end{proof}
+
+\section{自由性与步进递归}
+\label{sec:2.4}
+
+本节中我们将注意力限制于简单生成系统，既出于简明考虑，也因为后文用来支撑递归定义的所有例子都是简单生成系统。朴素地想，人们或许会期待 $\mathbb{N}$ 上步进形式递归（定理~\ref{thm:2.1.3}）的直接类比能够推广到生成集上的递归。这一期望表述如下：
+
+\begin{hope}\label{hope:2.4.1}
+假设 $(A, B, \mathcal{H})$ 是简单生成系统且 $X$ 是集合。再假设 $\alpha \colon B \to X$，且对每个 $h \in \mathcal{H}_k$ 有函数 $g_h \colon (A \times X)^k \to X$。则存在唯一的函数 $f \colon G \to X$ 具有以下两条性质：
+\begin{enumerate}
+  \item 对所有 $b \in B$，$f(b) = \alpha(b)$。
+  \item 对所有 $h \in \mathcal{H}_k$ 及所有 $a_1, \dots, a_k \in G$，有 $f(h(a_1, \dots, a_k)) = g_h(a_1, f(a_1), \dots, a_k, f(a_k))$。
+\end{enumerate}
+\end{hope}
+
+换言之，假设我们（通过 $\alpha$）为 $B$ 中元素的去向指定初始值，并对每个 $h \in \mathcal{H}$ 都有迭代函数 $g_h$，根据生成该元素的那些元素所发生的事情来指明如何处理新生成的元素。那么是否必然存在唯一满足要求的函数呢？遗憾的是，这一期望过于美好而不成立。直观上，我们可能通过几种截然不同的方式生成同一个元素 $a \in A$，而不同的迭代函数在应当为 $a$ 指派什么值上发生冲突；或者，我们也可能绕回原地，仅通过 $\mathcal{H}$ 中的一个函数就以多种方式生成 $A$ 的同一个元素。
+
+为了看看可能出什么问题，考虑如下简单生成系统：令 $A = \{1, 2\}$，$B = \{1\}$，$\mathcal{H} = \{h\}$，其中 $h \colon A \to A$ 由 $h(1) = 2$ 和 $h(2) = 1$ 给出。令 $X = \mathbb{N}$，定义 $\alpha \colon B \to \mathbb{N}$ 为 $\alpha(1) = 1$，定义 $g_h \colon A \times \mathbb{N} \to \mathbb{N}$ 为 $g_h(a, n) = n + 1$。则不存在函数 $f \colon G \to \mathbb{N}$ 满足以下两条性质：
+\begin{enumerate}
+  \item 对所有 $b \in B$，$f(b) = \alpha(b)$。
+  \item 对所有 $a \in G$，$f(h(a)) = g_h(a, f(a))$。
+\end{enumerate}
+这里的直觉在于：我们从 $1$ 出发，经 $h$ 生成 $2$，再经 $h$ 绕回来重新生成 $1$，而 $f(1)$ 必须对这些不同来源给出一致的值。将这一直觉转化为形式论证：首先注意 $G = \{1, 2\}$。假设 $f \colon G \to \mathbb{N}$ 满足 (1) 和 (2)。由 (1) 必有 $f(1) = \alpha(1) = 1$；再由 (2) 得
+\[
+  f(2) = f(h(1)) = g_h(1, f(1)) = f(1) + 1 = 1 + 1 = 2。
+\]
+再次应用 (2) 得
+\[
+  f(1) = f(h(2)) = g_h(2, f(2)) = f(2) + 1 = 2 + 1 = 3，
+\]
+与 $f(1) = 1$ 矛盾。
+
+为了绕开这一问题，我们需要对“行为良好”的简单生成系统给出定义。直观上，我们想表达“$G$ 中的每个元素都以唯一的方式生成”。下面的定义提供了一种相对直接的方式来刻画这一思想。
+
+\begin{definition}\label{def:2.4.2}
+简单生成系统 $(A, B, \mathcal{H})$ 称为\textbf{自由的}（free），如果以下三条成立：
+\begin{enumerate}
+  \item 对所有 $h \in \mathcal{H}_k$，$\mathrm{range}(h \upharpoonright G^k) \cap B = \varnothing$。
+  \item 对每个 $h \in \mathcal{H}_k$，$h \upharpoonright G^k$ 是单射。
+  \item 每当 $h_1 \in \mathcal{H}_k$ 与 $h_2 \in \mathcal{H}_\ell$ 满足 $h_1 \neq h_2$ 时，$\mathrm{range}(h_1 \upharpoonright G^k) \cap \mathrm{range}(h_2 \upharpoonright G^\ell) = \varnothing$。
+\end{enumerate}
+\end{definition}
+
+直观上，第一条性质说明我们不会绕回来重新生成 $B$ 中的元素（像前面那个反例那样）；第二条说明 $\mathcal{H}$ 中没有任何元素会以两种不同方式生成同一个元素；最后一条说明不存在 $\mathcal{H}$ 中的两个不同元素生成同一个元素。
+
+下面是一个直接的例子，它在下一节中将派上用场；很快我们还会看到更微妙、更重要的例子。
+
+\begin{example}\label{ex:2.4.3}
+设 $X$ 为集合。考虑如下简单生成系统：令 $A = X^*$ 为 $X$ 上所有有限序列的集合，$B = X$（视作长度为 $1$ 的序列），$\mathcal{H} = \{h_x : x \in X\}$，其中 $h_x \colon X^* \to X^*$ 是一元函数 $h_x(\sigma) = x\sigma$。则有 $G = X^* \setminus \{\lambda\}$，且 $(A, B, \mathcal{H})$ 是自由的。
+\end{example}
+
+\begin{proof}
+首先注意 $X^* \setminus \{\lambda\}$ 是归纳的，因为 $X \subseteq X^* \setminus \{\lambda\}$，且对所有 $x \in X$ 和 $\sigma \in X^* \setminus \{\lambda\}$ 有 $h_x(\sigma) = x\sigma \in X^* \setminus \{\lambda\}$；故 $G \subseteq X^* \setminus \{\lambda\}$。其次，对 $n \in \mathbb{N}^+$ 作直接归纳可得对所有 $n \in \mathbb{N}^+$ 有 $X^n \subseteq G$，故 $X^* \setminus \{\lambda\} \subseteq G$。因此 $G = X^* \setminus \{\lambda\}$。
+
+下面证明 $(A, B, \mathcal{H})$ 是自由的，逐一检验三条性质：
+\begin{itemize}
+  \item 首先，对任意 $x \in X$，有 $\mathrm{range}(h_x \upharpoonright G) \cap X = \varnothing$，因为 $\mathrm{range}(h_x \upharpoonright G)$ 中的每个元素长度至少为 $2$（因 $\lambda \notin G$）。
+  \item 对任意 $x \in X$，$h_x \upharpoonright G$ 是单射：若 $h_x(\sigma) = h_x(\tau)$，则 $x\sigma = x\tau$，从而 $\sigma = \tau$。
+  \item 最后，若 $x, y \in X$ 且 $x \neq y$，则 $\mathrm{range}(h_x \upharpoonright G) \cap \mathrm{range}(h_y \upharpoonright G) = \varnothing$，因为前者的每个元素都以 $x$ 开头，而后者的每个元素都以 $y$ 开头。
+\end{itemize}
+因此 $(A, B, \mathcal{H})$ 是自由的。
+\end{proof}
+
+现在我们转向核心定理：只要简单生成系统是自由的，我们就可以在所生成的元素上作递归定义。
+
+\begin{theorem}\label{thm:2.4.4}
+假设简单生成系统 $(A, B, \mathcal{H})$ 是自由的，且 $X$ 是集合。设 $\alpha \colon B \to X$，并对每个 $h \in \mathcal{H}_k$ 设 $g_h \colon (A \times X)^k \to X$。则存在唯一的函数 $f \colon G \to X$ 具有以下两条性质：
+\begin{enumerate}
+  \item 对所有 $b \in B$，$f(b) = \alpha(b)$。
+  \item 对所有 $h \in \mathcal{H}_k$ 及所有 $a_1, \dots, a_k \in G$，有 $f(h(a_1, \dots, a_k)) = g_h(a_1, f(a_1), \dots, a_k, f(a_k))$。
+\end{enumerate}
+\end{theorem}
+
+定理的唯一性部分可以用 $G$ 上相当直接的归纳法证明，而且实际上并不需要假定 $(A, B, \mathcal{H})$ 是自由的。困难的部分在于证明存在性：我们需要定义函数 $f$，即对任意 $a \in G$ 确定其去向。如何做到这一点？基本思路是构造一个新的简单生成系统，其元素是有序对 $(a, x)$（其中 $a \in A$ 且 $x \in X$）。直观上，每当某条规则（$\alpha$ 或某个 $g_h$）告诉我们“为满足上述条件必须令 $f(a) = x$”时，我们就生成有序对 $(a, x)$。接着我们（通过对 $G$ 作归纳）证明：对每个 $a \in G$，存在唯一的 $x \in X$ 使得 $(a, x)$ 属于这个新生成系统。于是不会产生冲突，从而可以依据生成的有序对来定义函数 $f$。换言之，我们一边观察 $G$ 中元素的生成过程，一边随身携带指明它们在生成时应映向何处的附加信息。下面给出详细证明。
+
+\begin{proof}
+令 $A' = A \times X$，$B' = \{(b, \alpha(b)) : b \in B\} \subseteq A'$，$\mathcal{H}' = \{g'_h : h \in \mathcal{H}\}$，其中对每个 $h \in \mathcal{H}_k$，函数 $g'_h \colon (A \times X)^k \to A \times X$ 定义为
+\[
+  g'_h(a_1, x_1, \dots, a_k, x_k) = (h(a_1, \dots, a_k),\, g_h(a_1, x_1, \dots, a_k, x_k))。
+\]
+令 $G' = G(A', B', \mathcal{H}')$。（略去的）对 $G'$ 的直接归纳表明：若 $(a, x) \in G'$，则 $a \in G$。令
+\[
+  Z = \{a \in G : \text{存在唯一的 } x \in X \text{ 使得 } (a, x) \in G'\}。
+\]
+我们对 $G$ 用归纳法证明 $Z = G$。
+\begin{itemize}
+  \item \textbf{基础情形}：对每个 $b \in B$，有 $(b, \alpha(b)) \in B' \subseteq G'$，故存在 $x \in X$ 使 $(b, x) \in G'$。任取 $b \in B$，假设 $y \in X$ 满足 $(b, y) \in G'$ 且 $y \neq \alpha(b)$。则 $(b, y) \notin B'$，由推论~\ref{cor:2.2.18} 知存在 $h \in \mathcal{H}_k$ 及 $(a_1, x_1), \dots, (a_k, x_k) \in G'$ 使得
+  \begin{align*}
+    (b, y) &= g'_h(a_1, x_1, \dots, a_k, x_k) \\
+    &= (h(a_1, \dots, a_k),\, g_h(a_1, x_1, \dots, a_k, x_k))。
+  \end{align*}
+  特别地，$b = h(a_1, \dots, a_k)$。由于 $a_1, \dots, a_k \in G$，这与 $\mathrm{range}(h \upharpoonright G^k) \cap B = \varnothing$ 矛盾。因此对每个 $b \in B$，存在唯一的 $x \in X$（即 $\alpha(b)$）使 $(b, x) \in G'$，故 $B \subseteq Z$。
+  \item \textbf{归纳步骤}：任取 $h \in \mathcal{H}_k$ 与 $a_1, \dots, a_k \in Z$。对每个 $i$，令 $x_i$ 为满足 $(a_i, x_i) \in G'$ 的唯一元素。因 $G'$ 是归纳的，有
+  \[
+    (h(a_1, \dots, a_k),\, g_h(a_1, x_1, \dots, a_k, x_k)) = g'_h(a_1, x_1, \dots, a_k, x_k) \in G'，
+  \]
+  故存在 $x \in X$ 使 $(h(a_1, \dots, a_k), x) \in G'$。现设 $y \in X$ 满足 $(h(a_1, \dots, a_k), y) \in G'$。因 $\mathrm{range}(h \upharpoonright G^k) \cap B = \varnothing$，知 $(h(a_1, \dots, a_k), y) \notin B'$；由推论~\ref{cor:2.2.18}，存在 $\hat{h} \in \mathcal{H}_\ell$ 及 $(c_1, z_1), \dots, (c_\ell, z_\ell) \in G'$ 使得
+  \begin{align*}
+    (h(a_1, \dots, a_k), y) &= g'_{\hat{h}}(c_1, z_1, \dots, c_\ell, z_\ell) \\
+    &= (\hat{h}(c_1, \dots, c_\ell),\, g_{\hat{h}}(c_1, z_1, \dots, c_\ell, z_\ell))。
+  \end{align*}
+  特别地，$h(a_1, \dots, a_k) = \hat{h}(c_1, \dots, c_\ell)$。因 $c_1, \dots, c_\ell \in G$，由自由性条件 (3) 得 $h = \hat{h}$，进而 $k = \ell$；再由 $h \upharpoonright G^k$ 是单射得对所有 $i$ 有 $a_i = c_i$，进而因 $a_i \in Z$ 得 $x_i = z_i$。因此
+  \[
+    y = g_{\hat{h}}(c_1, z_1, \dots, c_\ell, z_\ell) = g_h(a_1, x_1, \dots, a_k, x_k)。
+  \]
+  故存在唯一的 $x \in X$（即 $g_h(a_1, x_1, \dots, a_k, x_k)$）使 $(h(a_1, \dots, a_k), x) \in G'$。
+\end{itemize}
+由此经归纳法得 $Z = G$。
+
+定义 $f \colon G \to X$，令 $f(a)$ 为满足 $(a, x) \in G'$ 的唯一 $x \in X$。我们来检验 $f$ 满足所需条件。如前所述，对每个 $b \in B$ 有 $(b, \alpha(b)) \in G'$，故 $f(b) = \alpha(b)$，条件 (1) 成立。任取 $h \in \mathcal{H}_k$ 与 $a_1, \dots, a_k \in G$；对所有 $i$ 有 $(a_i, f(a_i)) \in G'$，由上述归纳步骤的论证（因 $G = Z$），有
+\[
+  (h(a_1, \dots, a_k),\, g_h(a_1, f(a_1), \dots, a_k, f(a_k))) \in G'，
+\]
+从而 $f(h(a_1, \dots, a_k)) = g_h(a_1, f(a_1), \dots, a_k, f(a_k))$，条件 (2) 也成立。
+
+最后证 $f$ 的唯一性。假设 $f_1, f_2 \colon G \to X$ 均满足条件 (1) 和 (2)。令 $Y = \{a \in G : f_1(a) = f_2(a)\}$，对 $G$ 作归纳证 $Y = G$。首先对任意 $b \in B$ 有 $f_1(b) = \alpha(b) = f_2(b)$，故 $B \subseteq Y$。任取 $h \in \mathcal{H}_k$ 与 $a_1, \dots, a_k \in Y$，因对每个 $i$ 有 $f_1(a_i) = f_2(a_i)$，故
+\begin{align*}
+  f_1(h(a_1, \dots, a_k)) &= g_h(a_1, f_1(a_1), \dots, a_k, f_1(a_k)) \\
+  &= g_h(a_1, f_2(a_1), \dots, a_k, f_2(a_k)) \\
+  &= f_2(h(a_1, \dots, a_k))，
+\end{align*}
+即 $h(a_1, \dots, a_k) \in Y$。由归纳法得 $Y = G$，故对所有 $a \in G$ 有 $f_1(a) = f_2(a)$。
+\end{proof}
+
+\section{一个说明性示例}
+\label{sec:2.5}
+
+现在我们着手严格表述并证明如下陈述：若 $f \colon A^2 \to A$ 满足结合律（即对所有 $a, b, c \in A$ 有 $f(a, f(b, c)) = f(f(a, b), c)$），则任何保持元素先后顺序的“分组”方式都会给出相同的值。特别地，在群 $A$ 中我们可以不加括号地写 $acabba$，因为任何可容许的加括号方式都给出相同的结果。这一结论自然并不令人意外，你在做代数运算时很可能早已广泛使用过它；然而给出一个严谨的证明却颇费周章，因为如何严格定义“可容许的加括号方式”并非一目了然。
+
+贯穿本节，设 $A$ 为不含符号 $\mathsf{[}$、$\mathsf{]}$ 和 $\star$ 的集合。符号 $\mathsf{[}$ 与 $\mathsf{]}$ 将用来编码我们的括号，而 $\star$ 将用来编码函数的应用。我们选用方括号作为表达式的括号，是为了将它们与我们在数学推理中使用的普通圆括号区分开来——例如，我们要把这些符号传入普通数学函数，写 $g(\mathsf{[})$ 显然比写 $g(()$ 清晰得多。换言之，我们希望区分表达式内部的括号与在数学元理论中用于研究表达式的括号。我们也将像平常那样对 $\star$ 采用中缀记法而非标准函数记法（即写作 $\mathsf{[}a \star b\mathsf{]}$ 而非 $f(a, b)$）。
+
+令 $\mathsf{Sym}_A = A \cup \{\mathsf{[}, \mathsf{]}, \star\}$，即 $\mathsf{Sym}_A$ 是我们允许使用的符号集合。在考察用 $\mathsf{Sym}_A$ 中的符号构造的表达式时，我们希望以纯句法的方式对待一切：仅仅写出合法的符号序列，而不去考虑如何解释它们。例如，我们要把符号序列 $\mathsf{[}a \star b\mathsf{]}$ 与对给定函数 $f \colon A^2 \to A$ 求值 $f(a, b)$ 的结果区分开来。
+
+明白了这些，该如何定义合法表达式？既然我们将表达式视作句法对象，每个表达式都是一个符号序列（即 $\mathsf{Sym}_A^*$ 的元素）。然而我们不想把 $\mathsf{Sym}_A^*$ 的每个元素都算进来，因为 $a\mathsf{[}\star\star b\mathsf{][}$ 不应算作合理的表达式。获得所有合法表达式的方法是：从 $A$ 的元素出发，通过在合法表达式之间插入 $\star$ 并在外围加上括号来构造更复杂的表达式。
+
+\begin{definition}\label{def:2.5.1}
+定义二元函数 $h \colon (\mathsf{Sym}_A^*)^2 \to \mathsf{Sym}_A^*$，令 $h(\sigma, \tau)$ 为序列 $\mathsf{[}\sigma \star \tau\mathsf{]}$。于是 $(\mathsf{Sym}_A^*, A, \{h\})$ 是一个简单生成系统（其中将 $A$ 的元素视作 $\mathsf{Sym}_A^*$ 中长度为 $1$ 的序列）。令 $\mathsf{Exp}_A = G(\mathsf{Sym}_A^*, A, \{h\})$。
+\end{definition}
+
+例如，设 $A = \{a, b, c\}$，则 $G(\mathsf{Sym}_A^*, A, \{h\})$ 的典型元素有 $c$、$\mathsf{[}b \star \mathsf{[}a \star c\mathsf{]]}$ 和 $\mathsf{[}c \star \mathsf{[[}c \star b\mathsf{]} \star a\mathsf{]]}$。再次强调，$\mathsf{Exp}_A$ 的元素只是某些特殊的符号序列，本身并不“具有含义”。为了赋予含义，我们需要一个函数 $f \colon A^2 \to A$ 来作为 $\star$ 的解释。一旦有了这样的 $f$，它自然就提供了对 $\mathsf{Exp}_A$ 元素进行\emph{求值}（evaluate）的方法——即应当能定义一个从 $\mathsf{Exp}_A$ 到 $A$ 的函数，本质上是将 $\star$ 的每次出现替换为 $f$ 的一次应用。定义这一函数的自然方式是递归，而要这么做，我们必须先知道该生成系统是自由的。
+
+\subsection*{证明自由性}
+
+注意，如果我们不使用括号（即定义 $h' \colon (\mathsf{Sym}_A^*)^2 \to \mathsf{Sym}_A^*$ 为 $h'(\sigma, \tau) = \sigma \star \tau$），那么 $(\mathsf{Sym}_A^*, A, \{h'\})$ 就\emph{不是}自由的。例如，若 $A = \{a, b, c\}$，则 $a \star b \star c$ 是 $G$ 的元素，却能以两种不同方式构造出来：形式上，$h'(a \star b, c) = h'(a, b \star c)$，故 $h' \upharpoonright G^2$ 不是单射。
+
+然而，自然的期望是引入括号会迫使 $\mathsf{Exp}_A$ 的每个元素都以唯一方式生成。如何严谨论证？假设我们有一个 $\mathsf{Exp}_A$ 中的元素，它能否以某种非平凡的方式（即除了 $\varphi_1 = \varphi_2$ 且 $\psi_1 = \psi_2$ 之外）同时写作 $\mathsf{[}\varphi_1 \star \psi_1\mathsf{]}$ 与 $\mathsf{[}\varphi_2 \star \psi_2\mathsf{]}$？既然 $\mathsf{[}\varphi_1 \star \psi_1\mathsf{]}$ 与 $\mathsf{[}\varphi_2 \star \psi_2\mathsf{]}$ 是同一个符号序列，那么要么 $\varphi_1 = \varphi_2$，要么其中一个 $\varphi_i$ 是另一个的真前段。后一种情形正是省去括号时发生的：序列 $a \star b \star c$ 可作两种分解，其中 $a$ 是 $a \star b$ 的真前段。
+
+带着这一洞察，我们的首要目标是证明 $\mathsf{Exp}_A$ 中没有任何元素是另一个元素的真前段。为此我们将使用一个简单的“权重”（weight）函数：从左向右扫描 $\mathsf{Sym}_A$ 中的符号序列，赋予符号 $\mathsf{[}$ 权重 $-1$（遇到它时好比欠下一笔小债），赋予符号 $\mathsf{]}$ 权重 $1$（遇到它时好比还清一笔小债）。形式定义如下。
+
+\begin{definition}\label{def:2.5.2}
+定义 $W \colon \mathsf{Sym}_A^* \to \mathbb{Z}$ 如下。先定义 $w \colon \mathsf{Sym}_A \to \mathbb{Z}$：
+\begin{itemize}
+  \item 对所有 $a \in A$，$w(a) = 0$。
+  \item $w(\star) = 0$。
+  \item $w(\mathsf{[}) = -1$。
+  \item $w(\mathsf{]}) = 1$。
+\end{itemize}
+再定义 $W(\lambda) = 0$，并对所有 $\sigma \in \mathsf{Sym}_A^* \setminus \{\lambda\}$ 令
+\[
+  W(\sigma) = \sum_{i < |\sigma|} w(\sigma(i))。
+\]
+\end{definition}
+
+注意，对 $\sigma, \tau \in \mathsf{Sym}_A^*$ 平凡地有 $W(\sigma\tau) = W(\sigma) + W(\tau)$，因为 $W$ 定义为各单个符号权重之和。下面这条命题直观上显而易见：任何合法表达式必有相等数量的左括号和右括号，故所有债务终将还清。下面我们用生成系统上的归纳法正式证明。
+
+\begin{proposition}\label{prop:2.5.3}
+对所有 $\varphi \in \mathsf{Exp}_A$，有 $W(\varphi) = 0$。
+\end{proposition}
+
+\begin{proof}
+对 $\varphi$ 作归纳，即令 $X = \{\varphi \in \mathsf{Exp}_A : W(\varphi) = 0\}$ 并证 $X = \mathsf{Exp}_A$。基础情形：对每个 $a \in A$ 有 $W(a) = 0$。归纳步骤：任取 $\varphi, \psi \in \mathsf{Exp}_A$ 使 $W(\varphi) = 0 = W(\psi)$，则
+\begin{align*}
+  W(\mathsf{[}\varphi \star \psi\mathsf{]}) &= W(\mathsf{[}) + W(\varphi) + W(\star) + W(\psi) + W(\mathsf{]}) \\
+  &= -1 + 0 + 0 + 0 + 1 = 0。
+\end{align*}
+由归纳法得 $X = \mathsf{Exp}_A$，证毕。
+\end{proof}
+
+回顾我们用 $\sigma \sqsubseteq \tau$ 表示 $\sigma$ 是 $\tau$ 的前段，用 $\sigma \sqsubset \tau$ 表示 $\sigma$ 是 $\tau$ 的真前段（即 $\sigma \sqsubseteq \tau$ 且 $\sigma \neq \tau$）。
+
+\begin{proposition}\label{prop:2.5.4}
+若 $\varphi \in \mathsf{Exp}_A$ 且 $\sigma \sqsubset \varphi$（其中 $\sigma \neq \lambda$），则 $W(\sigma) \le -1$。
+\end{proposition}
+
+\begin{proof}
+再次对 $\varphi$ 作归纳。令
+\[
+  X = \{\varphi \in \mathsf{Exp}_A : \text{对所有满足 } \sigma \neq \lambda \text{ 的 } \sigma \sqsubset \varphi \text{ 有 } W(\sigma) \le -1\}，
+\]
+并证 $X = \mathsf{Exp}_A$。基础情形平凡，因为对任意 $a \in A$ 不存在满足 $\sigma \neq \lambda$ 的 $\sigma \sqsubset a$，故 $a \in X$ 空洞成立。
+
+归纳步骤：任取 $\varphi, \psi \in X$，证 $\mathsf{[}\varphi \star \psi\mathsf{]} \in X$。任取非空真前段 $\sigma \sqsubset \mathsf{[}\varphi \star \psi\mathsf{]}$，分几种情形讨论：
+\begin{itemize}
+  \item 若 $\sigma$ 为 $\mathsf{[}$，则 $W(\sigma) = -1$。
+  \item 若 $\sigma$ 为 $\mathsf{[}\tau$（其中 $\tau \neq \lambda$ 且 $\tau \sqsubset \varphi$），则
+  \begin{align*}
+    W(\sigma) &= -1 + W(\tau) \\
+    &\le -1 - 1 && \text{（由归纳假设）} \\
+    &\le -1。
+  \end{align*}
+  \item 若 $\sigma$ 为 $\mathsf{[}\varphi$ 或 $\mathsf{[}\varphi \star$，则
+  \begin{align*}
+    W(\sigma) &= -1 + W(\varphi) \\
+    &= -1 + 0 && \text{（由命题~\ref{prop:2.5.3}）} \\
+    &= -1。
+  \end{align*}
+  \item 若 $\sigma$ 为 $\mathsf{[}\varphi \star \tau$（其中 $\tau \neq \lambda$ 且 $\tau \sqsubset \psi$），则
+  \begin{align*}
+    W(\sigma) &= -1 + W(\varphi) + W(\tau) \\
+    &= -1 + 0 + W(\tau) && \text{（由命题~\ref{prop:2.5.3}）} \\
+    &\le -1 + 0 - 1 && \text{（由归纳假设）} \\
+    &\le -1。
+  \end{align*}
+  \item 否则 $\sigma$ 为 $\mathsf{[}\varphi \star \psi$，于是
+  \begin{align*}
+    W(\sigma) &= -1 + W(\varphi) + W(\psi) \\
+    &= -1 + 0 + 0 && \text{（由命题~\ref{prop:2.5.3}）} \\
+    &= -1。
+  \end{align*}
+\end{itemize}
+因此在所有情形下均有 $W(\sigma) \le -1$，故 $\mathsf{[}\varphi \star \psi\mathsf{]} \in X$。由归纳法得 $X = \mathsf{Exp}_A$。
+\end{proof}
+
+\begin{corollary}\label{cor:2.5.5}
+若 $\varphi, \psi \in \mathsf{Exp}_A$，则 $\varphi \not\sqsubset \psi$。
+\end{corollary}
+
+\begin{proof}
+由命题~\ref{prop:2.5.3}、命题~\ref{prop:2.5.4} 以及 $\lambda \notin \mathsf{Exp}_A$（平凡归纳即得）直接推出。
+\end{proof}
+
+现在我们掌握了证明自由性的核心工具。
+
+\begin{theorem}\label{thm:2.5.6}
+生成系统 $(\mathsf{Sym}_A^*, A, \{h\})$ 是自由的。
+\end{theorem}
+
+\begin{proof}
+由于该简单生成系统只有一个二元函数，只需检验两条：
+\begin{itemize}
+  \item 首先，$\mathrm{range}(h \upharpoonright (\mathsf{Exp}_A)^2) \cap A = \varnothing$，因为 $\mathrm{range}(h)$ 的所有元素均以 $\mathsf{[}$ 开头。
+  \item 其次证 $h \upharpoonright (\mathsf{Exp}_A)^2$ 是单射。任取 $\varphi_1, \varphi_2, \psi_1, \psi_2 \in \mathsf{Exp}_A$ 使 $h(\varphi_1, \psi_1) = h(\varphi_2, \psi_2)$，则 $\mathsf{[}\varphi_1 \star \psi_1\mathsf{]} = \mathsf{[}\varphi_2 \star \psi_2\mathsf{]}$，故 $\varphi_1 \star \psi_1 = \varphi_2 \star \psi_2$。由推论~\ref{cor:2.5.5}，$\varphi_1 \sqsubset \varphi_2$ 与 $\varphi_2 \sqsubset \varphi_1$ 均不可能，从而 $\varphi_1 = \varphi_2$，进而 $\star \psi_1 = \star \psi_2$，得 $\psi_1 = \psi_2$。故 $h \upharpoonright (\mathsf{Exp}_A)^2$ 是单射。
+\end{itemize}
+综合以上两点，该生成系统是自由的。
+\end{proof}
+
+\subsection*{主要结果}
+
+既然已确立自由性，我们就可以在 $\mathsf{Exp}_A$ 上递归地定义函数。首先定义“求值”函数。
+
+\begin{definition}\label{def:2.5.7}
+设 $A$ 为集合且 $f \colon A^2 \to A$。我们递归地定义函数 $\mathsf{Eval}_f \colon \mathsf{Exp}_A \to A$ 如下：
+\begin{itemize}
+  \item 对所有 $a \in A$，$\mathsf{Eval}_f(a) = a$。
+  \item 对所有 $\varphi, \psi \in \mathsf{Exp}_A$，$\mathsf{Eval}_f(\mathsf{[}\varphi \star \psi\mathsf{]}) = f(\mathsf{Eval}_f(\varphi), \mathsf{Eval}_f(\psi))$。
+\end{itemize}
+\end{definition}
+
+从形式上看，如何用自由性为上述定义辩护？令 $\alpha \colon A \to A$ 为恒等映射，并定义 $g_h \colon (\mathsf{Sym}_A^* \times A)^2 \to A$ 为 $g_h(\sigma, a, \tau, b) = f(a, b)$。由定理~\ref{thm:2.4.4}，存在唯一的函数 $\mathsf{Eval}_f \colon \mathsf{Exp}_A \to A$ 满足：
+\begin{enumerate}
+  \item 对所有 $a \in A$，$\mathsf{Eval}_f(a) = \alpha(a)$。
+  \item 对所有 $\varphi, \psi \in \mathsf{Exp}_A$，$\mathsf{Eval}_f(h(\varphi, \psi)) = g_h(\varphi, \mathsf{Eval}_f(\varphi), \psi, \mathsf{Eval}_f(\psi))$。
+\end{enumerate}
+展开定义，这正是我们上面写出的内容。今后我们将通常略去这一层形式细节，直接如定义~\ref{def:2.5.7} 那样书写递归函数定义。
+
+回顾我们的目标是证明：若 $f \colon A^2 \to A$ 满足结合律（即对所有 $a, b, c \in A$ 有 $f(a, f(b, c)) = f(f(a, b), c)$），则任何保持元素先后顺序的“分组”方式都给出相同的值。为了严格定义“保持元素的先后顺序”，我们引入一个删除 $\mathsf{Exp}_A$ 元素中所有括号与 $\star$ 的函数——换言之，它按出现顺序输出给定表达式中来自 $A$ 的元素序列。因该函数删除（deletes）字符，记为 $\mathsf{D}$，它同样是递归定义的。
+
+\begin{definition}\label{def:2.5.8}
+递归定义函数 $\mathsf{D} \colon \mathsf{Exp}_A \to A^*$ 如下：
+\begin{itemize}
+  \item 对所有 $a \in A$，$\mathsf{D}(a) = a$。
+  \item 对所有 $\varphi, \psi \in \mathsf{Exp}_A$，$\mathsf{D}(\mathsf{[}\varphi \star \psi\mathsf{]}) = \mathsf{D}(\varphi)\mathsf{D}(\psi)$，其中 $\mathsf{D}(\varphi)\mathsf{D}(\psi)$ 是序列 $\mathsf{D}(\varphi)$ 与 $\mathsf{D}(\psi)$ 的拼接。
+\end{itemize}
+\end{definition}
+
+有了这些定义，现在可以精确陈述我们的定理了。
+
+\begin{theorem}\label{thm:2.5.9}
+假设 $f \colon A^2 \to A$ 满足结合律，即对所有 $a, b, c \in A$ 有 $f(a, f(b, c)) = f(f(a, b), c)$。则对所有满足 $\mathsf{D}(\varphi) = \mathsf{D}(\psi)$ 的 $\varphi, \psi \in \mathsf{Exp}_A$，均有 $\mathsf{Eval}_f(\varphi) = \mathsf{Eval}_f(\psi)$。
+\end{theorem}
+
+为了证明该定理，我们需要一种方法，将 $A$ 中元素的序列 $\sigma \in A^*$ 映射到一个满足 $\mathsf{D}(\varphi) = \sigma$ 的典范元素 $\varphi \in \mathsf{Exp}_A$ 以便求值。我们选择“右结合”（associate to the right），使得序列 $cabc$ 生成 $\mathsf{[}c \star \mathsf{[}a \star \mathsf{[}b \star c\mathsf{]]]}$。这一定义直观明了，为使其精确，我们递归地定义这一分组。我们本可以按 $A^*$ 中元素的长度递归定义，但使用简单生成系统 $(A^*, A, \{h_a : a \in A\})$（其中 $h_a \colon A^* \to A^*$ 定义为 $h_a(\sigma) = a\sigma$）更为优雅。如例~\ref{ex:2.4.3} 所示，$(A^*, A, \{h_a : a \in A\})$ 是自由的且 $G = A^* \setminus \{\lambda\}$，这为以下递归定义提供了依据。
+
+\begin{definition}\label{def:2.5.10}
+递归定义 $\mathsf{R} \colon A^* \setminus \{\lambda\} \to \mathsf{Sym}_A^*$：对所有 $a \in A$ 令 $\mathsf{R}(a) = a$；对所有 $a \in A$ 与 $\sigma \in A^* \setminus \{\lambda\}$ 令 $\mathsf{R}(a\sigma) = \mathsf{[}a \star \mathsf{R}(\sigma)\mathsf{]}$。
+\end{definition}
+
+下面这一结果通过对生成系统 $(A^*, A, \{h_a : a \in A\})$ 作简单归纳即可证得：
+
+\begin{proposition}\label{prop:2.5.11}
+对所有 $\sigma \in A^* \setminus \{\lambda\}$，有 $\mathsf{R}(\sigma) \in \mathsf{Exp}_A$。
+\end{proposition}
+
+为证明定理~\ref{thm:2.5.9}，我们将证明对所有 $\varphi \in \mathsf{Exp}_A$ 都有 $\mathsf{Eval}_f(\varphi) = \mathsf{Eval}_f(\mathsf{R}(\mathsf{D}(\varphi)))$——也就是说，可以把任意 $\varphi \in \mathsf{Exp}_A$ 拆散使 $A$ 的元素按序显现，再重新右结合，而求值结果不变。先证以下引理。
+
+\begin{lemma}\label{lem:2.5.12}
+对所有 $\sigma, \tau \in A^* \setminus \{\lambda\}$，$\mathsf{Eval}_f(\mathsf{[}\mathsf{R}(\sigma) \star \mathsf{R}(\tau)\mathsf{]}) = \mathsf{Eval}_f(\mathsf{R}(\sigma\tau))$。
+\end{lemma}
+
+\begin{proof}
+任取 $\tau \in A^* \setminus \{\lambda\}$。我们对 $A^* \setminus \{\lambda\}$ 作归纳，证明结论对此固定 $\tau$ 成立：令
+\[
+  X = \{\sigma \in A^* \setminus \{\lambda\} : \mathsf{Eval}_f(\mathsf{[}\mathsf{R}(\sigma) \star \mathsf{R}(\tau)\mathsf{]}) = \mathsf{Eval}_f(\mathsf{R}(\sigma\tau))\}，
+\]
+并在 $(A^*, A, \{h_a : a \in A\})$ 上用归纳法证明 $X = A^* \setminus \{\lambda\}$。对任意 $a \in A$，
+\begin{align*}
+  \mathsf{Eval}_f(\mathsf{[}\mathsf{R}(a) \star \mathsf{R}(\tau)\mathsf{]}) &= \mathsf{Eval}_f(\mathsf{[}a \star \mathsf{R}(\tau)\mathsf{]}) && \text{（由 $\mathsf{R}$ 的定义）} \\
+  &= \mathsf{Eval}_f(\mathsf{R}(a\tau)) && \text{（由 $\mathsf{R}$ 的定义）}，
+\end{align*}
+故 $a \in X$。现设 $\sigma \in X$ 且 $a \in A$，证 $a\sigma \in X$。有
+\begin{align*}
+  \mathsf{Eval}_f(\mathsf{[}\mathsf{R}(a\sigma) \star \mathsf{R}(\tau)\mathsf{]}) &= \mathsf{Eval}_f(\mathsf{[[}a \star \mathsf{R}(\sigma)\mathsf{]} \star \mathsf{R}(\tau)\mathsf{]}) && \text{（由 $\mathsf{R}$ 的定义）} \\
+  &= f(\mathsf{Eval}_f(\mathsf{[}a \star \mathsf{R}(\sigma)\mathsf{]}),\, \mathsf{Eval}_f(\mathsf{R}(\tau))) && \text{（由 $\mathsf{Eval}_f$ 的定义）} \\
+  &= f(f(a, \mathsf{Eval}_f(\mathsf{R}(\sigma))),\, \mathsf{Eval}_f(\mathsf{R}(\tau))) && \text{（由 $\mathsf{Eval}_f$ 定义及 $\mathsf{Eval}_f(a) = a$）} \\
+  &= f(a,\, f(\mathsf{Eval}_f(\mathsf{R}(\sigma)), \mathsf{Eval}_f(\mathsf{R}(\tau)))) && \text{（因 $f$ 满足结合律）} \\
+  &= f(a,\, \mathsf{Eval}_f(\mathsf{[}\mathsf{R}(\sigma) \star \mathsf{R}(\tau)\mathsf{]})) && \text{（由 $\mathsf{Eval}_f$ 的定义）} \\
+  &= f(a,\, \mathsf{Eval}_f(\mathsf{R}(\sigma\tau))) && \text{（因 $\sigma \in X$）} \\
+  &= \mathsf{Eval}_f(\mathsf{[}a \star \mathsf{R}(\sigma\tau)\mathsf{]}) && \text{（由 $\mathsf{Eval}_f$ 定义及 $\mathsf{Eval}_f(a) = a$）} \\
+  &= \mathsf{Eval}_f(\mathsf{R}(a\sigma\tau)) && \text{（由 $\mathsf{R}$ 的定义）}，
+\end{align*}
+故 $a\sigma \in X$。由归纳法得证。
+\end{proof}
+
+现在可以证明关键引理了。
+
+\begin{lemma}\label{lem:2.5.13}
+对所有 $\varphi \in \mathsf{Exp}_A$，$\mathsf{Eval}_f(\varphi) = \mathsf{Eval}_f(\mathsf{R}(\mathsf{D}(\varphi)))$。
+\end{lemma}
+
+\begin{proof}
+对 $\mathsf{Exp}_A$ 作归纳。若 $a \in A$，因 $\mathsf{R}(\mathsf{D}(a)) = \mathsf{R}(a) = a$，结论平凡。假设 $\varphi, \psi \in \mathsf{Exp}_A$ 满足结论，则
+\begin{align*}
+  \mathsf{Eval}_f(\mathsf{[}\varphi \star \psi\mathsf{]}) &= f(\mathsf{Eval}_f(\varphi),\, \mathsf{Eval}_f(\psi)) && \text{（由 $\mathsf{Eval}_f$ 的定义）} \\
+  &= f(\mathsf{Eval}_f(\mathsf{R}(\mathsf{D}(\varphi))),\, \mathsf{Eval}_f(\mathsf{R}(\mathsf{D}(\psi)))) && \text{（由归纳假设）} \\
+  &= \mathsf{Eval}_f(\mathsf{[}\mathsf{R}(\mathsf{D}(\varphi)) \star \mathsf{R}(\mathsf{D}(\psi))\mathsf{]}) && \text{（由 $\mathsf{Eval}_f$ 的定义）} \\
+  &= \mathsf{Eval}_f(\mathsf{R}(\mathsf{D}(\varphi)\mathsf{D}(\psi))) && \text{（由引理~\ref{lem:2.5.12}）} \\
+  &= \mathsf{Eval}_f(\mathsf{R}(\mathsf{D}(\mathsf{[}\varphi \star \psi\mathsf{]}))) && \text{（由 $\mathsf{D}$ 的定义）}。\qedhere
+\end{align*}
+\end{proof}
+
+最后完成定理~\ref{thm:2.5.9} 的证明。
+
+\begin{proof}[定理~\ref{thm:2.5.9} 的证明]
+任取 $\varphi, \psi \in \mathsf{Exp}_A$ 使 $\mathsf{D}(\varphi) = \mathsf{D}(\psi)$。则
+\begin{align*}
+  \mathsf{Eval}_f(\varphi) &= \mathsf{Eval}_f(\mathsf{R}(\mathsf{D}(\varphi))) && \text{（由引理~\ref{lem:2.5.13}）} \\
+  &= \mathsf{Eval}_f(\mathsf{R}(\mathsf{D}(\psi))) && \text{（因 $\mathsf{D}(\varphi) = \mathsf{D}(\psi)$）} \\
+  &= \mathsf{Eval}_f(\psi) && \text{（由引理~\ref{lem:2.5.13}）}。\qedhere
+\end{align*}
+\end{proof}
+
+读者完全有理由追问：为了证明这条定理投入如此多的形式化与严格性是否值得？毕竟结论本身直观且相当明显。这种关切当然合理，但在这样一个简单情境中彻底走通全部细节，将使我们过渡到更复杂的论证时轻松得多。
+
+\subsection*{另一种句法——前缀记法}
+
+将二元运算（如 $\star$）写在两个元素之间（称为\textbf{中缀记法}，infix notation）以表示二元函数的应用，是标准的数学惯例，本节前面一直遵循这一传统来构造合法表达式。然而我们为此付出的代价是必须使用括号以避免歧义（即保证自由性）：如前所述，若无括号，就不清楚如何解析 $a \star b \star c$——应当是 $\mathsf{[[}a \star b\mathsf{]} \star c\mathsf{]}$ 还是 $\mathsf{[}a \star \mathsf{[}b \star c\mathsf{]]}$？若底层函数 $f$ 不满足结合律，这一区分便至关重要。
+
+我们当然可以把运算符移到前面，将 $\mathsf{[}a \star b\mathsf{]}$ 写作 $\star\mathsf{[}a, b\mathsf{]}$，类似于二元函数写 $f(x, y)$。乍看之下这显得更糟，因为又引入了逗号。然而事实证明，我们可以彻底消除所有额外符号！也就是说，只要简单地写成 $\star\, a\, b$ 而不加任何标点，并按此方式继续构造更复杂的表达式，就能避免一切歧义。我们称这种句法进路为\textbf{前缀记法}（prefix notation），有时也称为\textbf{波兰记法}（Polish notation）。例如，前缀记法下有如下对应：
+\begin{itemize}
+  \item $\mathsf{[[}a \star b\mathsf{]} \star c\mathsf{]}$ 变为 $\star \star a\, b\, c$。
+  \item $\mathsf{[}a \star \mathsf{[}b \star c\mathsf{]]}$ 变为 $\star\, a \star b\, c$。
+  \item $\mathsf{[[}a \star b\mathsf{]} \star \mathsf{[}c \star d\mathsf{]]}$ 变为 $\star \star a\, b \star c\, d$。
+\end{itemize}
+
+下面我们证明前缀记法下的每个表达式都以唯一方式构造，即相应的生成系统是自由的。在本小节中，设 $A$ 是不含符号 $\star$ 的集合，令 $\mathsf{Sym}_A = A \cup \{\star\}$（即不再在 $\mathsf{Sym}_A$ 中包含括号）。
+
+\begin{definition}\label{def:2.5.14}
+定义二元函数 $h \colon (\mathsf{Sym}_A^*)^2 \to \mathsf{Sym}_A^*$，令 $h(\sigma, \tau)$ 为序列 $\star\sigma\tau$。于是 $(\mathsf{Sym}_A^*, A, \{h\})$ 是一个简单生成系统（其中将 $A$ 的元素视作 $\mathsf{Sym}_A^*$ 中长度为 $1$ 的序列）。令 $\mathsf{PrefixExp}_A = G(\mathsf{Sym}_A^*, A, \{h\})$。
+\end{definition}
+
+为证明 $(\mathsf{Sym}_A^*, A, \{h\})$ 是自由的，我们沿用先前的论证结构，先定义一个权重函数，不过这里做法稍显隐蔽。与先前括号承担全部权重、$A$ 中元素保持中性的情形不同，现在必须用 $A$ 中的元素来标志何时还清了债务。因此，我们不再赋予 $A$ 中元素权重 $0$，而是赋予它们权重 $1$，由此得到以下定义。
+
+\begin{definition}\label{def:2.5.15}
+定义 $W \colon \mathsf{Sym}_A^* \to \mathbb{Z}$ 如下。先定义 $w \colon \mathsf{Sym}_A \to \mathbb{Z}$：
+\begin{itemize}
+  \item 对所有 $a \in A$，$w(a) = 1$。
+  \item $w(\star) = -1$。
+\end{itemize}
+再定义 $W(\lambda) = 0$，并对所有 $\sigma \in \mathsf{Sym}_A^* \setminus \{\lambda\}$ 令
+\[
+  W(\sigma) = \sum_{i < |\sigma|} w(\sigma(i))。
+\]
+\end{definition}
+
+再次注意，对 $\sigma, \tau \in \mathsf{Sym}_A^*$ 平凡地有 $W(\sigma\tau) = W(\sigma) + W(\tau)$。如今从左向右扫描 $\mathsf{Sym}_A^*$ 的元素时，每遇到一个 $\star$ 就背负 $-1$ 的债务，而遇到两个 $A$ 的元素时偿还 $2$；结果，合法表达式现在的权重为 $1$ 而非 $0$。
+
+\begin{proposition}\label{prop:2.5.16}
+若 $\varphi \in \mathsf{PrefixExp}_A$，则 $W(\varphi) = 1$。
+\end{proposition}
+
+\begin{proof}
+对 $\varphi$ 作归纳。由定义，对每个 $a \in A$ 有 $W(a) = 1$。任取 $\varphi, \psi \in \mathsf{PrefixExp}_A$ 使 $W(\varphi) = 1 = W(\psi)$，则
+\[
+  W(\star\varphi\psi) = W(\star) + W(\varphi) + W(\psi) = -1 + 1 + 1 = 1。
+\]
+由归纳法得证。
+\end{proof}
+
+接下来证明合法表达式的真前段具有更小的权重。在此情形下无需单独排除 $\lambda$。
+
+\begin{proposition}\label{prop:2.5.17}
+若 $\varphi \in \mathsf{PrefixExp}_A$ 且 $\sigma \sqsubset \varphi$，则 $W(\sigma) \le 0$。
+\end{proposition}
+
+\begin{proof}
+对 $\varphi$ 作归纳。基础情形依然平凡：对任意 $a \in A$，唯一的 $\sigma \sqsubset a$ 是 $\sigma = \lambda$，且 $W(\lambda) = 0$。对于归纳步骤，假定 $\varphi, \psi \in \mathsf{PrefixExp}_A$ 满足结论，证结论对 $\star\varphi\psi$ 成立。任取 $\sigma \sqsubset \star\varphi\psi$，分几种情形讨论：
+\begin{itemize}
+  \item 若 $\sigma = \lambda$，则 $W(\sigma) = 0$。
+  \item 若 $\sigma$ 为 $\star\tau$（其中 $\tau \sqsubset \varphi$），则
+  \begin{align*}
+    W(\sigma) &= W(\star) + W(\tau) \\
+    &\le -1 + 0 && \text{（由归纳假设）} \\
+    &= -1 \le 0。
+  \end{align*}
+  \item 否则 $\sigma$ 为 $\star\varphi\tau$（其中 $\tau \sqsubset \psi$），此时
+  \begin{align*}
+    W(\sigma) &= W(\star) + W(\varphi) + W(\tau) \\
+    &= -1 + 1 + W(\tau) && \text{（由命题~\ref{prop:2.5.16}）} \\
+    &\le -1 + 1 + 0 && \text{（由归纳假设）} \\
+    &= 0。
+  \end{align*}
+\end{itemize}
+故结论对 $\star\varphi\psi$ 成立。
+\end{proof}
+
+\begin{corollary}\label{cor:2.5.18}
+若 $\varphi, \psi \in \mathsf{PrefixExp}_A$，则 $\varphi \not\sqsubset \psi$。
+\end{corollary}
+
+\begin{proof}
+结合命题~\ref{prop:2.5.16} 与命题~\ref{prop:2.5.17} 即得。
+\end{proof}
+
+\begin{theorem}\label{thm:2.5.19}
+生成系统 $(\mathsf{Sym}_A^*, A, \{h\})$ 是自由的。
+\end{theorem}
+
+\begin{proof}
+该简单生成系统只有一个二元函数，故只需检验两条：
+\begin{itemize}
+  \item 首先，$\mathrm{range}(h \upharpoonright (\mathsf{PrefixExp}_A)^2) \cap A = \varnothing$，因为 $\mathrm{range}(h)$ 的所有元素均以 $\star$ 开头。
+  \item 其次证 $h \upharpoonright (\mathsf{PrefixExp}_A)^2$ 是单射。假设 $\varphi_1, \varphi_2, \psi_1, \psi_2 \in \mathsf{PrefixExp}_A$ 满足 $h(\varphi_1, \psi_1) = h(\varphi_2, \psi_2)$，则 $\star\varphi_1\psi_1 = \star\varphi_2\psi_2$，故 $\varphi_1\psi_1 = \varphi_2\psi_2$。由推论~\ref{cor:2.5.18}，$\varphi_1 \sqsubset \varphi_2$ 与 $\varphi_2 \sqsubset \varphi_1$ 均不可能，从而 $\varphi_1 = \varphi_2$，进而 $\psi_1 = \psi_2$。故 $h \upharpoonright (\mathsf{PrefixExp}_A)^2$ 是单射。
+\end{itemize}
+综合以上两点，该生成系统是自由的。
+\end{proof}
+
+若愿意，我们也可以（对给定 $f \colon A^2 \to A$）递归定义求值函数并证明类似的结果。不过，既然如今我们已经熟悉了前缀记法，现在便可以正式进入逻辑学的研究了。
+
+\section*{习题}
+\addcontentsline{toc}{section}{习题}
+\markright{习题}
+
+\subsection*{第 2.1 节}
+\begin{enumerate}
+  \item 使用例~\ref{ex:2.3.3} 中的记号 $\mid$，对 $n \in \mathbb{N}$ 用归纳法证明：对所有 $n \in \mathbb{N}$，有 $3 \mid (4^n - 1)$。
+  \item 假设我们想递归定义 $f \colon \mathbb{N} \to \mathbb{Z}$，令 $f(0) = 5$ 且 $f(n+1) = 3 \cdot f(n)^2 - 14n^3 + f(n)$。写出在定理~\ref{thm:2.1.3} 中用来保证此类 $f$ 存在且唯一的集合 $X$ 与函数 $g \colon \mathbb{N} \times X \to X$。
+  \item 假设我们想递归定义 $f \colon \mathbb{N} \to \mathbb{Z}$，令 $f(0) = 5$、$f(1) = 2$、$f(2) = 9$，且对所有 $n \ge 3$ 有 $f(n) = n^2 + f(n-3)$。写出在定理~\ref{thm:2.1.5} 中用来保证此类 $f$ 存在且唯一的集合 $X$ 与函数 $g \colon X^* \to X$。
+\end{enumerate}
+
+\subsection*{第 2.2 节}
+\begin{enumerate}
+  \setcounter{enumi}{3}
+  \item 考虑如下简单生成系统。定义 $h \colon \mathbb{Z} \to \mathbb{Z}$ 为
+  \[
+    h(n) =
+    \begin{cases}
+      3n + 1 & \text{若 } n \text{ 为奇数}, \\
+      n / 2 & \text{若 } n \text{ 为偶数。}
+    \end{cases}
+  \]
+  显式确定以下各集合：
+  \begin{enumerate}
+    \item $G(\mathbb{Z}, \{3\}, \{h\})$。
+    \item $G(\mathbb{Z}, \{-1\}, \{h\})$。
+    \item $G(\mathbb{Z}, \{3, 8\}, \{h\})$。
+  \end{enumerate}
+  \item 假设 $A$ 为集合，$B_1, B_2 \subseteq A$，且 $\mathcal{H}$ 是一族函数，其中每个 $h \in \mathcal{H}$ 对某个 $k \in \mathbb{N}^+$ 都是 $A$ 上的 $k$ 元函数。是否必有 $G(A, B_1 \cup B_2, \mathcal{H}) = G(A, B_1, \mathcal{H}) \cup G(A, B_2, \mathcal{H})$？证明之，或给出反例。
+  \item 考虑如下简单生成系统。设 $A = \{1, 2, 3, 4, 5, 6, 7\}$，$B = \{5\}$，$\mathcal{H} = \{h_1, h_2\}$，其中 $h_1 \colon A \to A$ 与 $h_2 \colon A^2 \to A$ 由以下两表给出：
+  \begin{center}
+  \begin{tabular}{c|ccccccc}
+  \toprule
+  输入 & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\ \midrule
+  $h_1$ & 3 & 1 & 3 & 7 & 5 & 1 & 4 \\ \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{center}
+  \begin{tabular}{c|ccccccc}
+  \toprule
+  $h_2$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 \\ \midrule
+  1 & 3 & 6 & 5 & 6 & 2 & 2 & 1 \\
+  2 & 7 & 2 & 1 & 1 & 2 & 1 & 3 \\
+  3 & 5 & 6 & 5 & 1 & 2 & 2 & 3 \\
+  4 & 1 & 4 & 4 & 4 & 4 & 4 & 7 \\
+  5 & 4 & 5 & 2 & 5 & 7 & 3 & 4 \\
+  6 & 1 & 7 & 5 & 1 & 2 & 1 & 2 \\
+  7 & 7 & 6 & 1 & 5 & 5 & 1 & 5 \\ \bottomrule
+  \end{tabular}
+  \end{center}
+  对于 $h_2$，给定 $m, n \in A$，通过查找第 $m$ 行第 $n$ 列来计算 $h_2(m, n)$，例如 $h_2(1, 2) = 6$。
+  \begin{enumerate}
+    \item 显式确定 $V_3$ 和 $W_3$，并说明理由。
+    \item 显式确定 $G$，并说明理由。
+  \end{enumerate}
+  \item 假设有一个交换环 $R$ 及其子集 $X \subseteq R$。
+  \begin{enumerate}
+    \item 给出一个简单生成系统，使得相应的 $G$ 恰好是 $R$ 中由 $X$ 生成的子环。
+    \item 给出一个简单生成系统，使得相应的 $G$ 恰好是 $R$ 中由 $X$ 生成的理想。
+  \end{enumerate}
+  \item 直接使用 $I$ 构造（而\emph{不}使用与 $V$ 构造的等价性）证明命题~\ref{prop:2.2.10} 的类似结论。换言之，证明：若 $(A, B, \mathcal{H})$ 是生成系统，则对所有 $c \in I$，要么 $c \in B$，要么存在 $k \in \mathbb{N}^+$、$h \in \mathcal{H}_k$ 及 $a_1, \dots, a_k \in I$ 使得 $c \in h(a_1, \dots, a_k)$。\\
+  \emph{提示}：假设 $c \in I$ 不满足结论，论证 $I \setminus \{c\}$ 是归纳的。
+\end{enumerate}
+
+\subsection*{第 2.3 节}
+\begin{enumerate}
+  \setcounter{enumi}{8}
+  \item 设 $A = \{0, 1\}^*$，$\mathcal{H} = \{h_1, h_2\}$，其中 $h_1 \colon A \to A$ 定义为 $h_1(\sigma) = 11\sigma00$，$h_2 \colon A^2 \to A$ 定义为 $h_2(\sigma, \tau) = \sigma\tau 1$。令 $G = G(A, \{0, 111, 010\}, \mathcal{H})$。证明对所有 $\sigma \in G$，$|\sigma|$ 为奇数。
+  \item 设 $\mathcal{H} = \{h_1, h_2\}$，其中 $h_1 \colon \mathbb{R} \to \mathbb{R}$ 定义为 $h_1(x) = \frac{x+1}{4}$，$h_2 \colon \mathbb{R}^2 \to \mathbb{R}$ 定义为 $h_2(x, y) = \frac{2x+y}{3}$。令 $G = G(\mathbb{R}, \{2, 7\}, \mathcal{H})$。证明对所有 $a \in G$ 有 $0 < a \le 7$。
+\end{enumerate}
+
+\subsection*{第 2.4 节}
+\begin{enumerate}
+  \setcounter{enumi}{10}
+  \item 设 $A$ 为任意群，$B$ 为 $A$ 的任意非空子集。令 $\mathcal{H} = \{h_1, h_2\}$，其中 $h_1 \colon A \to A$ 为求逆函数，$h_2 \colon A^2 \to A$ 为群运算。证明简单生成系统 $(A, B, \mathcal{H})$ 不是自由的。
+  \item 设 $A = \mathbb{R}^+ = \{x \in \mathbb{R} : x > 0\}$，$B_1 = \{\sqrt{2}\}$，$B_2 = \{\sqrt{2}, 16\}$，$\mathcal{H} = \{h\}$，其中 $h \colon \mathbb{R}^+ \to \mathbb{R}^+$ 由 $h(x) = x^2$ 给出。
+  \begin{enumerate}
+    \item 显式描述 $G(A, B_1, \mathcal{H})$ 与 $G(A, B_2, \mathcal{H})$。
+    \item 证明 $(A, B_1, \mathcal{H})$ 是自由的，而 $(A, B_2, \mathcal{H})$ 不是自由的。
+    \item 定义 $\alpha \colon B_2 \to \mathbb{R}$ 为 $\alpha(\sqrt{2}) = 0$ 与 $\alpha(16) = \frac{7}{2}$；定义 $g_h \colon \mathbb{R}^+ \times \mathbb{R} \to \mathbb{R}$ 为 $g_h(a, x) = \log_2 a + x$。证明存在函数 $f \colon G(A, B_2, \mathcal{H}) \to \mathbb{R}$ 满足以下性质：
+    \begin{itemize}
+      \item 对所有 $b \in B_2$，$f(b) = \alpha(b)$。
+      \item 对所有 $a \in G(A, B_2, \mathcal{H})$，$f(h(a)) = g_h(a, f(a))$。
+    \end{itemize}
+    可见尽管缺乏自由性，此例中仍可定义满足递归方程的函数。
+  \end{enumerate}
+  \item 设 $A = \mathbb{Z} \times \mathbb{Z}$，$B = \{(6, 3), (7, 2)\}$，$\mathcal{H} = \{h\}$，其中 $h \colon A \to A$ 由 $h((m, n)) = (m + n, m + 2n)$ 给出。证明 $(A, B, \mathcal{H})$ 是自由的。
+  \item 设 $A = \mathbb{N}^+$，$B = \{7, 13\}$，$\mathcal{H} = \{h_1, h_2\}$，其中 $h_1 \colon A \to A$ 由 $h_1(n) = 20n + 1$ 给出，$h_2 \colon A^2 \to A$ 由 $h_2(n, m) = 2^n(2m + 1)$ 给出。证明 $(A, B, \mathcal{H})$ 是自由的。
+  \item 设 $A = \mathbb{N}$，$B = \{2\}$，$\mathcal{H} = \{h_1, h_2\}$，其中 $h_1 \colon A \to A$ 由 $h_1(n) = n^2$ 给出，$h_2 \colon A \to A$ 由 $h_2(n) = n + 4$ 给出。简单生成系统 $(A, B, \mathcal{H})$ 是自由的吗？请解释。
+  \item $(*)$ 假设 $(A, B, \mathcal{H})$ 是一个非自由的简单生成系统。证明存在集合 $X$、函数 $\alpha \colon B \to X$ 以及对每个 $h \in \mathcal{H}_k$ 的函数 $g_h \colon (A \times X)^k \to X$，使得不存在函数 $f \colon G \to X$ 满足以下两条：
+  \begin{itemize}
+    \item 对所有 $b \in B$，$f(b) = \alpha(b)$。
+    \item 对所有 $h \in \mathcal{H}_k$ 及所有 $a_1, \dots, a_k \in G$，有 $f(h(a_1, \dots, a_k)) = g_h(a_1, f(a_1), \dots, a_k, f(a_k))$。
+  \end{itemize}
+\end{enumerate}
+
+\subsection*{第 2.5 节}
+\begin{enumerate}
+  \setcounter{enumi}{16}
+  \item 设 $A = \{a, b, c, d\}$。判断以下各序列是否属于 $\mathsf{PrefixExp}_A$：
+  \begin{enumerate}
+    \item $\star \star \star a\, b\, c\, d$。
+    \item $c \star \star a\, b$。
+    \item $\star\, a\, b \star c$。
+    \item $\star\, a \star \star b\, a\, b$。
+  \end{enumerate}
+  \item 设 $A$ 为集合且 $a \in A$。假设我们想定义一个函数 $\mathsf{NumOccur}_a \colon \mathsf{Exp}_A \to \mathbb{N}$，它输出输入表达式中 $a$ 出现的次数。说明如何递归地定义 $\mathsf{NumOccur}_a$。
+  \item $(*)$ 设 $A$ 为集合，假设 $f \colon A^2 \to A$ 既满足结合律又满足交换律。证明对所有 $\sigma, \tau \in A^*$ 及所有 $b \in A$，有 $\mathsf{Eval}_f(\mathsf{R}(\sigma b \tau)) = \mathsf{Eval}_f(\mathsf{R}(b \sigma \tau))$。\\
+  \emph{注}：在假定 $f$ 满足结合律和交换律的前提下，可利用该结论论证 $\mathsf{Eval}_f(\varphi)$ 仅依赖于 $A$ 中每个元素在 $\varphi$ 中出现的次数。
+\end{enumerate}
+
+
+\chapter{命题逻辑}
+\label{ch:3}
+
+我们现在开始对命题逻辑进行细致的研究。正如第~\ref{ch:1} 章所述，在这一框架中，我们从一个任意集合 $P$ 出发，将其视为基本陈述的集合。由此出发，我们通过反复应用连接词来构造更为复杂的陈述。相应的过程生成了一个语法对象的集合，我们称之为\textbf{公式}（formulas）。为了赋予这些公式以意义，我们引入\textbf{真值指派}（truth assignments），它们是定义在 $P$ 上的函数，并逐层向上传播到复杂度更高的公式。
+
+虽然不同的公式具有不同的语法结构，但公式的潜在意义（通过各种真值指派来刻画）彼此之间可以存在联系。我们首先刻画\textbf{语义等价}（semantic equivalence）的概念，随后转向较弱的\textbf{语义蕴涵}（semantic implication）概念。后者具有一个语法对应物，可通过对公式实施一系列简单的语法操作来描述。除了将问题归结为符号推演本身所具有的内在趣味之外，我们还将由此推导出极为重要的\textbf{紧致性定理}（Compactness Theorem），它在数学中有着若干引人入胜的应用。
+
+\section{命题逻辑的语法}
+\label{sec:3.1}
+
+\subsection*{标准语法}
+
+与第~\ref{sec:2.5} 节一样，我们在生成公式时有多种语法途径可供选择。我们在此将两种途径都加以展开。我们首先介绍更便于人类阅读的语法，它对二元连接词采用中缀记法，因此必须使用括号以避免歧义。在第~\ref{sec:2.5} 节中，我们曾用方括号来区分形式语法构造与常规数学用法。既然我们现在已有一定经验，此处将省去这一繁琐的区分，以使对象看起来更加自然。注意，我们新增了两个特殊符号，它们将在某些技术环节发挥重要作用：$\top$（称为\textbf{顶}，top）与 $\bot$（称为\textbf{底}，bottom）。与 $P$ 中那些既可能为真又可能为假的符号不同，我们始终将 $\top$ 解释为真，将 $\bot$ 解释为假（见第~\ref{sec:3.2} 节）。
+
+\begin{definition}\label{def:3.1.1}
+设 $P$ 是一个不包含符号 $($、$)$、$\top$、$\bot$、$\neg$、$\wedge$、$\vee$ 和 $\to$ 的非空集合，并定义 $\mathsf{Sym}_P = P \cup \{(, ), \top, \bot, \neg, \wedge, \vee, \to\}$。在 $\mathsf{Sym}_P^*$ 上定义一元函数 $h_\neg$ 以及二元函数 $h_\wedge$、$h_\vee$ 和 $h_\to$ 如下：
+\begin{align*}
+  h_\neg(\sigma) &= (\neg \sigma) \\
+  h_\wedge(\sigma, \tau) &= (\sigma \wedge \tau) \\
+  h_\vee(\sigma, \tau) &= (\sigma \vee \tau) \\
+  h_\to(\sigma, \tau) &= (\sigma \to \tau)。
+\end{align*}
+随后我们令 $\mathsf{Form}_P = G(\mathsf{Sym}_P^*, P \cup \{\top, \bot\}, \mathcal{H})$，其中 $\mathcal{H} = \{h_\neg, h_\wedge, h_\vee, h_\to\}$，并称 $\mathsf{Form}_P$ 中的元素为\textbf{公式}（formulas）。
+\end{definition}
+
+换言之，我们从 $P \cup \{\top, \bot\}$ 中的元素出发，通过反复应用上述函数引入嵌套的连接词，从而生成更复杂的陈述。例如，若 $P = \{\mathsf{A}, \mathsf{B}, \mathsf{C}\}$，则 $(\mathsf{A} \wedge (\mathsf{C} \to \mathsf{B}))$ 与 $((\mathsf{A} \wedge \top) \vee (\bot \vee \mathsf{C}))$ 都是 $\mathsf{Form}_P$ 的元素。现在我们依照第~\ref{sec:2.5} 节的思路证明该生成系统是自由的。
+
+\begin{definition}\label{def:3.1.2}
+定义 $W \colon \mathsf{Sym}_P^* \to \mathbb{Z}$ 如下。我们首先按以下方式定义 $w \colon \mathsf{Sym}_P \to \mathbb{Z}$：
+\begin{itemize}
+  \item $w(\top) = 0$ 且 $w(\bot) = 0$。
+  \item 对所有 $\mathsf{A} \in P$，$w(\mathsf{A}) = 0$。
+  \item 对所有 $\diamond \in \{\neg, \wedge, \vee, \to\}$，$w(\diamond) = 0$。
+  \item $w(() = -1$。
+  \item $w()) = 1$。
+\end{itemize}
+随后我们通过令 $W(\lambda) = 0$ 以及对所有 $\sigma \in \mathsf{Sym}_P^* \setminus \{\lambda\}$ 令
+\[
+  W(\sigma) = \sum_{i < |\sigma|} w(\sigma(i))
+\]
+来定义 $W \colon \mathsf{Sym}_P^* \to \mathbb{Z}$。
+\end{definition}
+
+有了这一权重函数，证明生成系统自由的过程便与第~\ref{sec:2.5} 节中的例子如出一辙。
+
+\begin{proposition}\label{prop:3.1.3}
+我们有如下结论：
+\begin{enumerate}
+  \item 对所有 $\varphi \in \mathsf{Form}_P$，有 $W(\varphi) = 0$。
+  \item 若 $\varphi \in \mathsf{Form}_P$ 且 $\sigma \sqsubset \varphi$、$\sigma \neq \lambda$，则 $W(\sigma) \le -1$。
+  \item $\lambda \notin \mathsf{Form}_P$。
+  \item 若 $\varphi \in \mathsf{Form}_P$，则要么 $\varphi$ 是 $P \cup \{\top, \bot\}$ 的元素，要么 $\varphi$ 以 $($ 开头。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+这些结论均可通过直接的归纳论证得出（由于现在有四个生成函数，因此有多个归纳步骤），其中前两条与命题~\ref{prop:2.5.3} 及命题~\ref{prop:2.5.4} 完全类似。
+\end{proof}
+
+\begin{corollary}\label{cor:3.1.4}
+若 $\varphi, \psi \in \mathsf{Form}_P$，则 $\varphi \not\sqsubset \psi$。
+\end{corollary}
+
+\begin{proof}
+首先由命题~\ref{prop:3.1.3} 第~(3) 条可知 $\varphi \neq \lambda$。随后应用命题~\ref{prop:3.1.3} 的第~(1) 条与第~(2) 条即可。
+\end{proof}
+
+\begin{theorem}\label{thm:3.1.5}
+生成系统 $(\mathsf{Sym}_P^*, P \cup \{\top, \bot\}, \mathcal{H})$ 是自由的。
+\end{theorem}
+
+\begin{proof}
+我们逐一验证三条性质：
+\begin{itemize}
+  \item 首先注意到 $\operatorname{range}(h_\neg \upharpoonright \mathsf{Form}_P) \cap (P \cup \{\top, \bot\}) = \emptyset$，因为 $\operatorname{range}(h_\neg)$ 中的所有元素都以 $($ 开头。类似地，对任意 $\diamond \in \{\wedge, \vee, \to\}$，由于 $\operatorname{range}(h_\diamond)$ 中的所有元素都以 $($ 开头，故有 $\operatorname{range}(h_\diamond \upharpoonright \mathsf{Form}_P^2) \cap (P \cup \{\top, \bot\}) = \emptyset$。
+  \item 接下来我们需要检验，当限制到公式集上时，$\mathcal{H}$ 中的每个元素都是单射。
+
+  任取 $\varphi, \psi \in \mathsf{Form}_P$ 满足 $h_\neg(\varphi) = h_\neg(\psi)$。则有 $(\neg \varphi) = (\neg \psi)$，从而 $\varphi = \psi$。因此 $h_\neg \upharpoonright \mathsf{Form}_P$ 是单射。
+
+  设 $\diamond \in \{\wedge, \vee, \to\}$。任取 $\varphi_1, \varphi_2, \psi_1, \psi_2 \in \mathsf{Form}_P$ 满足 $h_\diamond(\varphi_1, \psi_1) = h_\diamond(\varphi_2, \psi_2)$。则有 $(\varphi_1 \diamond \psi_1) = (\varphi_2 \diamond \psi_2)$，从而 $\varphi_1 \diamond \psi_1 = \varphi_2 \diamond \psi_2$。由于根据推论~\ref{cor:3.1.4}，$\varphi_1 \sqsubset \varphi_2$ 与 $\varphi_2 \sqsubset \varphi_1$ 均不可能成立，故必有 $\varphi_1 = \varphi_2$。由此得 $\diamond \psi_1 = \diamond \psi_2$，进而 $\psi_1 = \psi_2$。因此 $h_\diamond \upharpoonright \mathsf{Form}_P^2$ 是单射。
+  \item 最后，我们必须证明当定义域限制在公式集上时，$\mathcal{H}$ 中任意两个不同元素的值域互不相交。
+
+  设 $\diamond \in \{\wedge, \vee, \to\}$，任取 $\varphi, \psi_1, \psi_2 \in \mathsf{Form}_P$ 使得 $h_\neg(\varphi) = h_\diamond(\psi_1, \psi_2)$。则有 $(\neg \varphi) = (\psi_1 \diamond \psi_2)$，从而 $\neg \varphi = \psi_1 \diamond \psi_2$，这与 $\mathsf{Form}_P$ 中没有元素以 $\neg$ 开头（由命题~\ref{prop:3.1.3} 第~(4) 条）相矛盾。因此 $\operatorname{range}(h_\neg \upharpoonright \mathsf{Form}_P) \cap \operatorname{range}(h_\diamond \upharpoonright \mathsf{Form}_P^2) = \emptyset$。
+
+  设 $\diamond_1, \diamond_2 \in \{\wedge, \vee, \to\}$ 且 $\diamond_1 \neq \diamond_2$。任取 $\varphi_1, \varphi_2, \psi_1, \psi_2 \in \mathsf{Form}_P$ 满足 $h_{\diamond_1}(\varphi_1, \psi_1) = h_{\diamond_2}(\varphi_2, \psi_2)$。则有 $(\varphi_1 \diamond_1 \psi_1) = (\varphi_2 \diamond_2 \psi_2)$，从而 $\varphi_1 \diamond_1 \psi_1 = \varphi_2 \diamond_2 \psi_2$。由推论~\ref{cor:3.1.4}，$\varphi_1 \sqsubset \varphi_2$ 与 $\varphi_2 \sqsubset \varphi_1$ 均不可能成立，故 $\varphi_1 = \varphi_2$。由此得 $\diamond_1 = \diamond_2$，矛盾。因此 $\operatorname{range}(h_{\diamond_1} \upharpoonright \mathsf{Form}_P^2) \cap \operatorname{range}(h_{\diamond_2} \upharpoonright \mathsf{Form}_P^2) = \emptyset$。\qedhere
+\end{itemize}
+\end{proof}
+
+\subsection*{前缀记法}
+
+\begin{definition}\label{def:3.1.6}
+设 $P$ 是一个不包含符号 $\top$、$\bot$、$\neg$、$\wedge$、$\vee$ 和 $\to$ 的集合，并定义 $\mathsf{Sym}_P = P \cup \{\top, \bot, \neg, \wedge, \vee, \to\}$。在 $\mathsf{Sym}_P^*$ 上定义一元函数 $h_\neg$ 以及二元函数 $h_\wedge$、$h_\vee$ 和 $h_\to$ 如下：
+\begin{align*}
+  h_\neg(\sigma) &= \neg \sigma \\
+  h_\wedge(\sigma, \tau) &= \wedge \sigma \tau \\
+  h_\vee(\sigma, \tau) &= \vee \sigma \tau \\
+  h_\to(\sigma, \tau) &= \to \sigma \tau。
+\end{align*}
+随后我们令 $\mathsf{Form}_P = G(\mathsf{Sym}_P^*, P \cup \{\top, \bot\}, \mathcal{H})$，其中 $\mathcal{H} = \{h_\neg, h_\wedge, h_\vee, h_\to\}$。
+\end{definition}
+
+\begin{definition}\label{def:3.1.7}
+定义 $W \colon \mathsf{Sym}_P^* \to \mathbb{Z}$ 如下。我们首先按以下方式定义 $w \colon \mathsf{Sym}_P \to \mathbb{Z}$：
+\begin{itemize}
+  \item $w(\top) = 1$ 且 $w(\bot) = 1$。
+  \item 对所有 $\mathsf{A} \in P$，$w(\mathsf{A}) = 1$。
+  \item $w(\neg) = 0$。
+  \item 对所有 $\diamond \in \{\wedge, \vee, \to\}$，$w(\diamond) = -1$。
+\end{itemize}
+随后我们通过令 $W(\lambda) = 0$ 以及对所有 $\sigma \in \mathsf{Sym}_P^* \setminus \{\lambda\}$ 令
+\[
+  W(\sigma) = \sum_{i < |\sigma|} w(\sigma(i))
+\]
+来定义 $W \colon \mathsf{Sym}_P^* \to \mathbb{Z}$。
+\end{definition}
+
+\begin{proposition}\label{prop:3.1.8}
+我们有如下结论：
+\begin{enumerate}
+  \item 对所有 $\varphi \in \mathsf{Form}_P$，有 $W(\varphi) = 1$。
+  \item 若 $\varphi \in \mathsf{Form}_P$ 且 $\sigma \sqsubset \varphi$，则 $W(\sigma) \le 0$。
+  \item 若 $\varphi, \psi \in \mathsf{Form}_P$，则 $\varphi \not\sqsubset \psi$。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+这些结论均可通过直接的归纳论证得出（由于现在有四个生成函数，因此有多个归纳步骤），其中前两条与命题~\ref{prop:2.5.16} 及命题~\ref{prop:2.5.17} 完全类似。
+\end{proof}
+
+\begin{theorem}\label{thm:3.1.9}
+生成系统 $(\mathsf{Sym}_P^*, P \cup \{\top, \bot\}, \mathcal{H})$ 是自由的。
+\end{theorem}
+
+\begin{proof}
+我们验证三条性质：
+\begin{itemize}
+  \item 首先注意到 $\operatorname{range}(h_\neg \upharpoonright \mathsf{Form}_P) \cap (P \cup \{\top, \bot\}) = \emptyset$，因为 $\operatorname{range}(h_\neg)$ 中的所有元素都以 $\neg$ 开头。类似地，对任意 $\diamond \in \{\wedge, \vee, \to\}$，由于 $\operatorname{range}(h_\diamond)$ 中的所有元素都以 $\diamond$ 开头，故有 $\operatorname{range}(h_\diamond \upharpoonright \mathsf{Form}_P^2) \cap (P \cup \{\top, \bot\}) = \emptyset$。
+  \item 接下来需要检验，当限制到公式集上时，$\mathcal{H}$ 中的每个元素都是单射。
+
+  任取 $\varphi, \psi \in \mathsf{Form}_P$ 满足 $h_\neg(\varphi) = h_\neg(\psi)$。则有 $\neg \varphi = \neg \psi$，从而 $\varphi = \psi$。因此 $h_\neg \upharpoonright \mathsf{Form}_P$ 是单射。
+
+  设 $\diamond \in \{\wedge, \vee, \to\}$。任取 $\varphi_1, \varphi_2, \psi_1, \psi_2 \in \mathsf{Form}_P$ 满足 $h_\diamond(\varphi_1, \psi_1) = h_\diamond(\varphi_2, \psi_2)$。则有 $\diamond \varphi_1 \psi_1 = \diamond \varphi_2 \psi_2$，从而 $\varphi_1 \psi_1 = \varphi_2 \psi_2$。由于根据命题~\ref{prop:3.1.8}，$\varphi_1 \sqsubset \varphi_2$ 与 $\varphi_2 \sqsubset \varphi_1$ 均不可能成立，故必有 $\varphi_1 = \varphi_2$，进而 $\psi_1 = \psi_2$。因此 $h_\diamond \upharpoonright \mathsf{Form}_P^2$ 是单射。
+  \item 最后，我们必须证明当限制到公式集上时，$\mathcal{H}$ 中任意两个不同元素的值域互不相交。
+
+  设 $\diamond \in \{\wedge, \vee, \to\}$。我们有 $\operatorname{range}(h_\neg \upharpoonright \mathsf{Form}_P) \cap \operatorname{range}(h_\diamond \upharpoonright \mathsf{Form}_P^2) = \emptyset$，因为 $\operatorname{range}(h_\neg)$ 中的所有元素都以 $\neg$ 开头，而 $\operatorname{range}(h_\diamond)$ 中的所有元素都以 $\diamond$ 开头。
+
+  设 $\diamond_1, \diamond_2 \in \{\wedge, \vee, \to\}$ 且 $\diamond_1 \neq \diamond_2$。我们有 $\operatorname{range}(h_{\diamond_1} \upharpoonright \mathsf{Form}_P^2) \cap \operatorname{range}(h_{\diamond_2} \upharpoonright \mathsf{Form}_P^2) = \emptyset$，因为 $\operatorname{range}(h_{\diamond_1})$ 中的所有元素都以 $\diamond_1$ 开头，而 $\operatorname{range}(h_{\diamond_2})$ 中的所有元素都以 $\diamond_2$ 开头。\qedhere
+\end{itemize}
+\end{proof}
+
+\subsection*{官方语法}
+
+既然我们应当确定一种官方语法，我们选择采用前缀记法。使用更少的符号更加优雅，也更自然地推广到后续情境（当我们讨论添加新连接词的可能性，以及将注意力转向一阶逻辑时）。然而，正如数学中许多官方定义一样，为了可读性，我们会经常忽略这一约定。例如，我们常常以标准语法或更简略的形式书写公式，比如写 $\mathsf{A} \wedge \mathsf{B}$，而不写 $\wedge \mathsf{A} \mathsf{B}$ 或 $(\mathsf{A} \wedge \mathsf{B})$。我们也会写
+\[
+  \mathsf{A}_1 \wedge \mathsf{A}_2 \wedge \cdots \wedge \mathsf{A}_{n-1} \wedge \mathsf{A}_n \qquad \text{或} \qquad \bigwedge_{i=1}^n \mathsf{A}_i
+\]
+来代替标准语法中的 $(\mathsf{A}_1 \wedge (\mathsf{A}_2 \wedge (\cdots (\mathsf{A}_{n-1} \wedge \mathsf{A}_n) \cdots)))$ 或前缀记法中的 $\wedge \mathsf{A}_1 \wedge \mathsf{A}_2 \cdots \wedge \mathsf{A}_{n-1} \mathsf{A}_n$。注意，这些记法均可通过使用第~\ref{sec:2.5} 节中定义的函数 $\mathsf{R}$ 的变体来加以形式定义。一般而言，当我们按顺序串联同一运算（如 $\wedge$）的多次应用时，我们总是默认右结合。当混用不同符号时，我们通常使用括号消除歧义，但始终视 $\neg$ 具有最高的结合优先级。也就是说，我们将 $\neg \mathsf{A} \wedge \mathsf{B}$ 理解为 $((\neg \mathsf{A}) \wedge \mathsf{B})$。
+
+\subsection*{递归定义}
+
+既然我们已经证明了生成系统是自由的，我们就可以在 $\mathsf{Form}_P$ 上递归地定义函数。诚然，其中某些函数可以直接定义而不必诉诸递归。在这些情形下，人们自然会问为何要费力采用更精细的递归方法。因为我们证明关于集合 $\mathsf{Form}_P$ 之性质的唯一强有力手段便是归纳法，而递归定义的函数天然契合归纳法，所以这无疑是最简便的途径。
+
+我们的第一个函数以公式 $\varphi$ 为输入，并输出出现在公式 $\varphi$ 中的 $P$ 的元素所组成的集合。
+
+\begin{definition}\label{def:3.1.10}
+给定集合 $P$，我们递归地定义函数 $\mathsf{OccurProp} \colon \mathsf{Form}_P \to \mathcal{P}(P)$ 如下：
+\begin{itemize}
+  \item $\mathsf{OccurProp}(\top) = \emptyset$ 且 $\mathsf{OccurProp}(\bot) = \emptyset$。
+  \item 对所有 $\mathsf{A} \in P$，$\mathsf{OccurProp}(\mathsf{A}) = \{\mathsf{A}\}$。
+  \item $\mathsf{OccurProp}(\neg \varphi) = \mathsf{OccurProp}(\varphi)$。
+  \item 对每个 $\diamond \in \{\wedge, \vee, \to\}$，$\mathsf{OccurProp}(\varphi \diamond \psi) = \mathsf{OccurProp}(\varphi) \cup \mathsf{OccurProp}(\psi)$。
+\end{itemize}
+\end{definition}
+
+为了使这一定义纳入第~\ref{sec:2.4} 节的框架，我们从如下定义的函数 $\alpha \colon P \cup \{\top, \bot\} \to \mathcal{P}(P)$、$g_{h_\neg} \colon \mathsf{Sym}_P^* \times \mathcal{P}(P) \to \mathcal{P}(P)$ 以及对每个 $\diamond \in \{\wedge, \vee, \to\}$ 的 $g_{h_\diamond} \colon (\mathsf{Sym}_P^* \times \mathcal{P}(P))^2 \to \mathcal{P}(P)$ 出发：
+\begin{itemize}
+  \item $\alpha(\top) = \emptyset = \alpha(\bot)$。
+  \item 对所有 $\mathsf{A} \in P$，$\alpha(\mathsf{A}) = \{\mathsf{A}\}$。
+  \item $g_{h_\neg}(\sigma, Z) = Z$。
+  \item 对每个 $\diamond \in \{\wedge, \vee, \to\}$，$g_{h_\diamond}(\sigma_1, Z_1, \sigma_2, Z_2) = Z_1 \cup Z_2$。
+\end{itemize}
+接着我们援引定理~\ref{thm:2.4.4}，它告诉我们存在唯一的函数 $\mathsf{OccurProp} \colon \mathsf{Form}_P \to \mathcal{P}(P)$ 满足所需条件。再将几个非形式的递归定义照此翻译成形式框架是个很好的练习，但一旦理解了其运作方式，便完全可以把这些形式细节暂放脑后（至少直到我们在第 11 章着手建立计算的形式定义之前）。
+
+下面给出一个利用归纳法基于递归定义证明结论的基本例子。
+
+\begin{proposition}\label{prop:3.1.11}
+我们有如下结论：
+\begin{enumerate}
+  \item 若 $P \subseteq Q$，则 $\mathsf{Form}_P \subseteq \mathsf{Form}_Q$。
+  \item 对任意 $\varphi \in \mathsf{Form}_P$，有 $\varphi \in \mathsf{Form}_{\mathsf{OccurProp}(\varphi)}$。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+第~(1) 条是对 $\varphi \in \mathsf{Form}_P$ 的直接归纳，留作习题。我们对 $\varphi \in \mathsf{Form}_P$ 归纳证明第~(2) 条：
+\begin{itemize}
+  \item 对于基础情形，首先注意 $\mathsf{OccurProp}(\top) = \mathsf{OccurProp}(\bot) = \emptyset$，且 $\top, \bot \in \mathsf{Form}_\emptyset$。现任取 $\mathsf{A} \in P$。由于 $\mathsf{OccurProp}(\mathsf{A}) = \{\mathsf{A}\}$ 且 $\mathsf{A} \in \mathsf{Form}_{\{\mathsf{A}\}}$，我们有 $\mathsf{A} \in \mathsf{Form}_{\mathsf{OccurProp}(\mathsf{A})}$。
+  \item 设 $\varphi \in \mathsf{Form}_P$ 满足该陈述，即 $\varphi \in \mathsf{Form}_{\mathsf{OccurProp}(\varphi)}$。由于 $\mathsf{OccurProp}(\neg \varphi) = \mathsf{OccurProp}(\varphi)$，可得 $\varphi \in \mathsf{Form}_{\mathsf{OccurProp}(\neg \varphi)}$。从而 $\neg \varphi \in \mathsf{Form}_{\mathsf{OccurProp}(\neg \varphi)}$。
+  \item 最后，设 $\varphi, \psi \in \mathsf{Form}_P$，$\diamond \in \{\wedge, \vee, \to\}$，且该陈述对 $\varphi$ 和 $\psi$ 均成立，即有 $\varphi \in \mathsf{Form}_{\mathsf{OccurProp}(\varphi)}$ 与 $\psi \in \mathsf{Form}_{\mathsf{OccurProp}(\psi)}$。由定义知
+  \[
+    \mathsf{OccurProp}(\varphi) \subseteq \mathsf{OccurProp}(\varphi \diamond \psi) \quad \text{且} \quad \mathsf{OccurProp}(\psi) \subseteq \mathsf{OccurProp}(\varphi \diamond \psi),
+  \]
+  故由第~(1) 条可得 $\varphi, \psi \in \mathsf{Form}_{\mathsf{OccurProp}(\varphi \diamond \psi)}$。因此 $\varphi \diamond \psi \in \mathsf{Form}_{\mathsf{OccurProp}(\varphi \diamond \psi)}$。\qedhere
+\end{itemize}
+\end{proof}
+
+接下来给出更多重要的递归定义。
+
+\begin{definition}\label{def:3.1.12}
+我们递归地定义函数 $\mathsf{NumConn} \colon \mathsf{Form}_P \to \mathbb{N}$ 如下：
+\begin{itemize}
+  \item $\mathsf{NumConn}(\top) = 0 = \mathsf{NumConn}(\bot)$。
+  \item 对所有 $\mathsf{A} \in P$，$\mathsf{NumConn}(\mathsf{A}) = 0$。
+  \item $\mathsf{NumConn}(\neg \varphi) = \mathsf{NumConn}(\varphi) + 1$。
+  \item 对每个 $\diamond \in \{\wedge, \vee, \to\}$，$\mathsf{NumConn}(\varphi \diamond \psi) = \mathsf{NumConn}(\varphi) + \mathsf{NumConn}(\psi) + 1$。
+\end{itemize}
+\end{definition}
+
+虽然我们将命题公式定义为某些有限符号序列，但将它们视为树结构更为自然。其思想是把像 $\mathsf{A} \wedge \mathsf{B}$ 这样的公式想象成一棵树，它有一个内部节点 $\wedge$，以及两个作为子节点的叶节点（左侧为 $\mathsf{A}$，右侧为 $\mathsf{B}$）。更复杂的公式对应更复杂的树，但连接词始终充当内部节点，而命题符号则是叶节点。在计算机科学中，如果把命题公式视为编程语言中的代码，那么这些树就称为相应公式的\textbf{语法树}（syntax trees）。从这一视角看，$\mathsf{NumConn}$ 给出了对应树的内部节点个数。将命题公式视为树还引出了另一个饶有趣味且基础的递归函数。
+
+\begin{definition}\label{def:3.1.13}
+我们递归地定义函数 $\mathsf{Depth} \colon \mathsf{Form}_P \to \mathbb{N}$ 如下：
+\begin{itemize}
+  \item $\mathsf{Depth}(\top) = 0 = \mathsf{Depth}(\bot)$。
+  \item 对所有 $\mathsf{A} \in P$，$\mathsf{Depth}(\mathsf{A}) = 0$。
+  \item $\mathsf{Depth}(\neg \varphi) = \mathsf{Depth}(\varphi) + 1$。
+  \item 对每个 $\diamond \in \{\wedge, \vee, \to\}$，$\mathsf{Depth}(\varphi \diamond \psi) = \max\{\mathsf{Depth}(\varphi), \mathsf{Depth}(\psi)\} + 1$。
+\end{itemize}
+\end{definition}
+
+例如，虽然 $\mathsf{NumConn}((\mathsf{A} \wedge \mathsf{B}) \vee (\mathsf{C} \wedge \mathsf{D})) = 3$，但 $\mathsf{Depth}((\mathsf{A} \wedge \mathsf{B}) \vee (\mathsf{C} \wedge \mathsf{D})) = 2$。直观上，公式的深度就是对应语法树的高度（或与高度相差 1，取决于计数方式）。如果我们把这些语法树视为由逻辑门构成的电路，那么深度便是衡量电信号从输入端（叶节点处的命题符号）传播到输出端（树的根节点）所需时间的良好度量。换言之，想要设计出计算尽可能快的电路的工程师，会试图最小化电路的深度，而不仅仅是逻辑门的数量。
+
+\begin{definition}\label{def:3.1.14}
+我们递归地定义函数 $\mathsf{Subform} \colon \mathsf{Form}_P \to \mathcal{P}(\mathsf{Form}_P)$ 如下：
+\begin{itemize}
+  \item $\mathsf{Subform}(\top) = \{\top\}$ 且 $\mathsf{Subform}(\bot) = \{\bot\}$。
+  \item 对所有 $\mathsf{A} \in P$，$\mathsf{Subform}(\mathsf{A}) = \{\mathsf{A}\}$。
+  \item $\mathsf{Subform}(\neg \varphi) = \{\neg \varphi\} \cup \mathsf{Subform}(\varphi)$。
+  \item 对每个 $\diamond \in \{\wedge, \vee, \to\}$，$\mathsf{Subform}(\varphi \diamond \psi) = \{\varphi \diamond \psi\} \cup \mathsf{Subform}(\varphi) \cup \mathsf{Subform}(\psi)$。
+\end{itemize}
+\end{definition}
+
+换句话说，$\mathsf{Subform}$ 接收一个公式作为输入，并生成在递归构造该公式过程中用到的所有公式组成的集合。例如，$\mathsf{Subform}(\neg \mathsf{A} \wedge \mathsf{B}) = \{\neg \mathsf{A} \wedge \mathsf{B}, \neg \mathsf{A}, \mathsf{A}, \mathsf{B}\}$。就语法树而言，$\mathsf{Subform}(\varphi)$ 是通过以每个节点作为新根所得到的 $\varphi$ 的语法树的所有子树对应的公式集合。既然我们的公式在形式上被定义为语法序列，一个自然的问题便是：$\mathsf{Subform}(\varphi)$ 是否等于 $\varphi$ 的所有恰好也是公式的子序列组成的集合？参见习题~5。
+
+\section{真值指派与语义等价}
+\label{sec:3.2}
+
+迄今为止，我们只把公式当作纯粹的语法对象来对待。我们曾简要提及，可以把公式的语法树想象成一个根据对命题符号赋予的输入进行计算的电路，现在正是将该思想形式化的时机。回顾一下，孤立地看，像 $(\mathsf{A} \wedge \mathsf{B}) \vee \mathsf{C}$ 这样的公式并不具有任何意义。然而，一旦我们为 $\mathsf{A}$、$\mathsf{B}$ 和 $\mathsf{C}$ 各自指派真/假值，该公式就获得了自然的真值。我们从如下定义出发，将这种为符号指派值的过程编纂下来。
+
+\begin{definition}\label{def:3.2.1}
+给定集合 $P$，$P$ 上的一个\textbf{真值指派}（truth assignment）是一个函数 $M \colon P \to \{0, 1\}$。
+\end{definition}
+
+选用字母 $M$ 来表示函数或许显得有些奇特。我们之所以如此选择，是因为在一阶逻辑中我们将用记号 $\mathcal{M}$ 表示相应的概念，并常常将这些对象视作\textbf{模型}（models，见第 5.1 节）。在当前语境下，把真值指派想象成世界状态的一个模型或许大有裨益。我们用数字 $0$ 和 $1$ 分别作为假与真的自然编码，因此 $M$ 告诉我们如何解释 $P$ 中的元素。一旦有了 $P$ 上的真值指派 $M$，我们就可以定义任意公式的\textbf{真值}（truth value）。当然，这一定义是递归的。
+
+\begin{definition}\label{def:3.2.2}
+设 $P$ 为集合，$M \colon P \to \{0, 1\}$ 为 $P$ 上的真值指派。我们递归地定义函数 $v_M \colon \mathsf{Form}_P \to \{0, 1\}$ 如下：
+\begin{itemize}
+  \item $v_M(\top) = 1$ 且 $v_M(\bot) = 0$。
+  \item 对所有 $\mathsf{A} \in P$，$v_M(\mathsf{A}) = M(\mathsf{A})$。
+  \item $v_M(\neg \varphi) =
+  \begin{cases}
+    1 & \text{若 } v_M(\varphi) = 0, \\
+    0 & \text{若 } v_M(\varphi) = 1.
+  \end{cases}$
+  \item $v_M(\varphi \wedge \psi) =
+  \begin{cases}
+    0 & \text{若 } v_M(\varphi) = 0 \text{ 且 } v_M(\psi) = 0, \\
+    0 & \text{若 } v_M(\varphi) = 0 \text{ 且 } v_M(\psi) = 1, \\
+    0 & \text{若 } v_M(\varphi) = 1 \text{ 且 } v_M(\psi) = 0, \\
+    1 & \text{若 } v_M(\varphi) = 1 \text{ 且 } v_M(\psi) = 1.
+  \end{cases}$
+  \item $v_M(\varphi \vee \psi) =
+  \begin{cases}
+    0 & \text{若 } v_M(\varphi) = 0 \text{ 且 } v_M(\psi) = 0, \\
+    1 & \text{若 } v_M(\varphi) = 0 \text{ 且 } v_M(\psi) = 1, \\
+    1 & \text{若 } v_M(\varphi) = 1 \text{ 且 } v_M(\psi) = 0, \\
+    1 & \text{若 } v_M(\varphi) = 1 \text{ 且 } v_M(\psi) = 1.
+  \end{cases}$
+  \item $v_M(\varphi \to \psi) =
+  \begin{cases}
+    1 & \text{若 } v_M(\varphi) = 0 \text{ 且 } v_M(\psi) = 0, \\
+    1 & \text{若 } v_M(\varphi) = 0 \text{ 且 } v_M(\psi) = 1, \\
+    0 & \text{若 } v_M(\varphi) = 1 \text{ 且 } v_M(\psi) = 0, \\
+    1 & \text{若 } v_M(\varphi) = 1 \text{ 且 } v_M(\psi) = 1.
+  \end{cases}$
+\end{itemize}
+\end{definition}
+
+直观上显然，真值指派 $M$ 在公式 $\varphi$ 上的取值仅依赖于出现在 $\varphi$ 中的命题符号。我们可以通过归纳法证明这一事实的精确版本。
+
+\begin{proposition}\label{prop:3.2.3}
+设 $P$ 为集合，$M, N \colon P \to \{0, 1\}$ 为 $P$ 上的两个真值指派，且 $\varphi \in \mathsf{Form}_P$。若对所有 $\mathsf{A} \in \mathsf{OccurProp}(\varphi)$ 都有 $M(\mathsf{A}) = N(\mathsf{A})$，则 $v_M(\varphi) = v_N(\varphi)$。
+\end{proposition}
+
+\begin{proof}
+对 $\varphi$ 进行归纳证明：
+\begin{itemize}
+  \item 我们先处理基础情形。对 $\top$ 和 $\bot$ 该结论显然成立。现设 $\varphi$ 等于某个 $\mathsf{B} \in P$，且 $M, N \colon P \to \{0, 1\}$ 是两个满足对所有 $\mathsf{A} \in \mathsf{OccurProp}(\varphi)$ 均有 $M(\mathsf{A}) = N(\mathsf{A})$ 的真值指派。由定义有 $\mathsf{OccurProp}(\varphi) = \{\mathsf{B}\}$，故 $M(\mathsf{B}) = N(\mathsf{B})$，从而
+  \[
+    v_M(\varphi) = v_M(\mathsf{B}) = M(\mathsf{B}) = N(\mathsf{B}) = v_N(\mathsf{B}) = v_N(\varphi)。
+  \]
+  \item 假定结论对 $\varphi$ 成立，我们证明它对 $\neg \varphi$ 也成立。设对所有 $\mathsf{A} \in \mathsf{OccurProp}(\neg \varphi)$ 均有 $M(\mathsf{A}) = N(\mathsf{A})$。由定义知 $\mathsf{OccurProp}(\neg \varphi) = \mathsf{OccurProp}(\varphi)$，故对所有 $\mathsf{A} \in \mathsf{OccurProp}(\varphi)$ 均有 $M(\mathsf{A}) = N(\mathsf{A})$。由归纳假设可得 $v_M(\varphi) = v_N(\varphi)$，进而由 $v_M$ 的递归定义得 $v_M(\neg \varphi) = v_N(\neg \varphi)$。
+  \item 假定结论对 $\varphi$ 和 $\psi$ 均成立，且 $\diamond \in \{\wedge, \vee, \to\}$，我们证明它对 $\varphi \diamond \psi$ 成立。设对所有 $\mathsf{A} \in \mathsf{OccurProp}(\varphi \diamond \psi)$ 均有 $M(\mathsf{A}) = N(\mathsf{A})$。由 $\mathsf{OccurProp}$ 的递归定义知 $\mathsf{OccurProp}(\varphi) \subseteq \mathsf{OccurProp}(\varphi \diamond \psi)$，故对所有 $\mathsf{A} \in \mathsf{OccurProp}(\varphi)$ 均有 $M(\mathsf{A}) = N(\mathsf{A})$，由归纳假设得 $v_M(\varphi) = v_N(\varphi)$。类似地，对所有 $\mathsf{A} \in \mathsf{OccurProp}(\psi)$ 均有 $M(\mathsf{A}) = N(\mathsf{A})$，由归纳假设得 $v_M(\psi) = v_N(\psi)$。因此由 $v_M$ 与 $v_N$ 的递归定义即得 $v_M(\varphi \diamond \psi) = v_N(\varphi \diamond \psi)$。\qedhere
+\end{itemize}
+\end{proof}
+
+我们还有如下关于扩张或限制环境集合的结果。其归纳证明同样直接而平淡。
+
+\begin{proposition}\label{prop:3.2.4}
+设 $P$ 与 $Q$ 为集合且 $P \subseteq Q$。设 $M \colon Q \to \{0, 1\}$ 为 $Q$ 上的真值指派。则对所有 $\varphi \in \mathsf{Form}_P$，有 $v_M(\varphi) = v_{M \upharpoonright P}(\varphi)$。
+\end{proposition}
+
+\begin{proof}
+留作习题。
+\end{proof}
+
+有了为公式指派真/假值的方法（一旦对 $P$ 指派了真/假值），我们现在便可以精确表述“公式 $\varphi$ 与 $\psi$ 在语义上表现相同”的含义。
+
+\begin{definition}\label{def:3.2.5}
+设 $P$ 为集合，且 $\varphi, \psi \in \mathsf{Form}_P$。我们称 $\varphi$ 与 $\psi$ 是\textbf{语义等价}（semantically equivalent）的，如果对所有真值指派 $M \colon P \to \{0, 1\}$ 都有 $v_M(\varphi) = v_M(\psi)$。
+\end{definition}
+
+应当指出，许多其他文献在此使用术语“逻辑等价”（logically equivalent），但我更倾向于使用强调该等价性之语义本质的术语。给定两个公式 $\varphi, \psi \in \mathsf{Form}_P$，总存在一种基本的穷举程序来判定 $\varphi$ 与 $\psi$ 是否语义等价。由命题~\ref{prop:3.2.3} 与命题~\ref{prop:3.2.4}，我们只需考察真值指派 $M$ 在实际出现于 $\varphi$ 和 $\psi$ 中的命题符号所组成的有限集合 $Q$ 上的取值。由于 $Q$ 是有限集，这样的真值指派仅有有限个。因此，判定 $\varphi$ 与 $\psi$ 是否语义等价的一种方法便是逐一检验这有限个真值指派。这种朴素的穷举技巧称为\textbf{真值表}（truth tables）方法。
+
+例如，我们声称 $\neg(\mathsf{A} \wedge \mathsf{B})$ 与 $(\neg \mathsf{A}) \vee (\neg \mathsf{B})$ 语义等价。出现在这两个公式中的命题符号构成集合 $\{\mathsf{A}, \mathsf{B}\}$，而真值指派 $M \colon \{\mathsf{A}, \mathsf{B}\} \to \{0, 1\}$ 仅有四个。我们将其全部列出，并附上 $v_M$ 在这两个公式上的相应取值：
+\begin{center}
+\begin{tabular}{cc|cc}
+\toprule
+$\mathsf{A}$ & $\mathsf{B}$ & $\neg(\mathsf{A} \wedge \mathsf{B})$ & $(\neg \mathsf{A}) \vee (\neg \mathsf{B})$ \\ \midrule
+$0$ & $0$ & $1$ & $1$ \\
+$0$ & $1$ & $1$ & $1$ \\
+$1$ & $0$ & $1$ & $1$ \\
+$1$ & $1$ & $0$ & $0$ \\ \bottomrule
+\end{tabular}
+\end{center}
+由于 $\neg(\mathsf{A} \wedge \mathsf{B})$ 对应列的值与 $(\neg \mathsf{A}) \vee (\neg \mathsf{B})$ 对应列的值完全相同，因此对所有真值指派 $M \colon \{\mathsf{A}, \mathsf{B}\} \to \{0, 1\}$ 都有 $v_M(\neg(\mathsf{A} \wedge \mathsf{B})) = v_M((\neg \mathsf{A}) \vee (\neg \mathsf{B}))$，故 $\neg(\mathsf{A} \wedge \mathsf{B})$ 与 $(\neg \mathsf{A}) \vee (\neg \mathsf{B})$ 语义等价。
+
+手算此类真值表时，有时希望为各个子公式增加辅助列。特别地，如果表中有一列对应于公式 $\theta$，我们可以确保 $\theta$ 的每个子公式都出现在更靠前的列中，从而利用 $v_M$ 的递归定义逐列填表。下面是上述例子的展开真值表：
+\begin{center}
+\begin{tabular}{cc|ccccc}
+\toprule
+$\mathsf{A}$ & $\mathsf{B}$ & $\mathsf{A} \wedge \mathsf{B}$ & $\neg(\mathsf{A} \wedge \mathsf{B})$ & $\neg \mathsf{A}$ & $\neg \mathsf{B}$ & $(\neg \mathsf{A}) \vee (\neg \mathsf{B})$ \\ \midrule
+$0$ & $0$ & $0$ & $1$ & $1$ & $1$ & $1$ \\
+$0$ & $1$ & $0$ & $1$ & $1$ & $0$ & $1$ \\
+$1$ & $0$ & $0$ & $1$ & $0$ & $1$ & $1$ \\
+$1$ & $1$ & $1$ & $0$ & $0$ & $0$ & $0$ \\ \bottomrule
+\end{tabular}
+\end{center}
+
+另一个重要例子是，$\vee$ 和 $\wedge$ 在语义等价的意义下满足结合律。也就是说，对所有 $\mathsf{A}, \mathsf{B}, \mathsf{C} \in P$，$\mathsf{A} \wedge (\mathsf{B} \wedge \mathsf{C})$ 与 $(\mathsf{A} \wedge \mathsf{B}) \wedge \mathsf{C}$ 语义等价，$\mathsf{A} \vee (\mathsf{B} \vee \mathsf{C})$ 与 $(\mathsf{A} \vee \mathsf{B}) \vee \mathsf{C}$ 语义等价。人们可以通过真值表证明这一点，但其核心观察在于：$v_M(\mathsf{A} \wedge (\mathsf{B} \wedge \mathsf{C})) = 1$ 当且仅当 $v_M(\mathsf{A})$、$v_M(\mathsf{B})$ 与 $v_M(\mathsf{C})$ 全等于 $1$，而 $(\mathsf{A} \wedge \mathsf{B}) \wedge \mathsf{C}$ 亦然。事实上，这一结论对用任意公式替换 $\mathsf{A}$、$\mathsf{B}$、$\mathsf{C}$ 的情形都成立：对任意公式 $\varphi, \psi, \theta \in \mathsf{Form}_P$，公式 $\varphi \wedge (\psi \wedge \theta)$ 与 $(\varphi \wedge \psi) \wedge \theta$ 语义等价。
+
+再看一个稍有趣味的例子：对任意 $\varphi, \psi \in \mathsf{Form}_P$，公式 $\varphi \to \psi$ 与 $\neg \varphi \vee \psi$ 语义等价。为看清这一点，注意到给定任意真值指派 $M \colon P \to \{0, 1\}$，有
+\begin{align*}
+  v_M(\varphi \to \psi) = 1
+  &\iff v_M(\varphi) = 0 \text{ 或 } v_M(\psi) = 1 \\
+  &\iff v_M(\neg \varphi) = 1 \text{ 或 } v_M(\psi) = 1 \\
+  &\iff v_M(\neg \varphi \vee \psi) = 1。
+\end{align*}
+由于 $v_M$ 仅在 $\{0, 1\}$ 中取值，故对所有真值指派 $M \colon P \to \{0, 1\}$ 均有 $v_M(\varphi \to \psi) = v_M(\neg \varphi \vee \psi)$。或者，我们也可以构建类似上面的真值表，只不过在前两列放置 $\varphi$ 和 $\psi$ 而非具体的命题符号。
+
+\begin{proposition}\label{prop:3.2.6}
+设 $P$ 为集合，且 $\varphi_1, \varphi_2, \psi_1, \psi_2 \in \mathsf{Form}_P$。
+\begin{enumerate}
+  \item 若 $\varphi_1$ 与 $\psi_1$ 语义等价，则 $\neg \varphi_1$ 与 $\neg \psi_1$ 语义等价。
+  \item 设 $\diamond \in \{\wedge, \vee, \to\}$。若 $\varphi_1$ 与 $\psi_1$ 语义等价，且 $\varphi_2$ 与 $\psi_2$ 语义等价，则 $\varphi_1 \diamond \varphi_2$ 与 $\psi_1 \diamond \psi_2$ 语义等价。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+这些结论均由 $v_M$ 的递归定义直接得出。例如，设 $\varphi_1$ 与 $\psi_1$ 语义等价，且 $\varphi_2$ 与 $\psi_2$ 语义等价，我们证明 $\varphi_1 \wedge \varphi_2$ 与 $\psi_1 \wedge \psi_2$ 语义等价。任取真值指派 $M \colon P \to \{0, 1\}$，我们有
+\begin{align*}
+  v_M(\varphi_1 \wedge \varphi_2) = 1
+  &\iff v_M(\varphi_1) = 1 \text{ 且 } v_M(\varphi_2) = 1 \\
+  &\iff v_M(\psi_1) = 1 \text{ 且 } v_M(\psi_2) = 1 \\
+  &\iff v_M(\psi_1 \wedge \psi_2) = 1。
+\end{align*}
+因此 $\varphi_1 \wedge \varphi_2$ 与 $\psi_1 \wedge \psi_2$ 语义等价。其余连接词同理。
+\end{proof}
+
+既然对任意 $\varphi, \psi \in \mathsf{Form}_P$ 都有 $\varphi \to \psi$ 与 $\neg \varphi \vee \psi$ 语义等价，包含符号 $\to$ 似乎显得多余。直观上，我们可以利用这一等价性把公式中每一次出现的 $\to$ 全部替换掉，而不改变其底层的“意义”。下面我们证明这一论断的形式化版本。首先定义不含 $\to$ 的公式集合。
+
+\begin{definition}\label{def:3.2.7}
+令 $\mathsf{Form}_P^\#$ 表示从生成系统中省略 $h_\to$ 所得到的 $\mathsf{Form}_P$ 的子集，即 $\mathsf{Form}_P^\# = G(\mathsf{Sym}_P^*, P \cup \{\top, \bot\}, \{h_\neg, h_\wedge, h_\vee\})$。
+\end{definition}
+
+\begin{proposition}\label{prop:3.2.8}
+对所有 $\varphi \in \mathsf{Form}_P$，存在 $\psi \in \mathsf{Form}_P^\#$ 使得 $\varphi$ 与 $\psi$ 语义等价。
+\end{proposition}
+
+\begin{proof}
+我们首先递归定义一个完成消去所有 $\to$ 之任务的函数。递归定义 $g \colon \mathsf{Form}_P \to \mathsf{Form}_P^\#$ 如下：
+\begin{itemize}
+  \item $g(\top) = \top$ 且 $g(\bot) = \bot$。
+  \item 对所有 $\mathsf{A} \in P$，$g(\mathsf{A}) = \mathsf{A}$。
+  \item 对所有 $\varphi \in \mathsf{Form}_P$，$g(\neg \varphi) = \neg g(\varphi)$。
+  \item 对所有 $\varphi, \psi \in \mathsf{Form}_P$，$g(\varphi \wedge \psi) = g(\varphi) \wedge g(\psi)$。
+  \item 对所有 $\varphi, \psi \in \mathsf{Form}_P$，$g(\varphi \vee \psi) = g(\varphi) \vee g(\psi)$。
+  \item 对所有 $\varphi, \psi \in \mathsf{Form}_P$，$g(\varphi \to \psi) = \neg g(\varphi) \vee g(\psi)$。
+\end{itemize}
+注意，严格而言我们是先递归定义 $g \colon \mathsf{Form}_P \to \mathsf{Sym}_P^*$，再通过完全直接的归纳法证明 $\operatorname{range}(g) \subseteq \mathsf{Form}_P^\#$。
+
+我们用归纳法证明：对所有 $\varphi \in \mathsf{Form}_P$，$\varphi$ 与 $g(\varphi)$ 语义等价。换言之，令
+\[
+  X = \{\varphi \in \mathsf{Form}_P : \varphi \text{ 与 } g(\varphi) \text{ 语义等价}\},
+\]
+并通过证明 $X$ 是归纳集合来说明 $X = \mathsf{Form}_P$。对于基础情形，由定义知对所有 $\mathsf{A} \in P$ 有 $g(\mathsf{A}) = \mathsf{A}$，故显然对所有 $\mathsf{A} \in P$ 都有 $\mathsf{A}$ 与 $g(\mathsf{A})$ 语义等价。类似地，$g(\top) = \top$ 显然与 $\top$ 语义等价，$\bot$ 亦然。现在处理归纳步骤：
+\begin{itemize}
+  \item 任取 $\varphi \in \mathsf{Form}_P$ 使得 $\varphi$ 与 $g(\varphi)$ 语义等价。由命题~\ref{prop:3.2.6}，$\neg \varphi$ 与 $\neg g(\varphi)$ 语义等价。由于 $\neg g(\varphi)$ 等于 $g(\neg \varphi)$，故 $\neg \varphi$ 与 $g(\neg \varphi)$ 语义等价。
+  \item 任取 $\varphi, \psi \in \mathsf{Form}_P$ 使得 $\varphi$ 与 $g(\varphi)$ 语义等价、$\psi$ 与 $g(\psi)$ 语义等价，并设 $\diamond \in \{\wedge, \vee\}$。由命题~\ref{prop:3.2.6}，$\varphi \diamond \psi$ 与 $g(\varphi) \diamond g(\psi)$ 语义等价。由于 $g(\varphi) \diamond g(\psi) = g(\varphi \diamond \psi)$，故 $\varphi \diamond \psi$ 与 $g(\varphi \diamond \psi)$ 语义等价。
+  \item 任取 $\varphi, \psi \in \mathsf{Form}_P$ 使得 $\varphi$ 与 $g(\varphi)$ 语义等价、$\psi$ 与 $g(\psi)$ 语义等价。任取真值指派 $M \colon P \to \{0, 1\}$。我们有
+  \begin{align*}
+    v_M(g(\varphi \to \psi)) = 1
+    &\iff v_M(\neg g(\varphi) \vee g(\psi)) = 1 && (\text{由 } g \text{ 的定义}) \\
+    &\iff v_M(\neg g(\varphi)) = 1 \text{ 或 } v_M(g(\psi)) = 1 \\
+    &\iff v_M(g(\varphi)) = 0 \text{ 或 } v_M(g(\psi)) = 1 \\
+    &\iff v_M(\varphi) = 0 \text{ 或 } v_M(\psi) = 1 && (\text{由归纳假设}) \\
+    &\iff v_M(\varphi \to \psi) = 1。
+  \end{align*}
+  于是 $\varphi \to \psi$ 与 $g(\varphi \to \psi)$ 语义等价。
+\end{itemize}
+由归纳法即得，对所有 $\varphi \in \mathsf{Form}_P$，$\varphi$ 与 $g(\varphi)$ 语义等价。
+\end{proof}
+
+事实上，我们可以从若干互不相干的方向进一步加强这一结果。例如，既然对所有 $\varphi, \psi \in \mathsf{Form}_P$ 都有 $\varphi \vee \psi$ 与 $\neg((\neg \varphi) \wedge (\neg \psi))$ 语义等价，采用类似于命题~\ref{prop:3.2.8} 证明的递归构造与论证，我们还可以去掉函数 $h_\vee$ 而建立如下结论。
+
+\begin{proposition}\label{prop:3.2.9}
+设 $P$ 为集合，令 $\mathsf{Form}_P^- = G(\mathsf{Sym}_P^*, P \cup \{\top, \bot\}, \{h_\neg, h_\wedge\})$。则对所有 $\varphi \in \mathsf{Form}_P$，存在 $\psi \in \mathsf{Form}_P^-$ 使得 $\varphi$ 与 $\psi$ 语义等价。
+\end{proposition}
+
+\begin{proof}
+见习题~7。
+\end{proof}
+
+当然，我们也可以选择消去 $\wedge$ 而非 $\vee$。一条更具趣味的中间道路是同时保留 $\wedge$ 与 $\vee$ 两个连接词，但只允许极其受限的否定形式——具体而言，将否定限制为只能直接作用在命题符号上。我们为由此得到的公式起一个专门的名称。
+
+\begin{definition}\label{def:3.2.10}
+设 $P$ 为集合。一个\textbf{文字}（literal）是 $P \cup \{\neg \mathsf{A} : \mathsf{A} \in P\} \cup \{\top, \bot\}$ 中的元素。我们用 $\mathsf{Literal}_P$ 表示所有文字组成的集合。
+\end{definition}
+
+\begin{definition}\label{def:3.2.11}
+设 $P$ 为集合。我们令 $\mathsf{NNF}_P$ 表示从文字出发仅使用 $\wedge$ 与 $\vee$ 生成的 $\mathsf{Form}_P$ 的子集。更形式地，$\mathsf{NNF}_P = G(\mathsf{Sym}_P^*, \mathsf{Literal}_P, \{h_\vee, h_\wedge\})$。$\mathsf{NNF}_P$ 中的元素称为处于\textbf{否定范式}（negation normal form）。
+\end{definition}
+
+\begin{proposition}\label{prop:3.2.12}
+对所有 $\varphi \in \mathsf{Form}_P$，存在 $\psi \in \mathsf{NNF}_P$ 使得 $\varphi$ 与 $\psi$ 语义等价。
+\end{proposition}
+
+在正式进入证明之前，我们先勾勒一下思路。我们首先利用命题~\ref{prop:3.2.8} 消去所有出现的 $\to$，随后利用 $\neg(\varphi \wedge \psi)$ 与 $(\neg \varphi) \vee (\neg \psi)$ 语义等价、$\neg(\varphi \vee \psi)$ 与 $(\neg \varphi) \wedge (\neg \psi)$ 语义等价这两个事实将否定跨越 $\wedge$ 和 $\vee$ 向内推进；此外，利用 $\neg\neg\varphi$ 与 $\varphi$ 语义等价消去双重否定。直观上，我们想递归地定义一个函数 $f \colon \mathsf{Form}_P^\# \to \mathsf{NNF}_P$ 如下：
+\begin{itemize}
+  \item $f(\top) = \top$ 且 $f(\bot) = \bot$。
+  \item 对所有 $\mathsf{A} \in P$，$f(\mathsf{A}) = \mathsf{A}$。
+  \item 对所有 $\varphi, \psi \in \mathsf{Form}_P^\#$，$f(\varphi \wedge \psi) = f(\varphi) \wedge f(\psi)$。
+  \item 对所有 $\varphi, \psi \in \mathsf{Form}_P^\#$，$f(\varphi \vee \psi) = f(\varphi) \vee f(\psi)$。
+  \item $f(\neg \top) = \bot$ 且 $f(\neg \bot) = \top$。
+  \item 对所有 $\mathsf{A} \in P$，$f(\neg \mathsf{A}) = \neg \mathsf{A}$。
+  \item 对所有 $\varphi \in \mathsf{Form}_P^\#$，$f(\neg\neg\varphi) = f(\varphi)$。
+  \item 对所有 $\varphi, \psi \in \mathsf{Form}_P^\#$，$f(\neg(\varphi \wedge \psi)) = f(\neg \varphi) \vee f(\neg \psi)$。
+  \item 对所有 $\varphi, \psi \in \mathsf{Form}_P^\#$，$f(\neg(\varphi \vee \psi)) = f(\neg \varphi) \wedge f(\neg \psi)$。
+\end{itemize}
+这一递归定义的唯一问题在于它不符合我们的递归定义模板，因为我们并非仅基于 $\varphi$ 和 $f(\varphi)$ 来定义 $f(\neg \varphi)$。一个小问题是我们需要知道 $\varphi$ 的“结构”（即它是文字、否定、合取还是析取）才能确定如何定义 $f(\neg \varphi)$；这固然可以处理，但从形式上讲我们得论证 $\mathsf{Form}_P^\#$ 中的每个元素都以这种更复杂的方式被自由生成。更大的障碍在于，$f(\neg(\varphi \wedge \psi))$ 的定义依赖于 $f(\neg \varphi)$ 与 $f(\neg \psi)$，而不是 $f(\varphi)$ 与 $f(\psi)$。当然，我们并不受限于唯一一种递归形式化，也完全可以设法形式化上述定义；但实际上存在一种更优雅且在计算上更优越的方法，它直接遵循我们的模板。
+
+既然我们在递归构造中希望同时获取 $f(\varphi)$ 和 $f(\neg \varphi)$，不如把这一额外信息直接融入递归本身。也就是说，我们不再只生成一个与 $\varphi$ 语义等价的 $\mathsf{NNF}_P$ 元素，而是同时生成\emph{两个} $\mathsf{NNF}_P$ 元素：一个与 $\varphi$ 语义等价，另一个与 $\neg \varphi$ 语义等价。于是，我们不再定义函数 $f \colon \mathsf{Form}_P^\# \to \mathsf{NNF}_P$，而是定义函数 $g \colon \mathsf{Form}_P^\# \to \mathsf{NNF}_P \times \mathsf{NNF}_P$。一旦采取这一视角，递归便变得相当简洁优雅。
+
+\begin{proof}[命题~\ref{prop:3.2.12} 的证明]
+利用命题~\ref{prop:3.2.8}，只需对 $\varphi \in \mathsf{Form}_P^\#$ 证明结论。我们递归定义函数 $g \colon \mathsf{Form}_P^\# \to \mathsf{NNF}_P \times \mathsf{NNF}_P$（其中用 $g_1(\varphi)$ 与 $g_2(\varphi)$ 分别表示 $g(\varphi)$ 的第一与第二分量）如下：
+\begin{itemize}
+  \item $g(\top) = (\top, \bot)$ 且 $g(\bot) = (\bot, \top)$。
+  \item 对所有 $\mathsf{A} \in P$，$g(\mathsf{A}) = (\mathsf{A}, \neg \mathsf{A})$。
+  \item 对所有 $\varphi \in \mathsf{Form}_P^\#$，$g(\neg \varphi) = (g_2(\varphi), g_1(\varphi))$。
+  \item 对所有 $\varphi, \psi \in \mathsf{Form}_P^\#$，$g(\varphi \wedge \psi) = (g_1(\varphi) \wedge g_1(\psi),\, g_2(\varphi) \vee g_2(\psi))$。
+  \item 对所有 $\varphi, \psi \in \mathsf{Form}_P^\#$，$g(\varphi \vee \psi) = (g_1(\varphi) \vee g_1(\psi),\, g_2(\varphi) \wedge g_2(\psi))$。
+\end{itemize}
+现在可用归纳法证明（见习题~8）：对所有 $\varphi \in \mathsf{Form}_P^\#$，$g_1(\varphi)$ 与 $\varphi$ 语义等价，且 $g_2(\varphi)$ 与 $\neg \varphi$ 语义等价。
+\end{proof}
+
+我们还可以更进一步。公式 $\varphi \in \mathsf{NNF}_P$ 是从文字出发反复应用 $h_\wedge$ 与 $h_\vee$ 构造而成的，因此整个公式中可能包含复杂交织的 $\wedge$ 与 $\vee$ 嵌套。例如，公式
+\[
+  (\mathsf{E} \vee (((\mathsf{A} \wedge \mathsf{B}) \vee (\neg \mathsf{A} \wedge \mathsf{C})) \wedge ((\neg \mathsf{B} \vee \mathsf{D}) \vee (\mathsf{C} \wedge \neg \mathsf{E}))))
+\]
+是 $\mathsf{NNF}_P$ 的一个元素。我们能否将注意力限制在一个不含如此复杂嵌套的更小公式类中，同时仍保持每个公式都与该更小类中的某个公式语义等价？我们需要一种将 $\wedge$ 或 $\vee$ 之一推过另一个的方法，类似于先前为了寻找语义等价的 $\mathsf{NNF}_P$ 元素而将否定向内推进的做法。关键观察在于：对所有公式 $\varphi, \psi, \theta$，$\varphi \wedge (\psi \vee \theta)$ 与 $(\varphi \wedge \psi) \vee (\varphi \wedge \theta)$ 语义等价，即在语义等价意义下 $\wedge$ 对 $\vee$ 满足左分配律（同样也满足右分配律）。直观上，我们可以反复应用这些变换，直到所有 $\wedge$ 都位于 $\vee$ 的“内部”。为了更严格地刻画所得公式集，我们先给出如下定义。
+
+\begin{definition}\label{def:3.2.13}
+设 $P$ 为集合。我们令 $\mathsf{Conj}_P$ 表示从文字出发仅使用 $\wedge$ 生成的 $\mathsf{Form}_P$ 的子集。更形式地，$\mathsf{Conj}_P = G(\mathsf{Sym}_P^*, \mathsf{Literal}_P, \{h_\wedge\})$。$\mathsf{Conj}_P$ 中的元素称为\textbf{合取公式}（conjunctive formulas）。
+\end{definition}
+
+给定任意 $\varphi, \psi, \theta \in \mathsf{Form}_P$，$\varphi \wedge (\psi \wedge \theta)$ 与 $(\varphi \wedge \psi) \wedge \theta$ 语义等价。因此，若给定 $\pi_1, \dots, \pi_k \in \mathsf{Form}_P$ 且我们只关心语义等价性，则无论如何通过反复应用 $\wedge$ 来构造公式 $\bigwedge_{j=1}^k \pi_j$ 都没有区别。沿着定理~\ref{thm:2.5.9} 的思路证明这一事实的形式版本固然可行，但实属杀鸡用牛刀。从根本上说，无论怎样加括号结合，给定真值指派 $M \colon P \to \{0, 1\}$，都有 $v_M\bigl(\bigwedge_{j=1}^k \pi_j\bigr) = 1$ 当且仅当对所有 $j$ 均有 $v_M(\pi_j) = 1$。因此，用稍不那么形式的记法，我们可以说合取公式就是能写成 $\bigwedge_{j=1}^k \pi_j$（其中 $\pi_j$ 为文字）的公式。
+
+现在我们定义 $\mathsf{NNF}_P$ 中所有 $\wedge$ 均位于所有 $\vee$ 内部的公式集合。
+
+\begin{definition}\label{def:3.2.14}
+设 $P$ 为集合。我们令 $\mathsf{DNF}_P$ 表示从合取公式出发仅使用 $\vee$ 生成的 $\mathsf{Form}_P$ 的子集。更形式地，$\mathsf{DNF}_P = G(\mathsf{Sym}_P^*, \mathsf{Conj}_P, \{h_\vee\})$。$\mathsf{DNF}_P$ 中的元素称为处于\textbf{析取范式}（disjunctive normal form）。
+\end{definition}
+
+与前面一样，在语义等价意义下，如何结合重复应用的 $\vee$ 并无区别。因此可以说，一个公式处于析取范式，当且仅当它可以写成 $\bigvee_{i=1}^n \theta_i$，其中每个 $\theta_i$ 都是合取公式。再将每个 $\theta_i$ 写成文字的合取，就得到处于析取范式的公式总可以写作
+\[
+  \bigvee_{i=1}^n \left(\bigwedge_{j=1}^{k_i} \pi_{i,j}\right),
+\]
+其中 $\pi_{i,j}$ 为文字。
+
+\begin{proposition}\label{prop:3.2.15}
+对每个 $\varphi \in \mathsf{Form}_P$，存在 $\psi \in \mathsf{DNF}_P$ 使得 $\varphi$ 与 $\psi$ 语义等价。
+\end{proposition}
+
+\begin{proof}
+由命题~\ref{prop:3.2.12}，只需对所有公式 $\varphi \in \mathsf{NNF}_P$ 证明结论。每个文字都属于 $\mathsf{DNF}_P$，故基础情形平凡成立。对于归纳步骤，设 $\varphi_1, \varphi_2 \in \mathsf{NNF}_P$ 各自与 $\mathsf{DNF}_P$ 中的某个元素语义等价。固定 $\psi_1, \psi_2 \in \mathsf{DNF}_P$ 使得对每个 $i$，$\varphi_i$ 与 $\psi_i$ 语义等价。我们需要证明 $\varphi_1 \wedge \varphi_2$ 与 $\varphi_1 \vee \varphi_2$ 各自与 $\mathsf{DNF}_P$ 中的某个公式语义等价：
+\begin{itemize}
+  \item 由命题~\ref{prop:3.2.6}，我们知道 $\varphi_1 \vee \varphi_2$ 与 $\psi_1 \vee \psi_2$ 语义等价。而由定义，两个 $\mathsf{DNF}_P$ 元素的析取仍属于 $\mathsf{DNF}_P$，故 $\psi_1 \vee \psi_2 \in \mathsf{DNF}_P$，完成了这一情形。
+  \item 同理，由命题~\ref{prop:3.2.6}，$\varphi_1 \wedge \varphi_2$ 与 $\psi_1 \wedge \psi_2$ 语义等价。由 $\mathsf{DNF}_P$ 的定义，可固定合取公式 $\theta_1, \dots, \theta_m, \rho_1, \dots, \rho_n \in \mathsf{Form}_P$ 使得 $\psi_1 = \bigvee_{i=1}^m \theta_i$ 且 $\psi_2 = \bigvee_{j=1}^n \rho_j$。于是 $\psi_1 \wedge \psi_2$ 等于
+  \[
+    \left(\bigvee_{i=1}^m \theta_i\right) \wedge \left(\bigvee_{j=1}^n \rho_j\right)。
+  \]
+  令 $\gamma$ 为公式
+  \[
+    \bigvee_{i=1}^m \bigvee_{j=1}^n (\theta_i \wedge \rho_j)。
+  \]
+  给定任意真值指派 $M \colon P \to \{0, 1\}$，$v_M(\psi_1 \wedge \psi_2) = 1$ 当且仅当存在 $i \in \{1, \dots, m\}$ 与 $j \in \{1, \dots, n\}$ 使得 $v_M(\theta_i) = 1$ 且 $v_M(\rho_j) = 1$，而这对 $v_M(\gamma)$ 同样成立。由此知 $\psi_1 \wedge \psi_2$ 与 $\gamma$ 语义等价，从而 $\varphi_1 \wedge \varphi_2$ 与 $\gamma$ 语义等价。最后注意到，两个合取公式的合取仍是合取公式，因此每个 $\theta_i \wedge \rho_j$ 都是合取公式，从而 $\gamma \in \mathsf{DNF}_P$。\qedhere
+\end{itemize}
+\end{proof}
+
+语义等价是两个公式之间可以成立的性质。现在我们还定义\emph{总是}取值为真的公式集合，以及\emph{能够}取值为真的公式集合。
+
+\begin{definition}\label{def:3.2.16}
+设 $P$ 为集合，且 $\varphi \in \mathsf{Form}_P$。
+\begin{enumerate}
+  \item 我们称 $\varphi$ 为\textbf{重言式}（tautology），如果对所有真值指派 $M \colon P \to \{0, 1\}$ 都有 $v_M(\varphi) = 1$。
+  \item 我们称 $\varphi$ 是\textbf{可满足的}（satisfiable），如果存在真值指派 $M \colon P \to \{0, 1\}$ 使得 $v_M(\varphi) = 1$。
+\end{enumerate}
+\end{definition}
+
+例如，公式 $(\mathsf{A} \wedge \mathsf{B}) \to (\mathsf{A} \vee \mathsf{B})$ 是重言式，$\mathsf{A} \vee (\neg \mathsf{A})$ 也是重言式。事实上，对任意公式 $\varphi \in \mathsf{Form}_P$，公式 $\varphi \vee (\neg \varphi)$ 都是重言式。公式 $(\neg \mathsf{A}) \to (\mathsf{B} \wedge \mathsf{A})$ 是可满足的，真值指派 $M(\mathsf{A}) = 1 = M(\mathsf{B})$ 便是见证；但公式
+\[
+  (\mathsf{A} \to (\mathsf{B} \wedge \mathsf{C})) \wedge ((\mathsf{A} \wedge \neg \mathsf{B}) \vee (\mathsf{A} \wedge \neg \mathsf{C}))
+\]
+是不可满足的，这可以通过穷举检查所有真值指派来验证（实质上，由 $(\mathsf{A} \wedge \neg \mathsf{B}) \vee (\mathsf{A} \wedge \neg \mathsf{C})$ 必有 $M(\mathsf{A}) = 1$，进而由 $\mathsf{A} \to (\mathsf{B} \wedge \mathsf{C})$ 必有 $M(\mathsf{B}) = 1$ 且 $M(\mathsf{C}) = 1$，但这一真值指派并不满足原公式）。
+
+重言式、可满足性与语义等价这三个概念可以通过如下结果彼此转化。
+
+\begin{proposition}\label{prop:3.2.17}
+设 $\varphi, \psi \in \mathsf{Form}_P$。
+\begin{enumerate}
+  \item $\varphi$ 是重言式，当且仅当公式 $\varphi$ 与 $\top$ 语义等价。
+  \item $\varphi$ 与 $\psi$ 语义等价，当且仅当 $(\varphi \to \psi) \wedge (\psi \to \varphi)$ 是重言式。
+  \item $\varphi$ 是可满足的，当且仅当 $\neg \varphi$ 不是重言式。
+  \item $\varphi$ 是重言式，当且仅当 $\neg \varphi$ 不可满足。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+这些结论均由定义立即可得。
+\end{proof}
+
+考虑如下三个计算问题：
+\begin{itemize}
+  \item 给定 $\varphi, \psi \in \mathsf{Form}_P$，判定 $\varphi$ 与 $\psi$ 是否语义等价。
+  \item 给定 $\varphi \in \mathsf{Form}_P$，判定 $\varphi$ 是否为重言式。
+  \item 给定 $\varphi \in \mathsf{Form}_P$，判定 $\varphi$ 是否可满足。
+\end{itemize}
+在每种情形下，若公式中出现 $n$ 个不同的命题符号，则上述每个问题的朴素算法都要在 $2^n$ 个真值指派中进行搜索。因此，穷举法可能需要相对于输入规模的指数时间。是否存在显著更快的算法——例如相对于输入规模在多项式时间内运行——对所有公式都适用？命题~\ref{prop:3.2.17} 告诉我们，这三个问题中任意一个的解法都可以改用来解决另外两个问题。然而，其间存在一个微妙而重要的差异：可满足性涉及对所有真值指派的\emph{存在}量词，而另外两个问题涉及对所有真值指派的\emph{全称}量词。因此，\textbf{可满足性问题}属于复杂性类 $\mathsf{NP}$，而另外两个问题属于 $\mathsf{co\text{-}NP}$。事实上，可满足性问题是最早被证明为 $\mathsf{NP}$ 完全的问题之一，这意味着任何高效求解可满足性问题的算法都可以被改用来求解计算机科学中大量表面上毫不相干的问题（即复杂性类 $\mathsf{NP}$ 中的所有问题）。
+
+\section{布尔函数与连接词}
+\label{sec:3.3}
+
+在看到某些连接词是多余的（即可以移除而不影响公式的表达能力）之后，人们自然会问：我们对连接词的选择是否是“正确”的？例如，为什么我们不引入一个新连接词 $\leftrightarrow$，允许每当 $\varphi, \psi \in \mathsf{Form}_P$ 时构造公式 $\varphi \leftrightarrow \psi$（前缀记法中为 $\leftrightarrow \varphi \psi$），并扩展 $v_M$ 的递归定义使得
+\[
+  v_M(\leftrightarrow \varphi \psi) =
+  \begin{cases}
+    1 & \text{若 } v_M(\varphi) = 0 \text{ 且 } v_M(\psi) = 0, \\
+    0 & \text{若 } v_M(\varphi) = 0 \text{ 且 } v_M(\psi) = 1, \\
+    0 & \text{若 } v_M(\varphi) = 1 \text{ 且 } v_M(\psi) = 0, \\
+    1 & \text{若 } v_M(\varphi) = 1 \text{ 且 } v_M(\psi) = 1?
+  \end{cases}
+\]
+当然，并没有真正必要引入这一连接词，因为对任意 $\varphi, \psi \in \mathsf{Form}_P$，$\varphi \leftrightarrow \psi$ 都与 $(\varphi \to \psi) \wedge (\psi \to \varphi)$ 语义等价。采用类似于命题~\ref{prop:3.2.8} 证明的递归构造消去所有 $\leftrightarrow$ 后可知，使用扩充连接词集构造的每个公式都与不使用 $\leftrightarrow$ 的某个公式语义等价。
+
+或许我们可以更加奇特，引入一个新连接词 $\square$，允许每当 $\varphi, \psi, \theta \in \mathsf{Form}_P$ 时构造公式 $\square \varphi \psi \theta$（这里正体现了前缀记法的重要性），并将 $v_M$ 的定义扩展为
+\[
+  v_M(\square \varphi \psi \theta) =
+  \begin{cases}
+    1 & \text{若 } v_M(\varphi) = 1,\; v_M(\psi) = 1,\; v_M(\theta) = 1 \text{ 中至少有两个成立}, \\
+    0 & \text{否则。}
+  \end{cases}
+\]
+换言之，这个新连接词 $\square$ 是\textbf{多数连接词}（majority connective），它计算三个公式各自的真值，并输出出现次数最多的那个真值。但可以证明（见习题~12）：对任意 $\varphi, \psi, \theta \in \mathsf{Form}_P$，存在 $\alpha \in \mathsf{Form}_P$ 使得 $\square \varphi \psi \theta$ 与 $\alpha$ 语义等价。由此出发，同样可以证明带有这一扩充连接词集的每个公式都与不含它的某个公式语义等价。
+
+我们希望得到一条一般定理，断言无论人们发明多么奇特的连接词，总能在 $\mathsf{Form}_P$ 中找到一个公式，与使用该新连接词的任意给定公式语义等价，从而说明我们所选的连接词足以表达我们可能想要表达的一切。与其处理任意连接词，这里真正的问题在于：我们能否表达任意接收 $k$ 个真/假值作为输入并返回一个真/假值的函数。
+
+\begin{definition}\label{def:3.3.1}
+设 $k \in \mathbb{N}^+$。函数 $f \colon \{0, 1\}^k \to \{0, 1\}$ 称为 $k$ 元\textbf{布尔函数}（boolean function of arity $k$）。
+\end{definition}
+
+\begin{definition}\label{def:3.3.2}
+设 $P = \{\mathsf{A}_0, \mathsf{A}_1, \dots, \mathsf{A}_{k-1}\}$。对每个 $\varphi \in \mathsf{Form}_P$，我们定义一个布尔函数 $B_\varphi \colon \{0, 1\}^k \to \{0, 1\}$ 如下：给定 $\sigma \in \{0, 1\}^k$，定义真值指派 $M \colon P \to \{0, 1\}$ 使得对所有 $i$ 有 $M(\mathsf{A}_i) = \sigma(i)$，并令 $B_\varphi(\sigma) = v_M(\varphi)$。
+\end{definition}
+
+注意，当 $P = \{\mathsf{A}_0, \mathsf{A}_1, \dots, \mathsf{A}_{k-1}\}$ 时，给定任意 $\varphi, \psi \in \mathsf{Form}_P$，$\varphi$ 与 $\psi$ 语义等价当且仅当 $B_\varphi = B_\psi$，因为当 $\sigma$ 遍历集合 $\{0, 1\}^k$ 时，它恰好覆盖了所有可能的真值指派。现在我们证明，利用已有的连接词就可以表达有限集 $P$ 上的所有布尔函数。事实上，我们将直接证明每个布尔函数都来自一个处于析取范式的公式。
+
+在进入一般证明之前，先看一个例子。假设 $f \colon \{0, 1\}^3 \to \{0, 1\}$ 由下表给出：
+\begin{center}
+\begin{tabular}{ccc|c}
+\toprule
+$0$ & $1$ & $2$ & $f$ \\ \midrule
+$0$ & $0$ & $0$ & $1$ \\
+$0$ & $0$ & $1$ & $0$ \\
+$0$ & $1$ & $0$ & $1$ \\
+$0$ & $1$ & $1$ & $0$ \\
+$1$ & $0$ & $0$ & $0$ \\
+$1$ & $0$ & $1$ & $0$ \\
+$1$ & $1$ & $0$ & $1$ \\
+$1$ & $1$ & $1$ & $1$ \\ \bottomrule
+\end{tabular}
+\end{center}
+假设我们想构造一个公式 $\varphi$ 使得 $f = B_\varphi$。一种办法是苦思冥想以得出一个精巧的解答；另一种办法则只需按如下思路思考：既然 $f(000) = 1$，不妨把
+\[
+  \neg \mathsf{A}_0 \wedge \neg \mathsf{A}_1 \wedge \neg \mathsf{A}_2
+\]
+放入公式中的某处。这一子公式会在输入 $000$ 上“点亮”，而在其他任何输入上都不会。类似地，既然 $f(010) = 1$，我们可以把
+\[
+  \neg \mathsf{A}_0 \wedge \mathsf{A}_1 \wedge \neg \mathsf{A}_2
+\]
+放入公式中以在输入 $010$ 上激活。如果我们对其余取值为 $1$ 的行都作同样处理，就可以用 $\vee$ 将这些片段和谐地拼接起来。于是我们的公式为
+\[
+  (\neg \mathsf{A}_0 \wedge \neg \mathsf{A}_1 \wedge \neg \mathsf{A}_2) \vee (\neg \mathsf{A}_0 \wedge \mathsf{A}_1 \wedge \neg \mathsf{A}_2) \vee (\mathsf{A}_0 \wedge \mathsf{A}_1 \wedge \neg \mathsf{A}_2) \vee (\mathsf{A}_0 \wedge \mathsf{A}_1 \wedge \mathsf{A}_2)。
+\]
+由于我们是用连接词 $\vee$ 将各个子公式连接起来的，整个公式输出 $1$ 当且仅当这些特殊子公式中至少有一个输出 $1$。有趣的是，这种方法直接构造出了一个析取范式公式。
+
+\begin{theorem}\label{thm:3.3.3}
+任取 $k \in \mathbb{N}^+$，设 $P = \{\mathsf{A}_0, \mathsf{A}_1, \dots, \mathsf{A}_{k-1}\}$。对任意 $k$ 元布尔函数 $f \colon \{0, 1\}^k \to \{0, 1\}$，存在 $\varphi \in \mathsf{DNF}_P$ 使得 $f = B_\varphi$。
+\end{theorem}
+
+\begin{proof}
+令 $T = \{\sigma \in \{0, 1\}^k : f(\sigma) = 1\}$。若 $T = \emptyset$，可取 $\varphi$ 为 $\bot$，它显然是 $\mathsf{DNF}_P$ 的元素。现设 $T \neq \emptyset$。对每个 $\sigma \in T$，令
+\[
+  \psi_\sigma = \bigwedge_{i=0}^{k-1} \theta_i,
+\]
+其中
+\[
+  \theta_i =
+  \begin{cases}
+    \mathsf{A}_i & \text{若 } \sigma(i) = 1, \\
+    \neg \mathsf{A}_i & \text{若 } \sigma(i) = 0。
+  \end{cases}
+\]
+对每个 $\sigma \in T$，注意到因为对所有 $i$ 都有 $\theta_i \in \mathsf{Literal}_P$，所以 $\psi_\sigma \in \mathsf{Conj}_P$。最后令
+\[
+  \varphi = \bigvee_{\sigma \in T} \psi_\sigma。
+\]
+于是我们便有 $\varphi \in \mathsf{DNF}_P$ 且 $f = B_\varphi$。
+\end{proof}
+
+\section{语义蕴涵与可满足性}
+\label{sec:3.4}
+
+现在我们定义一种比语义等价更弱的语义蕴涵概念。我们并不只定义两个公式之间的这一关系，而是采取更一般的方法，定义\emph{一组公式}语义蕴涵单个公式的含义。我们的方法允许使用无穷集合，而这正是在大多数有趣的数学推理应用中出现的情形（本节将看到几个小例子，更重要的应用见第~\ref{sec:3.7} 节）。
+
+\begin{definition}\label{def:3.4.1}
+设 $P$ 为集合，$\Gamma \subseteq \mathsf{Form}_P$，且 $\varphi \in \mathsf{Form}_P$。我们记 $\Gamma \models \varphi$，表示每当 $M$ 是 $P$ 上的真值指派且满足对所有 $\gamma \in \Gamma$ 都有 $v_M(\gamma) = 1$ 时，就有 $v_M(\varphi) = 1$。我们将 $\Gamma \models \varphi$ 读作“$\Gamma$ \textbf{语义蕴涵}（semantically implies）$\varphi$”。
+\end{definition}
+
+一般而言，给定\emph{有限}集合 $\Gamma \subseteq \mathsf{Form}_P$ 与公式 $\varphi \in \mathsf{Form}_P$，我们可以改造真值表方法，构造一种穷举程序来判定是否有 $\Gamma \models \varphi$。与语义等价的情形相同，我们只需考察真值指派在实际出现于 $\Gamma \cup \{\varphi\}$ 中的命题符号所组成的有限集合 $Q$ 上的取值（由命题~\ref{prop:3.2.3} 与命题~\ref{prop:3.2.4}）。现在我们为 $\Gamma$ 中的每个元素各设一列，并为 $\varphi$ 设一列；同样也可以选择加入对应于子公式的辅助列，以便逐列填写真值表。
+
+例如，假设我们想知道是否有 $\{\mathsf{A} \vee \mathsf{B},\, \neg(\mathsf{A} \wedge \neg \mathsf{C})\} \models \mathsf{B} \vee \mathsf{C}$。出现在这些公式中的命题符号构成集合 $\{\mathsf{A}, \mathsf{B}, \mathsf{C}\}$，共有八个真值指派 $M \colon \{\mathsf{A}, \mathsf{B}, \mathsf{C}\} \to \{0, 1\}$。我们将它们全部列出，并附上 $v_M$ 在这三个公式上的取值：
+\begin{center}
+\begin{tabular}{ccc|ccc}
+\toprule
+$\mathsf{A}$ & $\mathsf{B}$ & $\mathsf{C}$ & $\mathsf{A} \vee \mathsf{B}$ & $\neg(\mathsf{A} \wedge \neg \mathsf{C})$ & $\mathsf{B} \vee \mathsf{C}$ \\ \midrule
+$0$ & $0$ & $0$ & $0$ & $1$ & $0$ \\
+$0$ & $0$ & $1$ & $0$ & $1$ & $1$ \\
+$0$ & $1$ & $0$ & $1$ & $1$ & $1$ \\
+$0$ & $1$ & $1$ & $1$ & $1$ & $1$ \\
+$1$ & $0$ & $0$ & $1$ & $0$ & $0$ \\
+$1$ & $0$ & $1$ & $1$ & $1$ & $1$ \\
+$1$ & $1$ & $0$ & $1$ & $0$ & $1$ \\
+$1$ & $1$ & $1$ & $1$ & $1$ & $1$ \\ \bottomrule
+\end{tabular}
+\end{center}
+注意到在 $\mathsf{A} \vee \mathsf{B}$ 列与 $\neg(\mathsf{A} \wedge \neg \mathsf{C})$ 列同时为 $1$ 的每一行——即第 3、4、6、8 行——中，$\mathsf{B} \vee \mathsf{C}$ 列的表项都为 $1$。因此，$\{\mathsf{A} \vee \mathsf{B},\, \neg(\mathsf{A} \wedge \neg \mathsf{C})\} \models \mathsf{B} \vee \mathsf{C}$。
+
+我们也可以使用常规数学论证来证明 $\Gamma \models \varphi$，而不必穷举检查所有真值指派。让我们看看如何用这种方式证明 $\{\mathsf{A} \vee \mathsf{B},\, \neg(\mathsf{A} \wedge \neg \mathsf{C})\} \models \mathsf{B} \vee \mathsf{C}$。设 $M \colon P \to \{0, 1\}$ 是一个满足 $v_M(\mathsf{A} \vee \mathsf{B}) = 1$ 与 $v_M(\neg(\mathsf{A} \wedge \neg \mathsf{C})) = 1$ 的真值指派。于是有 $v_M(\mathsf{A} \wedge \neg \mathsf{C}) = 0$，从而要么 $v_M(\mathsf{A}) = 0$，要么 $v_M(\neg \mathsf{C}) = 0$。分两种情形讨论：
+\begin{itemize}
+  \item 情形 1：设 $v_M(\mathsf{A}) = 0$。由于 $v_M(\mathsf{A} \vee \mathsf{B}) = 1$，故必有 $v_M(\mathsf{B}) = 1$，从而 $v_M(\mathsf{B} \vee \mathsf{C}) = 1$。
+  \item 情形 2：设 $v_M(\neg \mathsf{C}) = 0$。于是 $v_M(\mathsf{C}) = 1$，从而 $v_M(\mathsf{B} \vee \mathsf{C}) = 1$。
+\end{itemize}
+因此两种情形下均有 $v_M(\mathsf{B} \vee \mathsf{C}) = 1$，故 $\{\mathsf{A} \vee \mathsf{B},\, \neg(\mathsf{A} \wedge \neg \mathsf{C})\} \models \mathsf{B} \vee \mathsf{C}$。
+
+当然，即使 $\varphi$ 和 $\Gamma$ 中的元素并非具体公式，我们同样可以论证 $\Gamma \models \varphi$。例如，对任意集合 $P$ 及任意 $\varphi, \psi \in \mathsf{Form}_P$，有 $\{\varphi \to \psi, \varphi\} \models \psi$。为看清这一点，任取真值指派 $M \colon P \to \{0, 1\}$ 使得 $v_M(\varphi \to \psi) = 1$ 且 $v_M(\varphi) = 1$。若 $v_M(\psi) = 0$，则会推出 $v_M(\varphi \to \psi) = 0$，矛盾。因此 $v_M(\psi) = 1$。
+
+当 $\Gamma$ 为有限集时，我们可以将语义蕴涵问题转化为重言式问题。
+
+\begin{proposition}\label{prop:3.4.2}
+设 $P$ 为集合，且 $\varphi \in \mathsf{Form}_P$。
+\begin{enumerate}
+  \item $\emptyset \models \varphi$ 当且仅当 $\varphi$ 是重言式。
+  \item 若 $\Gamma = \{\gamma_1, \dots, \gamma_n\}$ 是有限非空集合，则 $\Gamma \models \varphi$ 当且仅当公式 $(\gamma_1 \wedge \cdots \wedge \gamma_n) \to \varphi$ 是重言式。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+留作习题。
+\end{proof}
+
+如前所述，在数学应用中我们通常遇到的是 $\Gamma$ 为无穷集的情形。先来看一个玩具例子，我们在其中把一些非平凡的数学信息编码进一组公式。设 $P = \{\mathsf{A}_n : n \in \mathbb{N}\}$，令 $S = \{(n, k, m) \in \mathbb{N}^3 : n = km\}$，并令
+\[
+  \Gamma = \{\mathsf{A}_n \to (\mathsf{A}_k \vee \mathsf{A}_m) : (n, k, m) \in S\}。
+\]
+我们声称
+\[
+  \Gamma \cup \{\mathsf{A}_{84}\} \models \mathsf{A}_2 \vee \mathsf{A}_3 \vee \mathsf{A}_7。
+\]
+为验证这一点，设 $M \colon P \to \{0, 1\}$ 为一个真值指派，满足对所有 $\gamma \in \Gamma \cup \{\mathsf{A}_{84}\}$ 均有 $v_M(\gamma) = 1$。于是 $v_M(\mathsf{A}_{84}) = 1$。由于 $\mathsf{A}_{84} \to (\mathsf{A}_4 \vee \mathsf{A}_{21}) \in \Gamma$，也有 $v_M(\mathsf{A}_{84} \to (\mathsf{A}_4 \vee \mathsf{A}_{21})) = 1$，故要么 $v_M(\mathsf{A}_4) = 1$，要么 $v_M(\mathsf{A}_{21}) = 1$。在前一种情形下，利用 $\mathsf{A}_4 \to (\mathsf{A}_2 \vee \mathsf{A}_2) \in \Gamma$ 可推出 $v_M(\mathsf{A}_2) = 1$；在后一种情形下，利用 $\mathsf{A}_{21} \to (\mathsf{A}_3 \vee \mathsf{A}_7) \in \Gamma$ 可推出要么 $v_M(\mathsf{A}_3) = 1$，要么 $v_M(\mathsf{A}_7) = 1$。更一般地，若 $n \in \mathbb{N}$ 且 $n \ge 2$ 的互异素因子为 $p_1, \dots, p_k$，则 $\Gamma \cup \{\mathsf{A}_n\} \models \mathsf{A}_{p_1} \vee \cdots \vee \mathsf{A}_{p_k}$。
+
+我们还将可满足性的定义推广到公式集合。
+
+\begin{definition}\label{def:3.4.3}
+设 $P$ 为集合，且 $\Gamma \subseteq \mathsf{Form}_P$。我们称 $\Gamma$ 是\textbf{可满足的}（satisfiable），如果存在真值指派 $M \colon P \to \{0, 1\}$ 使得对所有 $\gamma \in \Gamma$ 都有 $v_M(\gamma) = 1$。否则，称 $\Gamma$ 是\textbf{不可满足的}（unsatisfiable）。
+\end{definition}
+
+例如，集合
+\[
+  \{\mathsf{A} \vee (\mathsf{B} \wedge \mathsf{C}),\; \mathsf{A} \to \neg \mathsf{C},\; \mathsf{B} \to \mathsf{C}\}
+\]
+是可满足的，其见证为定义作 $M(\mathsf{A}) = 1$、$M(\mathsf{B}) = 0$ 与 $M(\mathsf{C}) = 0$ 的真值指派 $M \colon P \to \{0, 1\}$。相反，集合
+\[
+  \{\mathsf{A} \wedge (\mathsf{B} \vee \mathsf{C}),\; \mathsf{A} \to \neg \mathsf{C},\; \mathsf{B} \to \mathsf{C}\}
+\]
+是不可满足的，这可以通过简单的穷举检查加以验证。
+
+若 $\Gamma = \{\gamma_1, \dots, \gamma_n\}$ 是有限集，则 $\Gamma$ 可满足当且仅当公式 $\gamma_1 \wedge \cdots \wedge \gamma_n$ 可满足，从而可将可满足性问题归结为前述方法。但同样地，$\Gamma$ 为无穷集的情形更加有趣且与数学密切相关。例如，设 $P = \{\mathsf{A}_r : r \in \mathbb{R}\}$，并令
+\[
+  \Gamma = \{(\mathsf{A}_r \wedge \mathsf{A}_s) \to \mathsf{A}_{\frac{1}{2}(r+s)} : r, s \in \mathbb{R}\}。
+\]
+集合 $\Gamma$ 是可满足的，由对所有 $r \in \mathbb{R}$ 令 $M(\mathsf{A}_r) = 1$（或对所有 $r \in \mathbb{R}$ 令 $M(\mathsf{A}_r) = 0$）所定义的真值指派 $M \colon P \to \{0, 1\}$ 见证。如果向 $\Gamma$ 中添加一些额外元素，情形便更加耐人寻味。例如，集合 $\Gamma \cup \{\mathsf{A}_1, \neg \mathsf{A}_{10}, \mathsf{A}_{17}\}$ 是不可满足的（见习题~18），但集合 $\Gamma \cup \{\mathsf{A}_0, \neg \mathsf{A}_\pi, \mathsf{A}_4\}$ 是可满足的，由真值指派 $M \colon P \to \{0, 1\}$
+\[
+  M(\mathsf{A}_r) =
+  \begin{cases}
+    1 & \text{若 } r \in \mathbb{Q}, \\
+    0 & \text{否则}
+  \end{cases}
+\]
+见证。从根本上说，后一集合的可满足性依赖于 $\pi$ 是无理数这一事实（或至少它不能写成 $\frac{m}{2^k}$ 形式的有理数，其中 $m \in \mathbb{Z}$ 且 $k \in \mathbb{N}$）。
+
+正如第~\ref{sec:3.2} 节中关于单个公式的工作所预示的那样，我们也可以在语义蕴涵与可满足性这两个概念之间相互转化。
+
+\begin{proposition}\label{prop:3.4.4}
+设 $P$ 为集合，且 $\Gamma \subseteq \mathsf{Form}_P$。
+\begin{enumerate}
+  \item 对任意 $\varphi \in \mathsf{Form}_P$，$\Gamma \models \varphi$ 当且仅当 $\Gamma \cup \{\neg \varphi\}$ 不可满足。
+  \item $\Gamma \models \bot$ 当且仅当 $\Gamma$ 不可满足。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\begin{enumerate}
+  \item 设 $\varphi \in \mathsf{Form}_P$。我们分别证明两个方向的逆否命题：
+  \begin{itemize}
+    \item 假设 $\Gamma \not\models \varphi$。由定义，可固定 $M \colon P \to \{0, 1\}$ 使得对所有 $\gamma \in \Gamma$ 都有 $v_M(\gamma) = 1$，但 $v_M(\varphi) = 0$。由 $v_M$ 的递归定义，便有 $v_M(\neg \varphi) = 1$。因此 $M$ 见证了 $\Gamma \cup \{\neg \varphi\}$ 是可满足的。
+    \item 假设 $\Gamma \cup \{\neg \varphi\}$ 可满足。由定义，可固定 $M \colon P \to \{0, 1\}$ 使得对所有 $\psi \in \Gamma \cup \{\neg \varphi\}$ 都有 $v_M(\psi) = 1$。于是对所有 $\gamma \in \Gamma$ 有 $v_M(\gamma) = 1$，且 $v_M(\neg \varphi) = 1$。由 $v_M$ 的递归定义，有 $v_M(\varphi) = 0$。因此 $M$ 见证了 $\Gamma \not\models \varphi$。
+  \end{itemize}
+  \item 由第~(1) 条知，$\Gamma \models \bot$ 当且仅当 $\Gamma \cup \{\neg \bot\}$ 不可满足。由于对所有真值指派 $M \colon P \to \{0, 1\}$ 都有 $v_M(\neg \bot) = 1$，故 $\Gamma \cup \{\neg \bot\}$ 可满足当且仅当 $\Gamma$ 可满足，证毕。\qedhere
+\end{enumerate}
+\end{proof}
+
+
+\section{语法蕴涵与一致性}
+\label{sec:3.5}
+
+我们现在着手定义另一种蕴涵概念，它基于语法操作，而非绕道真值指派及其他语义概念。我们的目标是建立一个\textbf{形式证明系统}（formal proof system），规定允许直接写下的基本蕴涵，并给出如何将某些蕴涵转化为另一些蕴涵的规则。尽管我们将固定一种基本蕴涵与转换规则的选择，但实际上还有许多其他选择。有些体系以极简主义自豪，只采用极少数基本蕴涵与规则，但这往往以牺牲使用的自然性为代价（尽管证明关于它们的元定理会更容易！）。我们将采取不同的取向，根据整个数学实践中自然使用的证明步骤类型来设定规则。
+
+由于我们希望规则简单且机械化，我们将确保所涉及的一切都是有限的且易于由计算机编码。我们要操作的对象是有序对，其第一分量是公式的有限序列，第二分量是单个公式。给定有限序列 $S \in \mathsf{Form}_P^*$ 与公式 $\varphi \in \mathsf{Form}_P$，我们记 $S \vdash \varphi$，表示存在一个从序列 $S$ 中出现的假设出发对 $\varphi$ 的形式语法证明。我们从最基本的形式证明开始：
+\begin{itemize}
+  \item 对任意 $S$，我们可以断言 $S \vdash \top$。我们通过书写 $(\mathsf{Top})$ 来标记该规则的使用。
+  \item 若 $\varphi$ 作为元素出现在序列 $S$ 中——即存在 $i < |S|$ 使得 $S(i) = \varphi$——我们可以断言 $S \vdash \varphi$。由于结论出现在我们的假设之中，我们通过书写 $(\mathsf{Assume})$ 来标记该规则的使用。
+\end{itemize}
+
+有了这些基础，我们再来描述如何从已确立的形式证明生成新的形式证明。为简便记法，我们用 $S, \gamma$ 表示将 $\gamma$ 作为新元素追加到序列 $S$ 的末尾；换言之，$S, \gamma$ 表示将 $S$ 与单元素序列 $\gamma$ 拼接。四个连接词中的每一个都至少有一条\emph{引入规则}（introduction rule）与至少一条\emph{消去规则}（elimination rule）。我们用 $\mathsf{I}$ 标记前者，用 $\mathsf{E}$ 标记后者，并附加 $\mathsf{L}/\mathsf{R}$ 标明这些规则的左/右版本。此外，我们还有一条特殊的 $\bot$ 引入规则，以及三条用于操作假设的附加规则。在每种情形下，对这些规则的解释如下：若我们已经确立了水平线上方出现的形式证明，则允许推导出水平线下方出现的形式证明。
+
+\begin{center}
+\renewcommand{\arraystretch}{1.0}
+\setlength{\tabcolsep}{8pt}
+\[
+  \dfrac{S \vdash \varphi \quad S \vdash \psi}{S \vdash \varphi \wedge \psi}\;(\wedge\mathsf{I})
+  \qquad\qquad
+  \dfrac{S \vdash \varphi \wedge \psi}{S \vdash \varphi}\;(\wedge\mathsf{EL})
+  \qquad\qquad
+  \dfrac{S \vdash \varphi \wedge \psi}{S \vdash \psi}\;(\wedge\mathsf{ER})
+\]
+\vspace{4pt}
+\[
+  \dfrac{S \vdash \varphi}{S \vdash \varphi \vee \psi}\;(\vee\mathsf{IL})
+  \qquad\qquad
+  \dfrac{S \vdash \psi}{S \vdash \varphi \vee \psi}\;(\vee\mathsf{IR})
+  \qquad\qquad
+  \dfrac{S \vdash \varphi \vee \psi \quad S \vdash \neg \varphi}{S \vdash \psi}\;(\vee\mathsf{E})
+\]
+\vspace{4pt}
+\[
+  \dfrac{S, \varphi \vdash \psi}{S \vdash \varphi \to \psi}\;(\to\mathsf{I})
+  \qquad\qquad\qquad
+  \dfrac{S \vdash \varphi \to \psi \quad S \vdash \varphi}{S \vdash \psi}\;(\to\mathsf{E})
+\]
+\vspace{4pt}
+\[
+  \dfrac{S, \varphi \vdash \bot}{S \vdash \neg \varphi}\;(\neg\mathsf{I})
+  \qquad\qquad\qquad
+  \dfrac{S \vdash \neg\neg\varphi}{S \vdash \varphi}\;(\neg\mathsf{E})
+\]
+\vspace{4pt}
+\[
+  \dfrac{S \vdash \varphi \quad S \vdash \neg \varphi}{S \vdash \bot}\;(\bot\mathsf{I})
+\]
+\vspace{4pt}
+\[
+  \dfrac{S \vdash \varphi}{S, \gamma \vdash \varphi}\;(\mathsf{Expand})
+  \qquad\quad
+  \dfrac{S, \gamma, \gamma \vdash \varphi}{S, \gamma \vdash \varphi}\;(\mathsf{Delete})
+  \qquad\quad
+  \dfrac{S_1, \gamma_1, \gamma_2, S_2 \vdash \varphi}{S_1, \gamma_2, \gamma_1, S_2 \vdash \varphi}\;(\mathsf{Reorder})
+\]
+\end{center}
+
+这些规则中的大多数都直接反映了常规数学实践的非形式元理论中人们证明命题的方式。例如，要从某些假设证明“$\varphi$ 且 $\psi$”，只需从这些假设分别证明 $\varphi$ 与 $\psi$；若已证得“$\varphi$ 蕴涵 $\psi$”由某些假设推出，且 $\varphi$ 也由同样的假设推出，则可推论 $\psi$ 由这些假设推出。规则 $\vee\mathsf{E}$ 显得稍微不够自然，尤其是因为它是唯一涉及另一个连接词的规则，而且它是不对称的——当有 $S \vdash \varphi \vee \psi$ 与 $S \vdash \neg \psi$ 时并不能直接套用（不过参见习题~22）。这里其实还有其他自然的选择（见命题~\ref{prop:3.5.4} 与习题~25），但我们选用的这条规则是从给定的“或”陈述推出其中一支的极为紧凑的方式。否定规则同样饶有趣味：我们引入否定的方式是证明在假设中加入 $\varphi$ 后能推出荒谬（$\bot$），而消去否定则要求存在两个连续的否定符号。
+
+正如前文所暗示的，我们的想法是从结论已包含在假设中的平凡形式证明出发，然后利用给定规则生成新的形式证明。作为一个非常简单的规则叠用例子，考虑如下两步推理：
+\begin{align*}
+  \mathsf{A} \wedge \mathsf{B} &\vdash \mathsf{A} \wedge \mathsf{B} && (\mathsf{Assume}) \tag{1} \\
+  \mathsf{A} \wedge \mathsf{B} &\vdash \mathsf{A} && (\wedge\mathsf{EL}\text{，由 } 1) \tag{2} \\
+  \mathsf{A} \wedge \mathsf{B} &\vdash \mathsf{A} \vee \mathsf{B} && (\vee\mathsf{IL}\text{，由 } 2) \tag{3}
+\end{align*}
+于是我们得出结论：$\mathsf{A} \wedge \mathsf{B} \vdash \mathsf{A} \vee \mathsf{B}$。从这个例子可以清楚地看到，我们正在从已有蕴涵生成新的蕴涵，因此可以将这一情形视为一个生成系统。论证的每一行都是一个有序对，由 $\mathsf{Form}_P$ 的一个有限序列和 $\mathsf{Form}_P$ 的一个元素组成，因此我们是在生成集合 $\mathsf{Form}_P^* \times \mathsf{Form}_P$ 中的元素。形式上，我们从集合
+\[
+  \{(S, \top) : S \in \mathsf{Form}_P^*\} \cup \{(S, \varphi) \in \mathsf{Form}_P^* \times \mathsf{Form}_P : \text{存在 } i < |S| \text{ 使得 } S(i) = \varphi\}
+\]
+出发，这对应于规则 $\mathsf{Top}$ 与 $\mathsf{Assume}$ 的应用。接下来需要向生成系统中加入对应于其余各条规则的函数。在此情形下，最自然的做法是定义一个\emph{非简单}的生成系统（尽管也可以勉强凑出一个能用的简单生成系统）。作为这个（非简单）生成系统中某个函数的例子，我们定义 $h_{\wedge\mathsf{EL}} \colon \mathsf{Form}_P^* \times \mathsf{Form}_P \to \mathcal{P}(\mathsf{Form}_P^* \times \mathsf{Form}_P)$ 如下：
+\[
+  h_{\wedge\mathsf{EL}}(S, \alpha) =
+  \begin{cases}
+    \{(S, \varphi)\} & \text{若对某些 } \varphi, \psi \in \mathsf{Form}_P \text{ 有 } \alpha = \varphi \wedge \psi, \\
+    \emptyset & \text{否则。}
+  \end{cases}
+\]
+注意到上述定义是良定义的，因为生成公式的系统是自由的：若存在 $\varphi, \psi \in \mathsf{Form}_P$ 使得 $\alpha = \varphi \wedge \psi$，则这样的选取是唯一的。为其他规则写出相应的函数同样相当直接。
+
+\begin{definition}\label{def:3.5.1}
+设 $S \in \mathsf{Form}_P^*$ 且 $\varphi \in \mathsf{Form}_P$。令 $B$ 为上述初始集合（对应于 $\mathsf{Top}$ 与 $\mathsf{Assume}$ 的应用），令 $\mathcal{H}$ 为由其余所有证明规则产生的函数族。我们记 $S \vdash \varphi$，表示 $(S, \varphi) \in G(\mathsf{Form}_P^* \times \mathsf{Form}_P, B, \mathcal{H})$。
+\end{definition}
+
+回顾我们证明 $\mathsf{A} \wedge \mathsf{B} \vdash \mathsf{A} \vee \mathsf{B}$ 的论证，可以看到它正是一个序列，其中每一行要么来自 $\mathsf{Top}$ 或 $\mathsf{Assume}$，要么由前面若干行通过应用某条规则得到。换言之，我们刚刚写下的正是一个见证序列。
+
+\begin{definition}\label{def:3.5.2}
+一条\textbf{演绎}（deduction）是上述生成系统中的一个见证序列。
+\end{definition}
+
+从本质上说，演绎就是一种纯语法的形式证明，其中每一步都受一小族简单语法操作的支配。即使没有具体公式，我们也可以给出证明 $S \vdash \varphi$ 的演绎。例如，先前证明 $\mathsf{A} \wedge \mathsf{B} \vdash \mathsf{A} \vee \mathsf{B}$ 的演绎可以平凡地推广为对任意 $\varphi, \psi \in \mathsf{Form}_P$ 证明 $\varphi \wedge \psi \vdash \varphi \vee \psi$：
+\begin{align*}
+  \varphi \wedge \psi &\vdash \varphi \wedge \psi && (\mathsf{Assume}) \tag{1} \\
+  \varphi \wedge \psi &\vdash \varphi && (\wedge\mathsf{EL}\text{，由 } 1) \tag{2} \\
+  \varphi \wedge \psi &\vdash \varphi \vee \psi && (\vee\mathsf{IL}\text{，由 } 2) \tag{3}
+\end{align*}
+
+下面是一个更具趣味的演绎示例，证明对任意 $\varphi, \psi \in \mathsf{Form}_P$ 有 $\neg(\varphi \vee \psi) \vdash (\neg \varphi) \wedge (\neg \psi)$。注意，这一演绎在推进过程中时而添加假设，时而撤销假设：
+\begin{align*}
+  \neg(\varphi \vee \psi), \varphi &\vdash \varphi && (\mathsf{Assume}) \tag{1} \\
+  \neg(\varphi \vee \psi), \varphi &\vdash \varphi \vee \psi && (\vee\mathsf{IL}\text{，由 } 1) \tag{2} \\
+  \neg(\varphi \vee \psi), \varphi &\vdash \neg(\varphi \vee \psi) && (\mathsf{Assume}) \tag{3} \\
+  \neg(\varphi \vee \psi), \varphi &\vdash \bot && (\bot\mathsf{I}\text{，由 } 2 \text{ 和 } 3) \tag{4} \\
+  \neg(\varphi \vee \psi) &\vdash \neg \varphi && (\neg\mathsf{I}\text{，由 } 4) \tag{5} \\
+  \neg(\varphi \vee \psi), \psi &\vdash \psi && (\mathsf{Assume}) \tag{6} \\
+  \neg(\varphi \vee \psi), \psi &\vdash \varphi \vee \psi && (\vee\mathsf{IR}\text{，由 } 6) \tag{7} \\
+  \neg(\varphi \vee \psi), \psi &\vdash \neg(\varphi \vee \psi) && (\mathsf{Assume}) \tag{8} \\
+  \neg(\varphi \vee \psi), \psi &\vdash \bot && (\bot\mathsf{I}\text{，由 } 7 \text{ 和 } 8) \tag{9} \\
+  \neg(\varphi \vee \psi) &\vdash \neg \psi && (\neg\mathsf{I}\text{，由 } 9) \tag{10} \\
+  \neg(\varphi \vee \psi) &\vdash (\neg \varphi) \wedge (\neg \psi) && (\wedge\mathsf{I}\text{，由 } 5 \text{ 和 } 10) \tag{11}
+\end{align*}
+
+接下来我们证明对所有 $\varphi \in \mathsf{Form}_P$ 有 $\lambda \vdash \varphi \vee \neg \varphi$，借此演示如何从空假设序列出发得出有意义的结论：
+\begin{align*}
+  \neg(\varphi \vee (\neg \varphi)), \varphi &\vdash \varphi && (\mathsf{Assume}) \tag{1} \\
+  \neg(\varphi \vee (\neg \varphi)), \varphi &\vdash \varphi \vee (\neg \varphi) && (\vee\mathsf{IL}\text{，由 } 1) \tag{2} \\
+  \neg(\varphi \vee (\neg \varphi)), \varphi &\vdash \neg(\varphi \vee (\neg \varphi)) && (\mathsf{Assume}) \tag{3} \\
+  \neg(\varphi \vee (\neg \varphi)), \varphi &\vdash \bot && (\bot\mathsf{I}\text{，由 } 2 \text{ 和 } 3) \tag{4} \\
+  \neg(\varphi \vee (\neg \varphi)) &\vdash \neg \varphi && (\neg\mathsf{I}\text{，由 } 4) \tag{5} \\
+  \neg(\varphi \vee (\neg \varphi)) &\vdash \varphi \vee (\neg \varphi) && (\vee\mathsf{IR}\text{，由 } 5) \tag{6} \\
+  \neg(\varphi \vee (\neg \varphi)) &\vdash \neg(\varphi \vee (\neg \varphi)) && (\mathsf{Assume}) \tag{7} \\
+  \neg(\varphi \vee (\neg \varphi)) &\vdash \bot && (\bot\mathsf{I}\text{，由 } 6 \text{ 和 } 7) \tag{8} \\
+  \lambda &\vdash \neg\neg(\varphi \vee (\neg \varphi)) && (\neg\mathsf{I}\text{，由 } 8) \tag{9} \\
+  \lambda &\vdash \varphi \vee (\neg \varphi) && (\neg\mathsf{E}\text{，由 } 9) \tag{10}
+\end{align*}
+
+有了这些具体演绎的例子，我们可以开始证明关于关系 $\vdash$ 的若干基本结果。我们首先证明一个反映逆否推理的命题。
+
+\begin{proposition}\label{prop:3.5.3}
+设 $S \in \mathsf{Form}_P^*$ 且 $\varphi, \psi \in \mathsf{Form}_P$。若 $S, \varphi \vdash \psi$，则 $S, \neg \psi \vdash \neg \varphi$。
+\end{proposition}
+
+\begin{proof}
+假设 $S, \varphi \vdash \psi$。使用 $\mathsf{Expand}$ 规则，得 $S, \varphi, \neg \psi \vdash \psi$。由 $\mathsf{Reorder}$ 规则，得 $S, \neg \psi, \varphi \vdash \psi$。又由 $\mathsf{Assume}$ 规则有 $S, \neg \psi, \varphi \vdash \neg \psi$，故应用 $\bot\mathsf{I}$ 规则可得 $S, \neg \psi, \varphi \vdash \bot$。最后应用 $\neg\mathsf{I}$ 规则，即得 $S, \neg \psi \vdash \neg \varphi$。
+\end{proof}
+
+接下来我们证明另一条关于消去连接词 $\vee$ 的结果。事实上，我们原本也可以把相应的证明规则选作我们的 $\vee\mathsf{E}$ 规则（见习题~25）。
+
+\begin{proposition}\label{prop:3.5.4}
+设 $S \in \mathsf{Form}_P^*$ 且 $\varphi, \psi, \theta \in \mathsf{Form}_P$。若 $S \vdash \varphi \vee \psi$、$S, \varphi \vdash \theta$ 且 $S, \psi \vdash \theta$，则 $S \vdash \theta$。
+\end{proposition}
+
+\begin{proof}
+由 $\mathsf{Expand}$ 规则，有 $S, \neg \theta \vdash \varphi \vee \psi$。由于已知 $S, \varphi \vdash \theta$，利用命题~\ref{prop:3.5.3} 可得 $S, \neg \theta \vdash \neg \varphi$。应用 $\vee\mathsf{E}$ 规则，推出 $S, \neg \theta \vdash \psi$。又因为 $S, \psi \vdash \theta$，再次应用命题~\ref{prop:3.5.3} 可得 $S, \neg \theta \vdash \neg \psi$。应用 $\bot\mathsf{I}$ 规则得 $S, \neg \theta \vdash \bot$，进而由 $\neg\mathsf{I}$ 规则推出 $S \vdash \neg\neg\theta$。最后由 $\neg\mathsf{E}$ 规则即得 $S \vdash \theta$。
+\end{proof}
+
+在常规数学实践中，我们经常通过分情况讨论来证明结论。上一命题给出了一种通过分两种情形来消去析取连接词 $\vee$ 的方式。下面我们给出另一种处理两种互补情形的方法。
+
+\begin{proposition}\label{prop:3.5.5}
+设 $S \in \mathsf{Form}_P^*$ 且 $\varphi, \psi \in \mathsf{Form}_P$。若 $S, \varphi \vdash \psi$ 且 $S, \neg \varphi \vdash \psi$，则 $S \vdash \psi$。
+\end{proposition}
+
+\begin{proof}
+由命题~\ref{prop:3.5.3}，同时有 $S, \neg \psi \vdash \neg \varphi$ 与 $S, \neg \psi \vdash \neg\neg\varphi$，故由 $\bot\mathsf{I}$ 规则推出 $S, \neg \psi \vdash \bot$。依次应用 $\neg\mathsf{I}$ 规则与 $\neg\mathsf{E}$ 规则，即得 $S \vdash \psi$。
+\end{proof}
+
+我们可以反复使用 $\mathsf{Reorder}$ 规则，将假设按任意所需顺序排列。
+
+\begin{proposition}\label{prop:3.5.6}
+设 $S \in \mathsf{Form}_P^*$ 与 $\varphi \in \mathsf{Form}_P$ 满足 $S \vdash \varphi$。若 $T$ 是 $S$ 的任意排列，则 $T \vdash \varphi$。
+\end{proposition}
+
+\begin{proof}
+利用 $\mathsf{Reorder}$ 规则，我们可以反复交换 $S$ 中相邻的元素，直至得到 $T$。更形式地说，我们这里用的是对换集合 $\{(1\;2), (2\;3), (3\;4), \dots, (n-1\;n)\}$ 生成 $n$ 个符号上的对称群这一事实。
+\end{proof}
+
+在最初定义 $\vdash$ 时，我们在左侧放置有限序列，是因为我们希望形式证明是完全有限的，并且遵循可以机械检验的简单语法规则。但现在我们通过归结为有限序列版本，定义左侧为（可能无穷的）集合 $\Gamma$ 时的 $\vdash$。
+
+\begin{definition}\label{def:3.5.7}
+设 $P$ 为集合，$\Gamma \subseteq \mathsf{Form}_P$，且 $\varphi \in \mathsf{Form}_P$。我们记 $\Gamma \vdash \varphi$，表示存在有限序列 $S \in \Gamma^*$ 使得 $S \vdash \varphi$。我们将 $\Gamma \vdash \varphi$ 读作“$\Gamma$ \textbf{语法蕴涵}（syntactically implies）$\varphi$”。
+\end{definition}
+
+例如，若 $P = \{\mathsf{A}_1, \mathsf{A}_2, \mathsf{A}_3, \dots\}$ 为可数无穷集，则 $\{\mathsf{A}_1, \mathsf{A}_2, \mathsf{A}_3, \dots\} \vdash \mathsf{A}_1 \wedge \mathsf{A}_2$，因为通过一个三行演绎即可证得 $\mathsf{A}_1, \mathsf{A}_2 \vdash \mathsf{A}_1 \wedge \mathsf{A}_2$。下面我们证明关于左侧为集合时的 $\vdash$ 的若干重要结论。
+
+\begin{proposition}\label{prop:3.5.8}
+设 $\Gamma_1, \Gamma_2 \subseteq \mathsf{Form}_P$ 满足 $\Gamma_1 \subseteq \Gamma_2$。若 $\varphi \in \mathsf{Form}_P$ 且 $\Gamma_1 \vdash \varphi$，则 $\Gamma_2 \vdash \varphi$。
+\end{proposition}
+
+\begin{proof}
+设 $\Gamma_1 \vdash \varphi$，则可固定 $S \in \Gamma_1^*$ 使得 $S \vdash \varphi$。由于 $S \in \Gamma_1^*$ 且 $\Gamma_1 \subseteq \Gamma_2$，有 $S \in \Gamma_2^*$。因此 $\Gamma_2 \vdash \varphi$。
+\end{proof}
+
+既然集合版本的 $\vdash$ 是借由有限序列版本定义的，我们也立刻得到如下简单结论。
+
+\begin{proposition}\label{prop:3.5.9}
+设 $\Gamma \subseteq \mathsf{Form}_P$ 且 $\varphi \in \mathsf{Form}_P$。则 $\Gamma \vdash \varphi$ 当且仅当存在有限集 $\Gamma_0 \subseteq \Gamma$ 使得 $\Gamma_0 \vdash \varphi$。
+\end{proposition}
+
+\begin{proof}
+从右到左由命题~\ref{prop:3.5.8} 立即得出。对于从左到右，设 $\Gamma \vdash \varphi$，固定 $S \in \Gamma^*$ 使得 $S \vdash \varphi$。令 $\Gamma_0$ 为 $\Gamma$ 中出现在 $S$ 里的元素所构成的有限子集，则立即可得 $\Gamma_0 \vdash \varphi$。
+\end{proof}
+
+集合 $\Gamma \subseteq \mathsf{Form}_P$ 的语义可满足性概念刻画了 $\Gamma$ 中的公式彼此不冲突的性质。由命题~\ref{prop:3.4.4}，我们知道 $\Gamma$ 不可满足当且仅当 $\Gamma \models \bot$。基于这一思想，我们现在给出可满足性/不可满足性的语法对应物。
+
+\begin{definition}\label{def:3.5.10}
+集合 $\Gamma \subseteq \mathsf{Form}_P$ 称为\textbf{不一致的}（inconsistent），如果 $\Gamma \vdash \bot$。否则，称 $\Gamma$ 是\textbf{一致的}（consistent）。
+\end{definition}
+
+\begin{proposition}\label{prop:3.5.11}
+设 $\Gamma \subseteq \mathsf{Form}_P$。若 $\Gamma$ 的每个有限子集都是一致的，则 $\Gamma$ 是一致的。
+\end{proposition}
+
+\begin{proof}
+我们证明逆否命题。假设 $\Gamma$ 不一致，则 $\Gamma \vdash \bot$。由命题~\ref{prop:3.5.9}，可固定有限集 $\Gamma_0 \subseteq \Gamma$ 使得 $\Gamma_0 \vdash \bot$，于是 $\Gamma_0$ 就是 $\Gamma$ 的一个不一致的有限子集。
+\end{proof}
+
+\begin{proposition}\label{prop:3.5.12}
+设 $\Gamma \subseteq \mathsf{Form}_P$。若存在 $\varphi \in \mathsf{Form}_P$ 使得同时有 $\Gamma \vdash \varphi$ 与 $\Gamma \vdash \neg \varphi$，则 $\Gamma$ 是不一致的。
+\end{proposition}
+
+\begin{proof}
+假设存在这样的 $\varphi \in \mathsf{Form}_P$，并固定之。由 $\Gamma \vdash \varphi$ 可固定 $S \in \Gamma^*$ 使得 $S \vdash \varphi$；由 $\Gamma \vdash \neg \varphi$ 可固定 $T \in \Gamma^*$ 使得 $T \vdash \neg \varphi$。结合使用 $\mathsf{Expand}$ 规则与命题~\ref{prop:3.5.6}，可得同时有 $ST \vdash \varphi$ 与 $ST \vdash \neg \varphi$。应用 $\bot\mathsf{I}$ 规则推出 $ST \vdash \bot$。由于 $ST \in \Gamma^*$，故 $\Gamma$ 是不一致的。
+\end{proof}
+
+\begin{proposition}\label{prop:3.5.13}
+若 $\Gamma \subseteq \mathsf{Form}_P$ 是不一致的，则对所有 $\varphi \in \mathsf{Form}_P$ 都有 $\Gamma \vdash \varphi$。
+\end{proposition}
+
+\begin{proof}
+设 $\Gamma$ 不一致。由定义有 $\Gamma \vdash \bot$，故可固定 $S \in \Gamma^*$ 使得 $S \vdash \bot$。现任取 $\varphi \in \mathsf{Form}_P$。由 $\mathsf{Expand}$ 规则得 $S, \neg \varphi \vdash \bot$。依次使用 $\neg\mathsf{I}$ 规则与 $\neg\mathsf{E}$ 规则，即得 $S \vdash \varphi$。因 $S \in \Gamma^*$，故 $\Gamma \vdash \varphi$。
+\end{proof}
+
+\begin{proposition}\label{prop:3.5.14}
+设 $\Gamma \subseteq \mathsf{Form}_P$ 且 $\varphi \in \mathsf{Form}_P$。
+\begin{enumerate}
+  \item 若 $\Gamma \cup \{\varphi\}$ 是不一致的，则 $\Gamma \vdash \neg \varphi$。
+  \item 若 $\Gamma \cup \{\neg \varphi\}$ 是不一致的，则 $\Gamma \vdash \varphi$。
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\begin{enumerate}
+  \item 设 $\Gamma \cup \{\varphi\}$ 不一致，则 $\Gamma \cup \{\varphi\} \vdash \bot$，从而可固定 $S \in (\Gamma \cup \{\varphi\})^*$ 使得 $S \vdash \bot$。由 $\mathsf{Expand}$ 规则得 $S, \varphi \vdash \bot$。利用命题~\ref{prop:3.5.6} 与 $\mathsf{Delete}$ 规则，可固定 $T \in \Gamma^*$ 使得 $T, \varphi \vdash \bot$。应用 $\neg\mathsf{I}$ 规则得 $T \vdash \neg \varphi$。因 $T \in \Gamma^*$，故 $\Gamma \vdash \neg \varphi$。
+  \item 设 $\Gamma \cup \{\neg \varphi\}$ 不一致，则 $\Gamma \cup \{\neg \varphi\} \vdash \bot$，从而可固定 $S \in (\Gamma \cup \{\neg \varphi\})^*$ 使得 $S \vdash \bot$。由 $\mathsf{Expand}$ 规则得 $S, \neg \varphi \vdash \bot$。利用命题~\ref{prop:3.5.6} 与 $\mathsf{Delete}$ 规则，可固定 $T \in \Gamma^*$ 使得 $T, \neg \varphi \vdash \bot$。依次应用 $\neg\mathsf{I}$ 规则与 $\neg\mathsf{E}$ 规则得 $T \vdash \varphi$。因 $T \in \Gamma^*$，故 $\Gamma \vdash \varphi$。\qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{corollary}\label{cor:3.5.15}
+设 $\varphi \in \mathsf{Form}_P$。若 $\Gamma \subseteq \mathsf{Form}_P$ 是一致的，则要么 $\Gamma \cup \{\varphi\}$ 是一致的，要么 $\Gamma \cup \{\neg \varphi\}$ 是一致的。
+\end{corollary}
+
+\begin{proof}
+证明逆否命题。假设 $\Gamma \cup \{\varphi\}$ 与 $\Gamma \cup \{\neg \varphi\}$ 均不一致。由命题~\ref{prop:3.5.14}，同时有 $\Gamma \vdash \neg \varphi$ 与 $\Gamma \vdash \varphi$。因此由命题~\ref{prop:3.5.12} 可知 $\Gamma$ 不一致。
+\end{proof}
+
+\section{可靠性与完备性}
+\label{sec:3.6}
+
+现在我们拥有了集合与公式之间的两种蕴涵概念：语义的 $\Gamma \models \varphi$ 与语法的 $\Gamma \vdash \varphi$。我们同样拥有两种表达一组公式互不冲突的方式：语义的可满足性概念与语法的一致性概念。尽管这些概念的定义方式截然不同，事实证明在两种情形下语义概念与语法概念都完全一致。这两对等价关系的一个方向称为\textbf{可靠性定理}（Soundness Theorem），另一个方向称为\textbf{完备性定理}（Completeness Theorem）。
+
+可靠性定理的核心断言是：若 $\Gamma \vdash \varphi$，则 $\Gamma \models \varphi$。直观上，如果我们拥有某命题的一个形式证明，那么每当真值指派使所有假设为真时，结论也理应为真。更形式地说，我们需要论证：若存在见证 $\Gamma \vdash \varphi$ 的演绎，且真值指派 $M \colon P \to \{0, 1\}$ 满足对所有 $\gamma \in \Gamma$ 都有 $v_M(\gamma) = 1$，则必有 $v_M(\varphi) = 1$。
+
+演绎只是一个有限步骤序列，而证明 $\Gamma \vdash \varphi$ 的演绎以某行 $S \vdash \varphi$（其中 $S \in \Gamma^*$）结束。与其直接处理演绎的最后一行，不如从头到尾顺着演绎推进，论证每一行都具有这一性质。为此，我们真正要证明的是：$\mathsf{Top}$ 与 $\mathsf{Assume}$ 的应用具有该性质，且所有证明规则都\emph{保持}这一性质。换言之，我们要在定义语法蕴涵的生成系统上进行归纳论证。为了实施这一论证，我们将记号 $\models$ 推广，允许其左侧为公式的有限序列而非集合。
+
+\begin{notation}\label{not:3.6.1}
+给定 $S \in \mathsf{Form}_P^*$ 与 $\varphi \in \mathsf{Form}_P$，我们记 $S \models \varphi$，表示每当 $M$ 是 $P$ 上的真值指派且满足对出现在 $S$ 中的所有 $\gamma$ 都有 $v_M(\gamma) = 1$ 时，就有 $v_M(\varphi) = 1$。换言之，每当 $M$ 是 $P$ 上的真值指派且对所有 $i < |S|$ 都有 $v_M(S(i)) = 1$ 时，就有 $v_M(\varphi) = 1$。
+\end{notation}
+
+现在我们可以陈述并证明可靠性定理了。正如前文所暗示的，与其直接操作演绎并逐行追踪，将论证组织为语法蕴涵所关联之生成系统上的归纳法更为优雅。
+
+\begin{theorem}[可靠性定理]\label{thm:3.6.2}
+设 $P$ 为集合。
+\begin{enumerate}
+  \item 设 $\Gamma \subseteq \mathsf{Form}_P$ 且 $\varphi \in \mathsf{Form}_P$。若 $\Gamma \vdash \varphi$，则 $\Gamma \models \varphi$。
+  \item 每个可满足的公式集合都是一致的。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\begin{enumerate}
+  \item 我们转而证明如下事实：若 $(S, \varphi) \in \mathsf{Form}_P^* \times \mathsf{Form}_P$ 满足 $S \vdash \varphi$，则 $S \models \varphi$。为说明这就足够，设 $\Gamma \vdash \varphi$。由定义可固定 $S \in \Gamma^*$ 使得 $S \vdash \varphi$，由此推出 $S \models \varphi$。既然 $S$ 中的每个元素都属于 $\Gamma$，自然就有 $\Gamma \models \varphi$。
+
+  现在我们用归纳法证明陈述“每当 $S \in \mathsf{Form}_P^*$ 且 $S \vdash \varphi$ 时，有 $S \models \varphi$”。换言之，若 $G$ 是我们在 $\mathsf{Form}_P^* \times \mathsf{Form}_P$ 中生成的子集，且令
+  \[
+    X = \{(S, \varphi) \in G : S \models \varphi\},
+  \]
+  则我们在 $G$ 上用归纳法证明 $X = G$。先看两个基础情形：
+  \begin{itemize}
+    \item 若 $\varphi$ 出现在序列 $S$ 中，则由定义显然有 $S \models \varphi$，故 $(S, \varphi) \in X$。
+    \item 对所有 $S \in \mathsf{Form}_P^*$，显然也有 $(S, \top) \in X$。
+  \end{itemize}
+  每条规则对应一个归纳步骤，我们在此给出其中几个例子（其余留作习题）：
+  \begin{itemize}
+    \item $\wedge\mathsf{I}$ 规则：设同时有 $S \models \varphi$ 与 $S \models \psi$，需证 $S \models \varphi \wedge \psi$。任取真值指派 $M \colon P \to \{0, 1\}$ 使得对出现在 $S$ 中的所有 $\gamma$ 都有 $v_M(\gamma) = 1$。由 $S \models \varphi$ 与 $S \models \psi$，得 $v_M(\varphi) = 1 = v_M(\psi)$。由 $v_M$ 的递归定义得 $v_M(\varphi \wedge \psi) = 1$。因此 $S \models \varphi \wedge \psi$。
+    \item $\vee\mathsf{E}$ 规则：设同时有 $S \models \varphi \vee \psi$ 与 $S \models \neg \varphi$，需证 $S \models \psi$。任取 $M \colon P \to \{0, 1\}$ 使得对出现在 $S$ 中的所有 $\gamma$ 都有 $v_M(\gamma) = 1$。由 $S \models \varphi \vee \psi$ 知 $v_M(\varphi \vee \psi) = 1$，故必有 $v_M(\varphi) = 1$ 或 $v_M(\psi) = 1$。又由 $S \models \neg \varphi$ 得 $v_M(\neg \varphi) = 1$，即 $v_M(\varphi) = 0$，从而必有 $v_M(\psi) = 1$。因此 $S \models \psi$。
+    \item $\to\mathsf{I}$ 规则：设 $S, \varphi \models \psi$，需证 $S \models \varphi \to \psi$。任取 $M \colon P \to \{0, 1\}$ 使得对出现在 $S$ 中的所有 $\gamma$ 都有 $v_M(\gamma) = 1$。若 $v_M(\varphi) = 0$，则 $v_M(\varphi \to \psi) = 1$；反之，若 $v_M(\varphi) = 1$，则由 $S, \varphi \models \psi$ 可推出 $v_M(\psi) = 1$，从而 $v_M(\varphi \to \psi) = 1$。于是两种情形下均有 $v_M(\varphi \to \psi) = 1$，故 $S \models \varphi \to \psi$。
+    \item $\neg\mathsf{I}$ 规则：设 $S, \varphi \models \bot$，需证 $S \models \neg \varphi$。由于 $S, \varphi \models \bot$ 且对所有真值指派 $M \colon P \to \{0, 1\}$ 都有 $v_M(\bot) = 0$，故不存在真值指派 $M$ 同时满足对出现在 $S$ 中的所有 $\gamma$ 有 $v_M(\gamma) = 1$ 且 $v_M(\varphi) = 1$。因此，对任意满足对出现在 $S$ 中所有 $\gamma$ 有 $v_M(\gamma) = 1$ 的 $M \colon P \to \{0, 1\}$，必有 $v_M(\varphi) = 0$，从而 $v_M(\neg \varphi) = 1$。故 $S \models \neg \varphi$。
+    \item $\bot\mathsf{I}$ 规则：设同时有 $S \models \varphi$ 与 $S \models \neg \varphi$，需证 $S \models \bot$。注意不存在真值指派 $M \colon P \to \{0, 1\}$ 使得对 $S$ 中的所有 $\gamma$ 有 $v_M(\gamma) = 1$，因为这样的 $M$ 将同时满足 $v_M(\varphi) = 1$ 与 $v_M(\neg \varphi) = 1$，与 $v_M$ 的递归定义矛盾。因此 $S \models \bot$ 空洞地成立。
+  \end{itemize}
+  由归纳法得 $X = G$，即每当 $S \vdash \varphi$ 时均有 $S \models \varphi$。结合前述说明，即得结论~(1)。
+  \item 我们证明其逆否命题：每个不一致的公式集合都是不可满足的。设 $\Gamma \subseteq \mathsf{Form}_P$ 不一致，则 $\Gamma \vdash \bot$，由第~(1) 条得 $\Gamma \models \bot$。再由命题~\ref{prop:3.4.4} 即知 $\Gamma$ 不可满足。\qedhere
+\end{enumerate}
+\end{proof}
+
+完备性定理是可靠性定理（两条结论各自）的逆命题。换言之，它断言：(1) 若 $\Gamma \models \varphi$，则 $\Gamma \vdash \varphi$；(2) 每个一致的公式集合都是可满足的。直接攻克第~(1) 条看起来颇为棘手（想想前面寻找那些简单演绎都费了多少巧思），因此我们先攻克第~(2) 条，再利用它来证明第~(1) 条。
+
+于是假定我们有一个一致的公式集合 $\Gamma \subseteq \mathsf{Form}_P$。我们需要构造一个真值指派 $M \colon P \to \{0, 1\}$，使得对所有 $\gamma \in \Gamma$ 都有 $v_M(\gamma) = 1$。设想我们正尝试为给定的 $\mathsf{A} \in P$ 定义 $M(\mathsf{A})$。如果 $\mathsf{A} \in \Gamma$，我们显然应当令 $M(\mathsf{A}) = 1$；类似地，如果 $\neg \mathsf{A} \in \Gamma$，则应当令 $M(\mathsf{A}) = 0$。但如果 $\mathsf{A} \notin \Gamma$ 且 $\neg \mathsf{A} \notin \Gamma$ 呢？要是 $\Gamma$ 中的每个公式都非常冗长复杂，以致我们根本无从下手定义真值指派呢？
+
+关键思想是将 $\Gamma$ 扩张为一个更大的、包含一些简单公式的一致集合，以帮助我们厘清如何定义 $M$。理想情况下，我们希望把 $\Gamma$ 扩张为一个一致集合 $\Gamma'$，使得对所有 $\mathsf{A} \in P$，要么 $\mathsf{A} \in \Gamma'$，要么 $\neg \mathsf{A} \in \Gamma'$，因为这样就能明确地定义 $M$。一旦有了这样自然定义出的 $M$，我们接着就得验证对所有 $\gamma \in \Gamma'$ 都有 $v_M(\gamma) = 1$。为了能从文字逐层“向上攀升”到 $\Gamma'$ 中更复杂的公式，我们最好在沿途也拥有所有中间公式以便追踪其真假，从而有助于归纳论证。为此，我们将“$\mathsf{A}$ 或 $\neg \mathsf{A}$ 必居其一”的思想推广为如下概念。
+
+\begin{definition}\label{def:3.6.3}
+设 $\Delta \subseteq \mathsf{Form}_P$。我们称 $\Delta$ 是\textbf{完备的}（complete），如果对所有 $\varphi \in \mathsf{Form}_P$，要么 $\varphi \in \Delta$，要么 $\neg \varphi \in \Delta$。
+\end{definition}
+
+我们的首要任务是证明：若 $\Gamma$ 是一致的，则它可扩张为一个一致且完备的集合 $\Delta$。我们先在 $P$ 可数的特殊情形下证明这一结论，因为该构造更加透明，且避免了动用更强有力的集合论工具。
+
+\begin{proposition}\label{prop:3.6.4}
+假设 $P$ 是可数的。若 $\Gamma$ 是一致的，则存在一致且完备的集合 $\Delta \supseteq \Gamma$。
+\end{proposition}
+
+\begin{proof}
+由于 $P$ 可数，$\mathsf{Sym}_P = P \cup \{\top, \bot, \neg, \wedge, \vee, \to\}$ 可数，从而由命题~A.1.4 知 $\mathsf{Sym}_P^*$ 可数。既然 $\mathsf{Form}_P \subseteq \mathsf{Sym}_P^*$，便有 $\mathsf{Form}_P$ 可数。（或者，也可以直接利用命题~\ref{prop:2.2.19} 得出 $\mathsf{Form}_P$ 可数。）
+
+由于 $\mathsf{Form}_P$ 可数，我们可以将 $\mathsf{Form}_P$ 列举为 $\psi_1, \psi_2, \psi_3, \dots$（形式上，即固定一个满射 $f \colon \mathbb{N}^+ \to \mathsf{Form}_P$）。我们递归地定义集合序列 $\Gamma_0, \Gamma_1, \Gamma_2, \dots$ 如下：首先令 $\Gamma_0 = \Gamma$；若 $n \in \mathbb{N}$ 且已定义 $\Gamma_n$，则令
+\[
+  \Gamma_{n+1} =
+  \begin{cases}
+    \Gamma_n \cup \{\psi_{n+1}\} & \text{若 } \Gamma_n \cup \{\psi_{n+1}\} \text{ 是一致的}, \\
+    \Gamma_n \cup \{\neg \psi_{n+1}\} & \text{否则。}
+  \end{cases}
+\]
+在 $\mathbb{N}$ 上结合推论~\ref{cor:3.5.15} 用归纳法可得，对所有 $n \in \mathbb{N}$，$\Gamma_n$ 都是一致的。令 $\Delta = \bigcup_{n \in \mathbb{N}} \Gamma_n$。
+
+我们先论证 $\Delta$ 是一致的。对 $\Delta$ 的任意有限子集 $\Delta_0$，存在 $n \in \mathbb{N}$ 使得 $\Delta_0 \subseteq \Gamma_n$，而每个 $\Gamma_n$ 都是一致的，故 $\Delta_0$ 是一致的（这里用到了 $\Delta_0$ 中的有限序列也就是某个 $\Gamma_n$ 中的有限序列这一事实）。因此由命题~\ref{prop:3.5.11} 可知 $\Delta$ 是一致的。
+
+最后论证 $\Delta$ 是完备的。任取 $\varphi \in \mathsf{Form}_P$，固定 $n \in \mathbb{N}^+$ 使得 $\varphi = \psi_n$。按构造，要么 $\varphi \in \Gamma_n \subseteq \Delta$，要么 $\neg \varphi \in \Gamma_n \subseteq \Delta$。因此 $\Delta$ 是完备的。
+\end{proof}
+
+当 $P$ 不可数时又该如何处理？直观上，我们希望允许对公式的列举延续到有限阶段\emph{之外}，而我们终将在第 9 章发展超穷归纳与超穷递归工具来完成此类令人赞叹的任务。另一种途径是援引名为\textbf{佐恩引理}（Zorn's Lemma）的实用工具（它其实是伪装起来的某种超穷递归，我们将在第 9.5 节看到这一点）。其核心思想是：一个完备一致集恰好是一个\textbf{极大一致集}（maximal consistent set），其中“极大”指它不被严格包含在任何其他一致集之中。此处的联系在于，佐恩引理使我们得以证明某些偏序中极大元素的存在性。如果你尚不熟悉佐恩引理，在学习集合论之前完全可以只关注可数情形。
+
+\begin{definition}\label{def:3.6.5}
+设 $\Delta \subseteq \mathsf{Form}_P$。我们称 $\Delta$ 是\textbf{极大一致的}（maximal consistent），如果 $\Delta$ 是一致的，且不存在一致的集合 $\Delta' \supsetneq \Delta$。
+\end{definition}
+
+\begin{proposition}\label{prop:3.6.6}
+设 $\Delta \subseteq \mathsf{Form}_P$。$\Delta$ 是极大一致的，当且仅当 $\Delta$ 是一致且完备的。
+\end{proposition}
+
+\begin{proof}
+假设 $\Delta$ 是极大一致的。$\Delta$ 当然是一致的，因此只需证明 $\Delta$ 是完备的。任取 $\varphi \in \mathsf{Form}_P$。由推论~\ref{cor:3.5.15}，要么 $\Delta \cup \{\varphi\}$ 是一致的，要么 $\Delta \cup \{\neg \varphi\}$ 是一致的。若 $\Delta \cup \{\varphi\}$ 是一致的，则因 $\Delta$ 极大一致，必有 $\varphi \in \Delta$；类似地，若 $\Delta \cup \{\neg \varphi\}$ 是一致的，则因 $\Delta$ 极大一致，必有 $\neg \varphi \in \Delta$。因此，要么 $\varphi \in \Delta$，要么 $\neg \varphi \in \Delta$。
+
+反之，假设 $\Delta$ 是一致且完备的。我们证明 $\Delta$ 的每个真超集都不一致。任取 $\Delta' \supsetneq \Delta$，固定 $\varphi \in \Delta' \setminus \Delta$。由于 $\Delta$ 完备且 $\varphi \notin \Delta$，有 $\neg \varphi \in \Delta$。既然 $\varphi, \neg \varphi \in \Delta'$，显然同时有 $\Delta' \vdash \varphi$ 与 $\Delta' \vdash \neg \varphi$，故由命题~\ref{prop:3.5.12} 可知 $\Delta'$ 不一致。因此 $\Delta$ 是极大一致的。
+\end{proof}
+
+\begin{proposition}\label{prop:3.6.7}
+若 $\Gamma \subseteq \mathsf{Form}_P$ 是一致的，则存在一致且完备的集合 $\Delta \supseteq \Gamma$。
+\end{proposition}
+
+\begin{proof}
+假定 $\Gamma \subseteq \mathsf{Form}_P$ 是一致的。令 $\mathcal{Q} = \{\Phi \subseteq \mathsf{Form}_P : \Gamma \subseteq \Phi \text{ 且 } \Phi \text{ 是一致的}\}$，并以 $\subseteq$ 为 $\mathcal{Q}$ 上的偏序。注意 $\mathcal{Q}$ 非空，因为 $\Gamma \in \mathcal{Q}$。设 $\mathcal{C} \subseteq \mathcal{Q}$ 是 $\mathcal{Q}$ 中的任意一条链。令 $\Psi = \bigcup \mathcal{C} = \{\psi \in \mathsf{Form}_P : \text{存在 } \Phi \in \mathcal{C} \text{ 使得 } \psi \in \Phi\}$。我们需要论证 $\Psi$ 是一致的。设 $\Psi_0$ 是 $\Psi$ 的一个有限子集，记为 $\Psi_0 = \{\psi_1, \psi_2, \dots, \psi_n\}$。对每个 $\psi_i$，固定 $\Phi_i \in \mathcal{C}$ 使得 $\psi_i \in \Phi_i$。由于 $\mathcal{C}$ 是一条链，可固定某个 $j$ 使得对所有 $i$ 都有 $\Phi_j \supseteq \Phi_i$。现因 $\Phi_j \in \mathcal{C} \subseteq \mathcal{Q}$，$\Phi_j$ 是一致的，从而 $\Psi_0$ 是一致的。由命题~\ref{prop:3.5.11} 即知 $\Psi$ 是一致的。由此得 $\Psi \in \mathcal{Q}$，再结合对所有 $\Phi \in \mathcal{C}$ 均有 $\Phi \subseteq \Psi$，可见 $\mathcal{C}$ 有上界。
+
+因此，由佐恩引理，$\mathcal{Q}$ 存在极大元素 $\Delta$。于是 $\Delta$ 是极大一致的，从而由命题~\ref{prop:3.6.6} 可知 $\Delta$ 是一致且完备的。
+\end{proof}
+
+\begin{lemma}\label{lem:3.6.8}
+设 $\Delta \subseteq \mathsf{Form}_P$ 是一致且完备的，且 $\varphi \in \mathsf{Form}_P$。若 $\Delta \vdash \varphi$，则 $\varphi \in \Delta$。
+\end{lemma}
+
+\begin{proof}
+设 $\Delta \vdash \varphi$。因 $\Delta$ 完备，要么 $\varphi \in \Delta$，要么 $\neg \varphi \in \Delta$。若 $\neg \varphi \in \Delta$，则除了已知的 $\Delta \vdash \varphi$ 之外，还平凡地有 $\Delta \vdash \neg \varphi$，这与命题~\ref{prop:3.5.12} 下 $\Delta$ 的一致性相矛盾。因此必有 $\varphi \in \Delta$。
+\end{proof}
+
+现在假设我们有一个一致且完备的集合 $\Delta \subseteq \mathsf{Form}_P$。对每个 $\mathsf{A} \in P$，要么 $\mathsf{A} \in \Delta$，要么 $\neg \mathsf{A} \in \Delta$，且二者不能同时成立。如前所述，这为我们提供了一个自然的真值指派 $M \colon P \to \{0, 1\}$，使 $\Delta$ 中的所有文字都为真。接下来需要论证 $\Delta$ 中的其余公式在 $M$ 下也都为真，而下面的引理提供了若干基础情形以及用于逐层推向更复杂公式的关键归纳“黏合剂”。
+
+\begin{lemma}\label{lem:3.6.9}
+假设 $\Delta$ 是一致且完备的。我们有如下结论：
+\begin{enumerate}
+  \item $\top \in \Delta$ 且 $\bot \notin \Delta$。
+  \item $\neg \varphi \in \Delta$ 当且仅当 $\varphi \notin \Delta$。
+  \item $\varphi \wedge \psi \in \Delta$ 当且仅当 $\varphi \in \Delta$ 且 $\psi \in \Delta$。
+  \item $\varphi \vee \psi \in \Delta$ 当且仅当 $\varphi \in \Delta$ 或 $\psi \in \Delta$。
+  \item $\varphi \to \psi \in \Delta$ 当且仅当 $\varphi \notin \Delta$ 或 $\psi \in \Delta$。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+\begin{enumerate}
+  \item 首先注意由 $\mathsf{Top}$ 规则有 $\lambda \vdash \top$，而平凡地有 $\lambda \in \Delta^*$，故 $\Delta \vdash \top$，从而由引理~\ref{lem:3.6.8} 得 $\top \in \Delta$。此外，若 $\bot \in \Delta$，则因由 $\mathsf{Assume}$ 规则有 $\bot \vdash \bot$，可推出 $\Delta \vdash \bot$，与 $\Delta$ 一致矛盾。故 $\bot \notin \Delta$。
+  \item 首先设 $\neg \varphi \in \Delta$。若同时有 $\varphi \in \Delta$，则平凡地同时有 $\Delta \vdash \neg \varphi$ 与 $\Delta \vdash \varphi$，这与 $\Delta$ 的一致性矛盾（由命题~\ref{prop:3.5.12}）。因此 $\varphi \notin \Delta$。
+
+  反之，若 $\varphi \notin \Delta$，则因 $\Delta$ 完备，必有 $\neg \varphi \in \Delta$。
+  \item 首先设 $\varphi \wedge \psi \in \Delta$。由于
+  \begin{align*}
+    \varphi \wedge \psi &\vdash \varphi \wedge \psi && (\mathsf{Assume}) \tag{1} \\
+    \varphi \wedge \psi &\vdash \varphi && (\wedge\mathsf{EL}\text{，由 } 1) \tag{2}
+  \end{align*}
+  与
+  \begin{align*}
+    \varphi \wedge \psi &\vdash \varphi \wedge \psi && (\mathsf{Assume}) \tag{1} \\
+    \varphi \wedge \psi &\vdash \psi && (\wedge\mathsf{ER}\text{，由 } 1) \tag{2}
+  \end{align*}
+  均为演绎，且 $\varphi \wedge \psi \in \Delta$，故同时有 $\Delta \vdash \varphi$ 与 $\Delta \vdash \psi$。应用引理~\ref{lem:3.6.8}，即得 $\varphi \in \Delta$ 且 $\psi \in \Delta$。
+
+  反之，设 $\varphi \in \Delta$ 且 $\psi \in \Delta$。考虑如下演绎：
+  \begin{align*}
+    \varphi, \psi &\vdash \varphi && (\mathsf{Assume}) \tag{1} \\
+    \varphi, \psi &\vdash \psi && (\mathsf{Assume}) \tag{2} \\
+    \varphi, \psi &\vdash \varphi \wedge \psi && (\wedge\mathsf{I}\text{，由 } 1 \text{ 和 } 2) \tag{3}
+  \end{align*}
+  因 $\varphi, \psi \in \Delta$，故 $\Delta \vdash \varphi \wedge \psi$。应用引理~\ref{lem:3.6.8}，即得 $\varphi \wedge \psi \in \Delta$。
+  \item 首先设 $\varphi \vee \psi \in \Delta$。若 $\varphi \in \Delta$ 则已证毕，故不妨设 $\varphi \notin \Delta$。因 $\Delta$ 完备，有 $\neg \varphi \in \Delta$。而
+  \begin{align*}
+    \varphi \vee \psi, \neg \varphi &\vdash \varphi \vee \psi && (\mathsf{Assume}) \tag{1} \\
+    \varphi \vee \psi, \neg \varphi &\vdash \neg \varphi && (\mathsf{Assume}) \tag{2} \\
+    \varphi \vee \psi, \neg \varphi &\vdash \psi && (\vee\mathsf{E}\text{，由 } 1 \text{ 和 } 2) \tag{3}
+  \end{align*}
+  是一条演绎，故 $\Delta \vdash \psi$。应用引理~\ref{lem:3.6.8}，得 $\psi \in \Delta$。
+
+  反之，设 $\varphi \in \Delta$ 或 $\psi \in \Delta$。由于
+  \begin{align*}
+    \varphi &\vdash \varphi && (\mathsf{Assume}) \tag{1} \\
+    \varphi &\vdash \varphi \vee \psi && (\vee\mathsf{IL}\text{，由 } 1) \tag{2}
+  \end{align*}
+  与
+  \begin{align*}
+    \psi &\vdash \psi && (\mathsf{Assume}) \tag{1} \\
+    \psi &\vdash \varphi \vee \psi && (\vee\mathsf{IR}\text{，由 } 1) \tag{2}
+  \end{align*}
+  均为演绎，且假定 $\varphi \in \Delta$ 或 $\psi \in \Delta$，故有 $\Delta \vdash \varphi \vee \psi$。应用引理~\ref{lem:3.6.8}，即得 $\varphi \vee \psi \in \Delta$。
+  \item 首先设 $\varphi \to \psi \in \Delta$。若 $\varphi \notin \Delta$ 则已证毕，故不妨设 $\varphi \in \Delta$。由于
+  \begin{align*}
+    \varphi \to \psi, \varphi &\vdash \varphi \to \psi && (\mathsf{Assume}) \tag{1} \\
+    \varphi \to \psi, \varphi &\vdash \varphi && (\mathsf{Assume}) \tag{2} \\
+    \varphi \to \psi, \varphi &\vdash \psi && (\to\mathsf{E}\text{，由 } 1 \text{ 和 } 2) \tag{3}
+  \end{align*}
+  是一条演绎，且 $\varphi \to \psi \in \Delta$、$\varphi \in \Delta$，故有 $\Delta \vdash \psi$。应用引理~\ref{lem:3.6.8}，得 $\psi \in \Delta$。
+
+  反之，设 $\varphi \notin \Delta$ 或 $\psi \in \Delta$。分两种情形讨论：
+  \begin{itemize}
+    \item 情形 1：设 $\varphi \notin \Delta$。因 $\Delta$ 完备，有 $\neg \varphi \in \Delta$。由于
+    \begin{align*}
+      \neg \varphi, \varphi, \neg \psi &\vdash \varphi && (\mathsf{Assume}) \tag{1} \\
+      \neg \varphi, \varphi, \neg \psi &\vdash \neg \varphi && (\mathsf{Assume}) \tag{2} \\
+      \neg \varphi, \varphi, \neg \psi &\vdash \bot && (\bot\mathsf{I}\text{，由 } 1 \text{ 和 } 2) \tag{3} \\
+      \neg \varphi, \varphi &\vdash \neg\neg\psi && (\neg\mathsf{I}\text{，由 } 3) \tag{4} \\
+      \neg \varphi, \varphi &\vdash \psi && (\neg\mathsf{E}\text{，由 } 4) \tag{5} \\
+      \neg \varphi &\vdash \varphi \to \psi && (\to\mathsf{I}\text{，由 } 5) \tag{6}
+    \end{align*}
+    是一条演绎，且 $\neg \varphi \in \Delta$，故有 $\Delta \vdash \varphi \to \psi$。应用引理~\ref{lem:3.6.8}，得 $\varphi \to \psi \in \Delta$。
+    \item 情形 2：设 $\psi \in \Delta$。由于
+    \begin{align*}
+      \psi, \varphi &\vdash \psi && (\mathsf{Assume}) \tag{1} \\
+      \psi &\vdash \varphi \to \psi && (\to\mathsf{I}\text{，由 } 1) \tag{2}
+    \end{align*}
+    是一条演绎，且 $\psi \in \Delta$，故有 $\Delta \vdash \varphi \to \psi$。应用引理~\ref{lem:3.6.8}，得 $\varphi \to \psi \in \Delta$。
+  \end{itemize}
+  因此两种情形下均有 $\varphi \to \psi \in \Delta$。\qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{proposition}\label{prop:3.6.10}
+若 $\Delta$ 是一致且完备的，则 $\Delta$ 是可满足的。
+\end{proposition}
+
+\begin{proof}
+假设 $\Delta$ 是一致且完备的。定义 $M \colon P \to \{0, 1\}$ 如下：
+\[
+  M(\mathsf{A}) =
+  \begin{cases}
+    1 & \text{若 } \mathsf{A} \in \Delta, \\
+    0 & \text{若 } \mathsf{A} \notin \Delta。
+  \end{cases}
+\]
+我们对 $\varphi$ 归纳证明：$\varphi \in \Delta$ 当且仅当 $v_M(\varphi) = 1$。对于基础情形，首先由引理~\ref{lem:3.6.9} 与 $v_M$ 在 $\top$ 和 $\bot$ 上的定义可知结论对 $\top$ 与 $\bot$ 成立。又对任意 $\mathsf{A} \in P$，由 $M$ 的定义有
+\[
+  \mathsf{A} \in \Delta \iff M(\mathsf{A}) = 1 \iff v_M(\mathsf{A}) = 1。
+\]
+现证明归纳步骤：
+\begin{itemize}
+  \item 假定结论对 $\varphi$ 成立。我们有
+  \begin{align*}
+    \neg \varphi \in \Delta
+    &\iff \varphi \notin \Delta && (\text{由引理~\ref{lem:3.6.9}}) \\
+    &\iff v_M(\varphi) = 0 && (\text{由归纳假设}) \\
+    &\iff v_M(\neg \varphi) = 1。
+  \end{align*}
+  \item 假定结论对 $\varphi$ 和 $\psi$ 均成立。我们有
+  \begin{align*}
+    \varphi \wedge \psi \in \Delta
+    &\iff \varphi \in \Delta \text{ 且 } \psi \in \Delta && (\text{由引理~\ref{lem:3.6.9}}) \\
+    &\iff v_M(\varphi) = 1 \text{ 且 } v_M(\psi) = 1 && (\text{由归纳假设}) \\
+    &\iff v_M(\varphi \wedge \psi) = 1,
+  \end{align*}
+  以及
+  \begin{align*}
+    \varphi \vee \psi \in \Delta
+    &\iff \varphi \in \Delta \text{ 或 } \psi \in \Delta && (\text{由引理~\ref{lem:3.6.9}}) \\
+    &\iff v_M(\varphi) = 1 \text{ 或 } v_M(\psi) = 1 && (\text{由归纳假设}) \\
+    &\iff v_M(\varphi \vee \psi) = 1,
+  \end{align*}
+  最后还有
+  \begin{align*}
+    \varphi \to \psi \in \Delta
+    &\iff \varphi \notin \Delta \text{ 或 } \psi \in \Delta && (\text{由引理~\ref{lem:3.6.9}}) \\
+    &\iff v_M(\varphi) = 0 \text{ 或 } v_M(\psi) = 1 && (\text{由归纳假设}) \\
+    &\iff v_M(\varphi \to \psi) = 1。
+  \end{align*}
+\end{itemize}
+因此由归纳法即得，$\varphi \in \Delta$ 当且仅当 $v_M(\varphi) = 1$。特别地，对所有 $\varphi \in \Delta$ 都有 $v_M(\varphi) = 1$，故 $\Delta$ 是可满足的。
+\end{proof}
+
+现在我们已备齐证明完备性定理的全部要素。我们对任意集合 $P$ 陈述该定理，但请记住，不可数情形在扩张为完备一致集时用到了佐恩引理。
+
+\begin{theorem}[完备性定理]\label{thm:3.6.11}
+设 $P$ 为集合。
+\begin{enumerate}
+  \item 每个一致的公式集合都是可满足的。
+  \item 设 $\Gamma \subseteq \mathsf{Form}_P$ 且 $\varphi \in \mathsf{Form}_P$。若 $\Gamma \models \varphi$，则 $\Gamma \vdash \varphi$。
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\begin{enumerate}
+  \item 设 $\Gamma$ 是一致的。由命题~\ref{prop:3.6.7}，可固定一致且完备的集合 $\Delta \supseteq \Gamma$。再由命题~\ref{prop:3.6.10}，$\Delta$ 是可满足的，故可固定真值指派 $M \colon P \to \{0, 1\}$ 使得对所有 $\delta \in \Delta$ 都有 $v_M(\delta) = 1$。既然 $\Gamma \subseteq \Delta$，自然对所有 $\gamma \in \Gamma$ 都有 $v_M(\gamma) = 1$。因此 $\Gamma$ 是可满足的。
+  \item 设 $\Gamma \models \varphi$。由命题~\ref{prop:3.4.4} 可知 $\Gamma \cup \{\neg \varphi\}$ 不可满足，从而由第~(1) 条知 $\Gamma \cup \{\neg \varphi\}$ 不一致。再由命题~\ref{prop:3.5.14} 即得 $\Gamma \vdash \varphi$。\qedhere
+\end{enumerate}
+\end{proof}
+
+\section{紧致性及其应用}
+\label{sec:3.7}
+
+我们花费了大量心血证明语义定义与语法定义完全吻合。由此，我们如今知道至少在原则上可以通过对有限序列施行简单语法规则来找到集合 $\Gamma$ 的全部语义后承。我们利用这一事实的主要方式是借助命题~\ref{prop:3.5.9} 与命题~\ref{prop:3.5.11}，它们形式化了“任何语法演绎只能用到有限多个假设”这一直观。将其翻译到语义一侧，我们便得到如下基础而又出人意料的结论。
+
+\begin{corollary}[紧致性定理]\label{cor:3.7.1}
+设 $P$ 为集合，$\Gamma \subseteq \mathsf{Form}_P$，且 $\varphi \in \mathsf{Form}_P$。
+\begin{enumerate}
+  \item 若 $\Gamma \models \varphi$，则存在有限子集 $\Gamma_0 \subseteq \Gamma$ 使得 $\Gamma_0 \models \varphi$。
+  \item 若 $\Gamma$ 的每个有限子集都是可满足的，则 $\Gamma$ 是可满足的。
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+\begin{enumerate}
+  \item 设 $\Gamma \models \varphi$。由完备性定理有 $\Gamma \vdash \varphi$，故由命题~\ref{prop:3.5.9} 可固定有限子集 $\Gamma_0 \subseteq \Gamma$ 使得 $\Gamma_0 \vdash \varphi$。再由可靠性定理即得 $\Gamma_0 \models \varphi$。
+  \item 设 $\Gamma$ 的每个有限子集都可满足。由可靠性定理，$\Gamma$ 的每个有限子集都是一致的，从而由命题~\ref{prop:3.5.11} 知 $\Gamma$ 是一致的。再由完备性定理即得 $\Gamma$ 是可满足的。\qedhere
+\end{enumerate}
+\end{proof}
+
+现在我们展示如何运用紧致性定理来证明数学结论。我们从一个关于图的例子开始。就本节目的而言，一个\textbf{图}（graph）是有序对 $(V, E)$，其中 $V$ 是集合，而 $E \subseteq V^2$ 是 $V$ 上的对称二元关系，即每当 $(a, b) \in E$ 时也有 $(b, a) \in E$。换言之，我们不把边编码为 $V$ 的 2 元（无序）子集，而是直接编码为有序对，并要求每当包含某个有序对时也包含其逆序对（若想用这种方式定义有向图，只需去掉对称性假设即可）。注意，我们的图允许自环（因为可能有 $(a, a) \in E$），但不允许具有相同端点的重边。
+
+给定图 $G$，数学建模与计算机科学中一个有趣的问题是：能否（用少量颜色）对图的顶点进行染色，使得相邻顶点具有不同颜色。我们先形式地定义顶点染色。
+
+\begin{definition}\label{def:3.7.2}
+设 $G = (V, E)$ 为图，且 $k \in \mathbb{N}^+$。
+\begin{enumerate}
+  \item $G$ 的一个 \textbf{$k$-染色}（$k$-coloring）是一个函数 $f \colon V \to [k]$。
+  \item 称 $G$ 的 $k$-染色 $f$ 是\textbf{正常的}（proper），如果每当 $(u, w) \in E$ 时都有 $f(u) \neq f(w)$。
+  \item 称 $G$ 是 \textbf{$k$-可染色的}（$k$-colorable），如果存在 $G$ 的一个正常 $k$-染色。
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}\label{prop:3.7.3}
+设 $G = (V, E)$ 为一个（可能无穷的）图，且 $k \in \mathbb{N}^+$。若 $G$ 的每个有限子图都是 $k$-可染色的，则 $G$ 是 $k$-可染色的。
+\end{proposition}
+
+其思想是为每个由顶点 $u \in V$ 和可能颜色 $i \in [k]$ 组成的有序对引入一个命题符号 $\mathsf{A}_{u,i}$。直观上，真值指派 $M$ 满足 $M(\mathsf{A}_{u,i}) = 1$ 意味着一条“用颜色 $i$ 为顶点 $u$ 染色”的指令。随后我们将正常染色的各项要求编码成公式。论证如下。
+
+\begin{proof}
+令 $P = \{\mathsf{A}_{u,i} : u \in V \text{ 且 } i \in [k]\}$，并令 $\Gamma$ 为以下三个集合之并：
+\begin{itemize}
+  \item $\left\{\bigvee_{i=0}^{k-1} \mathsf{A}_{u,i} : u \in V\right\}$。
+  \item $\{\neg(\mathsf{A}_{u,i} \wedge \mathsf{A}_{u,j}) : u \in V \text{ 且 } i, j \in [k],\; i \neq j\}$。
+  \item $\{\neg(\mathsf{A}_{u,i} \wedge \mathsf{A}_{w,i}) : (u, w) \in E \text{ 且 } i \in [k]\}$。
+\end{itemize}
+我们利用紧致性定理证明 $\Gamma$ 可满足。任取有限子集 $\Gamma_0 \subseteq \Gamma$。令 $V_0$ 为所有使得对某个 $i$ 有 $\mathsf{A}_{u,i}$ 出现在 $\Gamma_0$ 中某元素里的顶点 $u \in V$ 构成的集合。由于 $G$ 的每个有限子图都 $k$-可染色，我们可固定由 $V_0$ 诱导出的 $G$ 的子图的一个正常 $k$-染色 $f \colon V_0 \to [k]$。如果定义真值指派 $M \colon P \to \{0, 1\}$ 为
+\[
+  M(\mathsf{A}_{u,i}) =
+  \begin{cases}
+    1 & \text{若 } u \in V_0 \text{ 且 } f(u) = i, \\
+    0 & \text{否则},
+  \end{cases}
+\]
+则对所有 $\varphi \in \Gamma_0$ 都有 $v_M(\varphi) = 1$。因此 $\Gamma_0$ 可满足。由紧致性定理可得 $\Gamma$ 可满足。
+
+固定真值指派 $M \colon P \to \{0, 1\}$ 使得对所有 $\varphi \in \Gamma$ 都有 $v_M(\varphi) = 1$。由 $\Gamma$ 定义中的前两个集合可知，对每个 $u \in V$，存在唯一的 $i$ 使得 $M(\mathsf{A}_{u,i}) = 1$。定义 $f \colon V \to [k]$，令 $f(u)$ 为满足 $M(\mathsf{A}_{u,i}) = 1$ 的唯一 $i$。由 $\Gamma$ 定义中的第三个集合即知，每当 $(u, w) \in E$ 时均有 $f(u) \neq f(w)$。因此 $G$ 是 $k$-可染色的。
+\end{proof}
+
+\begin{corollary}\label{cor:3.7.4}
+每个（可能无穷的）平面图都是 $4$-可染色的。
+\end{corollary}
+
+\begin{proof}
+由于平面图的每个子图都是平面图，本推论由上一命题以及“每个有限平面图都是 $4$-可染色的”这一高度非平凡的定理直接得出。
+\end{proof}
+
+下一个结果关乎无穷二叉树。我们固然可以把二叉树编码为满足特定度数限制的连通无环图，但就本节而言，换一种视角会更方便。我们从一个根出发，在每个节点处至多有两个子节点。于是很自然地用两个符号来编码一个节点的两个潜在子节点，例如用 $0$ 表示左、用 $1$ 表示右。如此一来，我们可以用由 $0$ 和 $1$ 组成的有限序列唯一地定位树中的位置，从而索性直接用这些二进制序列来编码树。
+
+\begin{definition}\label{def:3.7.5}
+集合 $T \subseteq \{0, 1\}^*$ 称为一棵\textbf{树}（tree），如果每当 $\sigma \in T$ 且 $\tau \sqsubseteq \sigma$ 时，都有 $\tau \in T$。
+\end{definition}
+
+例如，集合 $\{\lambda, 0, 1, 00, 01, 011, 0110, 0111\}$ 是一棵树。
+
+\begin{theorem}[弱柯尼希引理（Weak {\latinextfont K\"onig}'s Lemma）]\label{thm:3.7.6}
+每棵无穷树都有一条无穷分支。换言之，若 $T \subseteq \{0, 1\}^*$ 是一棵含有无穷多个元素的树，则存在 $f \colon \mathbb{N} \to \{0, 1\}$ 使得对所有 $n \in \mathbb{N}$ 都有 $f \upharpoonright [n] \in T$。
+\end{theorem}
+
+\begin{proof}
+对每个 $n \in \mathbb{N}$，令 $T_n = \{\sigma \in T : |\sigma| = n\}$。注意到每个 $T_n$ 都是有限集，因为集合 $\{0, 1\}^n$ 是有限集。由于 $T$ 是无穷集，必存在无穷多个 $n \in \mathbb{N}$ 使得 $T_n \neq \emptyset$。又因 $T$ 是树从而对初始段封闭，若 $T_n \neq \emptyset$，则对所有 $m < n$ 均有 $T_m \neq \emptyset$。结合这两点，可得对所有 $n \in \mathbb{N}$ 都有 $T_n \neq \emptyset$。
+
+令 $P = \{\mathsf{A}_\sigma : \sigma \in T\}$，并令 $\Gamma$ 为以下三个集合之并：
+\begin{itemize}
+  \item $\left\{\bigvee_{\sigma \in T_n} \mathsf{A}_\sigma : n \in \mathbb{N}\right\}$。
+  \item 对每个 $n \in \mathbb{N}$，$\{\neg(\mathsf{A}_\sigma \wedge \mathsf{A}_\tau) : \sigma, \tau \in T_n,\; \sigma \neq \tau\}$。
+  \item $\{\mathsf{A}_\sigma \to \mathsf{A}_\tau : \sigma, \tau \in T \text{ 且 } \tau \sqsubseteq \sigma\}$。
+\end{itemize}
+我们用紧致性定理证明 $\Gamma$ 可满足。设 $\Gamma_0 \subseteq \Gamma$ 是有限集。令 $\Sigma = \{\sigma_1, \dots, \sigma_k\}$ 为所有使得 $\mathsf{A}_\sigma$ 出现在 $\Gamma_0$ 中某元素里的 $\sigma \in \{0, 1\}^*$ 组成的集合。令 $n = \max\{|\sigma_1|, |\sigma_2|, \dots, |\sigma_k|\}$。由于 $T_n \neq \emptyset$，可固定 $\tau \in T_n$。如果定义真值指派 $M \colon P \to \{0, 1\}$ 为
+\[
+  M(\mathsf{A}_\sigma) =
+  \begin{cases}
+    1 & \text{若 } \sigma \sqsubseteq \tau, \\
+    0 & \text{否则},
+  \end{cases}
+\]
+则可见对所有 $\varphi \in \Gamma_0$ 都有 $v_M(\varphi) = 1$。因此 $\Gamma_0$ 可满足。由紧致性定理可得 $\Gamma$ 可满足。
+
+固定真值指派 $M \colon P \to \{0, 1\}$ 使得对所有 $\varphi \in \Gamma$ 都有 $v_M(\varphi) = 1$。由 $\Gamma$ 定义中的前两个集合可知，对每个 $n \in \mathbb{N}$，存在唯一的 $\sigma \in T_n$ 使得 $v_M(\mathsf{A}_\sigma) = 1$。对每个 $n$，将这一唯一的 $\sigma$ 记作 $\rho_n$；由 $\Gamma$ 定义中的第三个集合可知，每当 $m \le n$ 时均有 $\rho_m \sqsubseteq \rho_n$。定义 $f \colon \mathbb{N} \to \{0, 1\}$ 为 $f(n) = \rho_{n+1}(n)$。于是对所有 $n \in \mathbb{N}$ 均有 $f \upharpoonright [n] = \rho_n \in T$。
+\end{proof}
+
+我们以一个关于阿贝尔群的有趣代数应用来结束本节。由于本节只讨论阿贝尔群，我们将用 $+$ 表示二元运算，用 $0$ 表示单位元，用 $-a$ 表示 $a$ 的逆元。我们从一个定义出发，刻画何时能在群元素上赋予一个与二元运算相容的线性序（全序）。
+
+\begin{definition}\label{def:3.7.7}
+一个\textbf{有序阿贝尔群}（ordered abelian group）是一个非空集合 $A$ 连同元素 $0 \in A$、$A$ 上的二元运算 $+$ 以及 $A$ 上的二元关系 $<$，满足如下性质：
+\begin{enumerate}
+  \item $(A, 0, +)$ 是阿贝尔群。
+  \item $(A, <)$ 是线性序。
+  \item 若 $a < b$ 且 $c \in A$，则 $a + c < b + c$。
+\end{enumerate}
+\end{definition}
+
+正如第 A.4 节所述，$(\mathbb{Z}, 0, +)$、$(\mathbb{Q}, 0, +)$ 和 $(\mathbb{R}, 0, +)$ 在其通常序下都是有序阿贝尔群。此外，配备逐分量加法和字典序的 $\mathbb{Z}^n$ 也是有序阿贝尔群。
+
+我们想弄清楚哪些阿贝尔群可以配备相容的序。换言之，如果我们考察所有有序阿贝尔群并忘掉其上的序，所得到的阿贝尔群类是什么？为了朝这一目标迈进，我们先证明有序阿贝尔群中的每个非平凡元素都必具有无穷阶。
+
+\begin{definition}\label{def:3.7.8}
+阿贝尔群 $(A, +, 0)$ 称为\textbf{无挠的}（torsion-free），如果 $A$ 的每个非零元素都具有无穷阶。
+\end{definition}
+
+\begin{proposition}\label{prop:3.7.9}
+每个有序阿贝尔群都是无挠的。
+\end{proposition}
+
+\begin{proof}
+设 $(A, 0, +, <)$ 为有序阿贝尔群。任取 $a \in A$ 且 $a \neq 0$。对任意 $n \in \mathbb{N}^+$，记 $n \cdot a$ 为在阿贝尔群中将 $a$ 与自身相加 $n$ 次的结果。由于 $0 \in A$ 且 $a \neq 0$，有两种可能情形：
+\begin{itemize}
+  \item 情形 1：设 $0 < a$。两边同时加 $a$，得 $a < a + a$。结合 $0 < a$ 与传递性，得 $0 < a + a$。两边再次加 $a$ 并重复同样论证，得 $0 < a + a + a$。由此通过简单归纳即可证明对所有 $n \in \mathbb{N}^+$ 都有 $0 < n \cdot a$。特别地，对所有 $n \in \mathbb{N}^+$ 有 $n \cdot a \neq 0$，故 $a$ 具有无穷阶。
+  \item 情形 2：设 $a < 0$。依照情形 1 的逻辑，通过简单归纳可得对所有 $n \in \mathbb{N}^+$ 都有 $n \cdot a < 0$。特别地，对所有 $n \in \mathbb{N}^+$ 有 $n \cdot a \neq 0$，故 $a$ 具有无穷阶。
+\end{itemize}
+因此，$A$ 的每个非单位元都具有无穷阶。
+\end{proof}
+
+令人颇感意外的是，该命题的逆命题同样成立：给定任意无挠阿贝尔群 $(A, +, 0)$，我们总能找到一个序 $<$ 使得 $(A, 0, +, <)$ 成为有序阿贝尔群。直接攻克这一问题相当困难，因为仅凭“每个非单位元具有无穷阶”这一假设，并不清楚如何在一般阿贝尔群上定义相容序 $<$。关键思想是借助紧致性定理将问题归结到适当的“有限”情形。我们需要以下重要的代数定理。
+
+\begin{theorem}[有限生成阿贝尔群基本定理]\label{thm:3.7.10}
+设 $A$ 为有限生成阿贝尔群。则存在 $n \in \mathbb{N}$ 及 $m_1, \dots, m_k \in \mathbb{N}$（其中对所有 $i$ 有 $m_i \ge 2$），使得
+\[
+  A \cong \mathbb{Z}^n \times \mathbb{Z}/m_1\mathbb{Z} \times \cdots \times \mathbb{Z}/m_k\mathbb{Z}。
+\]
+\end{theorem}
+
+事实上，还可以（尽管就我们的目的而言并无必要）说得更细致。例如，可以选取 $m_1, \dots, m_k \in \mathbb{N}^+$ 满足对所有 $1 \le i < k$ 有 $m_i \mid m_{i+1}$；或者也可以选取各 $m_i$ 为素数幂。细节请参阅标准代数学教材。
+
+\begin{theorem}\label{thm:3.7.11}
+若 $(A, 0, +)$ 是无挠阿贝尔群，则存在序 $<$ 使得 $(A, 0, +, <)$ 是有序阿贝尔群。
+\end{theorem}
+
+\begin{proof}
+我们首先对任意有限生成无挠阿贝尔群 $A$ 证明该结论。给定这样的群 $A$，由有限生成阿贝尔群基本定理可知，$A$ 必同构于某个 $\mathbb{Z}^n$（$n \in \mathbb{N}$），因为任何满足 $m \ge 2$ 的 $\mathbb{Z}/m\mathbb{Z}$ 都含有有限阶的非单位元。既然 $\mathbb{Z}^n$ 可以配备字典序，我们便可通过该同构将此序迁移过去，从而定义出 $<$ 使 $(A, 0, +, <)$ 成为有序阿贝尔群。
+
+现设 $A$ 是任意无挠阿贝尔群。令 $P = \{\mathsf{L}_{a,b} : a, b \in A\}$，并令 $\Gamma$ 为以下四个集合之并：
+\begin{itemize}
+  \item $\{\neg \mathsf{L}_{a,a} : a \in A\}$。
+  \item $\{(\mathsf{L}_{a,b} \wedge \mathsf{L}_{b,c}) \to \mathsf{L}_{a,c} : a, b, c \in A\}$。
+  \item $\{\mathsf{L}_{a,b} \vee \mathsf{L}_{b,a} : a, b \in A,\; a \neq b\}$。
+  \item $\{\mathsf{L}_{a,b} \to \mathsf{L}_{a+c, b+c} : a, b, c \in A\}$。
+\end{itemize}
+我们证明 $\Gamma$ 可满足。由紧致性定理，只需证明 $\Gamma$ 的任意有限子集可满足。设 $\Gamma_0 \subseteq \Gamma$ 是有限集，令 $S$ 为出现在 $\Gamma_0$ 中各符号下标里的所有 $A$ 中元素组成的有限子集。令 $B$ 为 $A$ 中由 $S$ 生成的子群。于是 $B$ 是一个有限生成无挠阿贝尔群，故由前一段可知我们可在其上固定一个相容序 $<$。如果定义真值指派 $M \colon P \to \{0, 1\}$ 为
+\[
+  M(\mathsf{L}_{a,b}) =
+  \begin{cases}
+    1 & \text{若 } a, b \in B \text{ 且 } a < b, \\
+    0 & \text{否则},
+  \end{cases}
+\]
+则可见对所有 $\varphi \in \Gamma_0$ 都有 $v_M(\varphi) = 1$。于是 $\Gamma_0$ 可满足。由紧致性定理即得 $\Gamma$ 可满足。
+
+固定真值指派 $M \colon P \to \{0, 1\}$ 使得对所有 $\gamma \in \Gamma$ 都有 $v_M(\gamma) = 1$。在 $A^2$ 上定义 $<$：令 $a < b$ 当且仅当 $M(\mathsf{L}_{a,b}) = 1$。由此即得配备 $<$ 的 $A$ 是一个有序阿贝尔群。
+\end{proof}
+
+\section{延伸阅读}
+\label{sec:3.8}
+
+我们在第~\ref{sec:3.2} 节末尾简要提及了若干关于可满足性、重言式与语义蕴涵的自然计算问题。Cormen 等人（2009）以及 Kleinberg 与 Tardos（2006）都对算法领域作了广泛介绍，重点关注完成计算所需的时间，且二者都讨论了命题逻辑中的可满足性问题的核心地位。更深入地研究\emph{计算复杂性}领域依赖于形式计算模型；第 11 章将介绍定义可计算函数的若干方式（包括一种机器模型），而第 11.7 节会提供关于该主题的更多参考文献。
+
+我们对语法蕴涵的定义是\textbf{自然演绎系统}（natural deduction system）的一个例子。如前所述，此处对规则的选择有许多不同变体。此外，也存在风格迥异的语法途径，例如\textbf{矢列演算系统}（sequent calculus systems）与\textbf{希尔伯特系统}（Hilbert systems）。在这方面一个极佳的资源是 Open Logic Project（2021），它对所有这些方法都给出了详尽示例。
+
+另一个饶有趣味的方向是考察通过删去部分证明规则（并微调另几条规则）所得到的演绎系统。例如，通过这种方式可以构造命题逻辑的\textbf{直觉主义}（intuitionistic）或\textbf{构造性}（constructive）版本。由此得到的语法蕴涵比我们这里发展的版本更弱，因此并不对应于我们的语义蕴涵；不过，仍有可能为其定义相应的语义对应物。另外，人们还可以向命题逻辑中增添表示可能性与必然性的新符号，从而得到各种\textbf{模态逻辑}（modal logics）。这些不同的逻辑系统在计算机科学与哲学的许多领域中都扮演着重要角色。更多信息可参见 Open Logic Project（2021）或 Priest（2008）。
+
+\section*{习题}
+\addcontentsline{toc}{section}{习题}
+\markright{习题}
+
+\subsection*{第 3.1 节}
+\begin{enumerate}
+  \item 在标准语法下，设 $P = \{\mathsf{A}, \mathsf{B}, \mathsf{C}\}$，判断以下各序列是否属于 $\mathsf{Form}_P$：
+  \begin{enumerate}
+    \item $((\mathsf{A} \wedge \mathsf{B}) \to (\neg \mathsf{C}))$。
+    \item $\mathsf{C} \wedge \mathsf{B}) \to ((\mathsf{A} \vee \mathsf{B})$。
+    \item $\mathsf{A} \wedge \mathsf{B}$。
+  \end{enumerate}
+  \item 若采用前缀记法，则每个正自然数都会作为某个公式的长度出现（因为我们可以反复应用 $\neg$）。试求采用标准语法时所有公式长度组成的集合，并加以证明。
+  \item 假设我们采用标准语法，但去掉右括号。换言之，假设定义
+  \begin{align*}
+    h_\neg(\sigma) &= (\neg \sigma \\
+    h_\wedge(\sigma, \tau) &= (\sigma \wedge \tau \\
+    h_\vee(\sigma, \tau) &= (\sigma \vee \tau \\
+    h_\to(\sigma, \tau) &= (\sigma \to \tau。
+  \end{align*}
+  证明相应的生成系统仍然是自由的。\\
+  \emph{提示}：以前缀记法为引导，尝试定义 $w$ 使得命题~\ref{prop:3.1.8} 仍然成立。
+  \item 假设我们采用标准语法，但不为 $\neg$ 使用括号。换言之，假设定义
+  \begin{align*}
+    h_\neg(\sigma) &= \neg \sigma \\
+    h_\wedge(\sigma, \tau) &= (\sigma \wedge \tau) \\
+    h_\vee(\sigma, \tau) &= (\sigma \vee \tau) \\
+    h_\to(\sigma, \tau) &= (\sigma \to \tau)。
+  \end{align*}
+  证明相应的生成系统仍然是自由的。\\
+  \emph{提示}：使用定义~\ref{def:3.1.2} 中相同的 $w$ 和 $W$。但请注意，命题~\ref{prop:3.1.3} 的第~(2) 条与第~(4) 条按原样不再成立，因为 $\neg\neg\neg \mathsf{A}$ 现在是一个公式，且它有多个权重为 $0$ 的初始段。
+  \item 本题考察公式作为序列的实际书写方式，因此需要明确语法选择。假设我们采用前缀记法。定义~\ref{def:3.1.14} 递归定义了函数 $\mathsf{Subform} \colon \mathsf{Form}_P \to \mathcal{P}(\mathsf{Form}_P)$，在前缀记法下其定义为：
+  \begin{itemize}
+    \item $\mathsf{Subform}(\top) = \{\top\}$ 且 $\mathsf{Subform}(\bot) = \{\bot\}$。
+    \item 对所有 $\mathsf{A} \in P$，$\mathsf{Subform}(\mathsf{A}) = \{\mathsf{A}\}$。
+    \item $\mathsf{Subform}(\neg \varphi) = \{\neg \varphi\} \cup \mathsf{Subform}(\varphi)$。
+    \item 对每个 $\diamond \in \{\wedge, \vee, \to\}$，$\mathsf{Subform}(\diamond \varphi \psi) = \{\diamond \varphi \psi\} \cup \mathsf{Subform}(\varphi) \cup \mathsf{Subform}(\psi)$。
+  \end{itemize}
+  设 $\varphi, \psi \in \mathsf{Form}_P$ 且 $\psi$ 是 $\varphi$ 的子串（即存在 $\theta, \rho \in \mathsf{Sym}_P^*$ 使得 $\varphi = \theta \psi \rho$）。证明 $\psi \in \mathsf{Subform}(\varphi)$。
+\end{enumerate}
+
+\subsection*{第 3.2 节}
+\begin{enumerate}
+  \setcounter{enumi}{5}
+  \item 给定 $\varphi, \psi, \theta \in \mathsf{Form}_P$，公式 $(\varphi \to \psi) \to \theta$ 与 $\varphi \to (\psi \to \theta)$ 是否总是语义等价？证明之，或给出反例。
+  \item 通过递归定义函数 $g \colon \mathsf{Form}_P \to \mathsf{Form}_P^-$，并证明对所有 $\varphi \in \mathsf{Form}_P$ 都有 $\varphi$ 与 $g(\varphi)$ 语义等价，从而证明命题~\ref{prop:3.2.9}。
+  \item 在命题~\ref{prop:3.2.12} 的证明中，我们递归定义了函数 $g \colon \mathsf{Form}_P^\# \to \mathsf{NNF}_P \times \mathsf{NNF}_P$，并用 $g_1(\varphi)$ 和 $g_2(\varphi)$ 分别表示 $g(\varphi)$ 的第一和第二分量。证明对所有 $\varphi \in \mathsf{Form}_P^\#$，$g_1(\varphi)$ 与 $\varphi$ 语义等价，且 $g_2(\varphi)$ 与 $\neg \varphi$ 语义等价。
+  \item 设 $\mathsf{Form}_P^\# = G(\mathsf{Sym}_P^*, P, \{h_\neg, h_\wedge, h_\vee\})$。递归定义函数 $\mathsf{Dual} \colon \mathsf{Form}_P^\# \to \mathsf{Form}_P^\#$ 如下：
+  \begin{itemize}
+    \item $\mathsf{Dual}(\top) = \bot$ 且 $\mathsf{Dual}(\bot) = \top$。
+    \item 对所有 $\mathsf{A} \in P$，$\mathsf{Dual}(\mathsf{A}) = \neg \mathsf{A}$。
+    \item $\mathsf{Dual}(\neg \varphi) = \neg \mathsf{Dual}(\varphi)$。
+    \item $\mathsf{Dual}(\varphi \wedge \psi) = \mathsf{Dual}(\varphi) \vee \mathsf{Dual}(\psi)$。
+    \item $\mathsf{Dual}(\varphi \vee \psi) = \mathsf{Dual}(\varphi) \wedge \mathsf{Dual}(\psi)$。
+  \end{itemize}
+  证明对所有 $\varphi \in \mathsf{Form}_P^\#$，$\mathsf{Dual}(\varphi)$ 与 $\neg \varphi$ 语义等价。
+  \item 若一个公式可以写作
+  \[
+    \bigwedge_{i=1}^n \left(\bigvee_{j=1}^{k_i} \pi_{i,j}\right)
+  \]
+  （其中 $\pi_{i,j}$ 为文字），则称该公式处于\textbf{合取范式}（conjunctive normal form）。证明对每个 $\varphi \in \mathsf{Form}_P$，存在处于合取范式的公式 $\psi$ 使得 $\varphi$ 与 $\psi$ 语义等价。
+  \item 设 $P$ 为集合，且 $\theta, \gamma \in \mathsf{Form}_P$。考虑接收公式 $\varphi$ 并将其中每一次出现的 $\gamma$ 替换为公式 $\theta$ 的函数。形式上，我们递归定义 $\mathsf{Subst}_\gamma^\theta \colon \mathsf{Form}_P \to \mathsf{Form}_P$ 如下：
+  \begin{itemize}
+    \item $\mathsf{Subst}_\gamma^\theta(\top) =
+    \begin{cases}
+      \theta & \text{若 } \gamma = \top, \\
+      \top & \text{否则。}
+    \end{cases}$
+    \item $\mathsf{Subst}_\gamma^\theta(\bot) =
+    \begin{cases}
+      \theta & \text{若 } \gamma = \bot, \\
+      \bot & \text{否则。}
+    \end{cases}$
+    \item 对每个 $\mathsf{A} \in P$，$\mathsf{Subst}_\gamma^\theta(\mathsf{A}) =
+    \begin{cases}
+      \theta & \text{若 } \gamma = \mathsf{A}, \\
+      \mathsf{A} & \text{否则。}
+    \end{cases}$
+    \item $\mathsf{Subst}_\gamma^\theta(\neg \varphi) =
+    \begin{cases}
+      \theta & \text{若 } \gamma = \neg \varphi, \\
+      \neg \mathsf{Subst}_\gamma^\theta(\varphi) & \text{否则。}
+    \end{cases}$
+    \item 对每个 $\diamond \in \{\wedge, \vee, \to\}$，$\mathsf{Subst}_\gamma^\theta(\varphi \diamond \psi) =
+    \begin{cases}
+      \theta & \text{若 } \gamma = \varphi \diamond \psi, \\
+      \mathsf{Subst}_\gamma^\theta(\varphi) \diamond \mathsf{Subst}_\gamma^\theta(\psi) & \text{否则。}
+    \end{cases}$
+  \end{itemize}
+  \begin{enumerate}
+    \item 证明：若真值指派 $M \colon P \to \{0, 1\}$ 满足 $v_M(\theta) = v_M(\gamma)$，则对每个 $\varphi \in \mathsf{Form}_P$ 都有 $v_M(\varphi) = v_M(\mathsf{Subst}_\gamma^\theta(\varphi))$。
+    \item 假设 $\theta, \gamma \in \mathsf{Form}_P$ 语义等价。证明对所有 $\varphi \in \mathsf{Form}_P$，$\varphi$ 与 $\mathsf{Subst}_\gamma^\theta(\varphi)$ 语义等价。
+  \end{enumerate}
+\end{enumerate}
+
+\subsection*{第 3.3 节}
+\begin{enumerate}
+  \setcounter{enumi}{11}
+  \item 给定 $\varphi, \psi, \theta \in \mathsf{Form}_P$，在 $\mathsf{Form}_P$ 中找出一个公式，它取值为 $1$ 当且仅当 $\varphi$、$\psi$、$\theta$ 中至少有两个取值为 $1$。
+  \item 假设我们只使用唯一一个连接词 $\mid$。给定真值指派 $M \colon P \to \{0, 1\}$，扩展 $v_M$ 的定义使得
+  \[
+    v_M(\varphi \mid \psi) =
+    \begin{cases}
+      1 & \text{若 } v_M(\varphi) = 0 \text{ 且 } v_M(\psi) = 0, \\
+      1 & \text{若 } v_M(\varphi) = 0 \text{ 且 } v_M(\psi) = 1, \\
+      1 & \text{若 } v_M(\varphi) = 1 \text{ 且 } v_M(\psi) = 0, \\
+      0 & \text{若 } v_M(\varphi) = 1 \text{ 且 } v_M(\psi) = 1。
+    \end{cases}
+  \]
+  连接词 $\mid$ 称为\textbf{与非连接词}（nand connective）。假设我们从 $P \cup \{\top, \bot\}$ 出发，\emph{仅}使用由 $h_\mid(\varphi, \psi) = (\varphi \mid \psi)$ 给出的函数 $h_\mid \colon (\mathsf{Sym}_P^*)^2 \to \mathsf{Sym}_P^*$ 来生成公式，并记所得公式集合为 $\mathsf{Form}_P^\flat$。证明对所有 $\varphi \in \mathsf{Form}_P$，存在 $\psi \in \mathsf{Form}_P^\flat$ 使得 $\varphi$ 与 $\psi$ 语义等价。换言之，在语义等价意义下，仅凭这一个新连接词就足以表达一切。
+  \item 设 $k \in \mathbb{N}$ 且 $P = \{\mathsf{A}_0, \mathsf{A}_1, \dots, \mathsf{A}_{k-1}\}$。令 $\mathsf{Form}_P^\natural = G(\mathsf{Sym}_P^*, P \cup \{\top, \bot\}, \{h_\wedge, h_\vee, h_\to\})$，即 $\mathsf{Form}_P^\natural$ 是不含符号 $\neg$ 的所有命题公式组成的集合。证明存在 $f \colon \{0, 1\}^k \to \{0, 1\}$ 使得对所有 $\varphi \in \mathsf{Form}_P^\natural$ 都有 $f \neq B_\varphi$。
+  \item $(*)$ 设 $P = \{\mathsf{A}_0, \mathsf{A}_1, \mathsf{A}_2, \mathsf{A}_3, \mathsf{A}_4, \mathsf{A}_5, \mathsf{A}_6\}$。证明存在布尔函数 $f \colon \{0, 1\}^7 \to \{0, 1\}$，使得对所有满足 $B_\varphi = f$ 的 $\varphi \in \mathsf{Form}_P$ 都有 $\mathsf{Depth}(\varphi) \ge 5$。\\
+  \emph{提示}：使用计数论证。
+\end{enumerate}
+
+\subsection*{第 3.4 节}
+\begin{enumerate}
+  \setcounter{enumi}{15}
+  \item 设 $P = \{\mathsf{A}, \mathsf{B}, \mathsf{C}\}$。证明 $\{\mathsf{A} \to (\mathsf{B} \wedge \mathsf{C}),\; \mathsf{A} \vee \mathsf{B}\} \models (\neg \mathsf{A}) \vee \mathsf{C}$。
+  \item 设 $P$ 为非空集合，令 $\mathsf{Form}_P^- = G(\mathsf{Sym}_P^*, P, \{h_\neg, h_\wedge\})$。递归定义函数 $g \colon \mathsf{Form}_P^- \to \mathsf{Form}_P^-$ 如下：
+  \begin{itemize}
+    \item 对所有 $\mathsf{A} \in P$，$g(\mathsf{A}) = \mathsf{A}$。
+    \item 对所有 $\varphi \in \mathsf{Form}_P^-$，$g(\neg \varphi) = g(\varphi) \wedge \neg g(\varphi)$。
+    \item 对所有 $\varphi, \psi \in \mathsf{Form}_P^-$，$g(\varphi \wedge \psi) = g(\psi) \wedge g(\varphi)$。
+  \end{itemize}
+  证明对所有 $\varphi \in \mathsf{Form}_P^-$，有 $\{g(\varphi)\} \models \varphi$。
+  \item 设 $P = \{\mathsf{A}_r : r \in \mathbb{R}\}$ 且 $\Gamma = \{(\mathsf{A}_r \wedge \mathsf{A}_s) \to \mathsf{A}_{\frac{1}{2}(r+s)} : r, s \in \mathbb{R}\}$。证明 $\Gamma \cup \{\mathsf{A}_1, \neg \mathsf{A}_{10}, \mathsf{A}_{17}\}$ 不可满足。
+  \item 我们可以将语义等价的概念从单个公式推广到公式集合。
+  \begin{definition}\label{def:3.8.1}
+  设 $\Gamma_1, \Gamma_2 \subseteq \mathsf{Form}_P$。我们称 $\Gamma_1$ 与 $\Gamma_2$ 是\textbf{语义等价的}（semantically equivalent），如果对所有真值指派 $M \colon P \to \{0, 1\}$，都有“对所有 $\gamma_1 \in \Gamma_1$ 有 $v_M(\gamma_1) = 1$”当且仅当“对所有 $\gamma_2 \in \Gamma_2$ 有 $v_M(\gamma_2) = 1$”。注意，这等价于对所有 $\gamma_2 \in \Gamma_2$ 有 $\Gamma_1 \models \gamma_2$ 且对所有 $\gamma_1 \in \Gamma_1$ 有 $\Gamma_2 \models \gamma_1$。
+  \end{definition}
+  \begin{definition}\label{def:3.8.2}
+  设 $\Gamma \subseteq \mathsf{Form}_P$。我们称 $\Gamma$ 是\textbf{独立的}（independent），如果 $\Gamma$ 不与其任何真子集语义等价。注意，这等价于不存在 $\gamma \in \Gamma$ 使得 $\Gamma \setminus \{\gamma\} \models \gamma$。
+  \end{definition}
+  \begin{enumerate}
+    \item 证明：若 $\Gamma$ 是有限集，则 $\Gamma$ 有一个与之语义等价的独立子集。
+    \item 证明：存在集合 $P$ 及无穷集合 $\Gamma \subseteq \mathsf{Form}_P$，使得 $\Gamma$ 没有与之语义等价的独立子集。
+    \item $(*)$ 证明：每个可数集合都与某个独立集合语义等价。
+  \end{enumerate}
+\end{enumerate}
+
+\subsection*{第 3.5 节}
+\begin{enumerate}
+  \setcounter{enumi}{19}
+  \item \begin{enumerate}
+    \item 对每个 $\varphi \in \mathsf{Form}_P$，给出一条证明 $\varphi \vdash \neg\neg\varphi$ 的演绎。
+    \item 对每个 $\varphi, \psi \in \mathsf{Form}_P$，给出一条证明 $\neg \varphi \vdash \neg(\varphi \wedge \psi)$ 的演绎。
+  \end{enumerate}
+  \item 设 $S \in \mathsf{Form}_P^*$ 且 $\varphi, \psi \in \mathsf{Form}_P$。采用纯语法论证（即不使用完备性定理），证明若 $S, \neg \psi \vdash \neg \varphi$，则 $S, \varphi \vdash \psi$。\\
+  \emph{注}：这是另一条反映逆否推理的结果，是命题~\ref{prop:3.5.3} 的姊妹命题。
+  \item 设 $S \in \mathsf{Form}_P^*$ 且 $\varphi, \psi \in \mathsf{Form}_P$。采用纯语法论证（即不使用完备性定理），证明若 $S \vdash \varphi \vee \psi$，则 $S \vdash \psi \vee \varphi$。\\
+  \emph{提示}：命题~\ref{prop:3.5.5} 会派上用场。
+  \item 设 $S \in \mathsf{Form}_P^*$ 且 $\varphi, \psi \in \mathsf{Form}_P$。采用纯语法论证（即不使用完备性定理），证明若 $S \vdash \neg(\varphi \wedge \psi)$，则 $S \vdash (\neg \varphi) \vee (\neg \psi)$。
+  \item 考虑如下备选否定消去规则：
+  \[
+    \dfrac{S, \neg \varphi \vdash \bot}{S \vdash \varphi}\;(\neg\mathsf{E}')
+  \]
+  采用纯语法论证（即不使用完备性定理），证明在保留其余所有规则的前提下，两条否定消去规则可以相互导出。
+  \item 假设将我们的 $\vee\mathsf{E}$ 规则改为如下规则：
+  \[
+    \dfrac{S \vdash \varphi \vee \psi \quad S, \varphi \vdash \theta \quad S, \psi \vdash \theta}{S \vdash \theta}\;(\vee\mathsf{E}')
+  \]
+  采用纯语法论证（即不使用完备性定理），证明若 $S \vdash \varphi \vee \psi$ 且 $S \vdash \neg \varphi$，则 $S \vdash \psi$。从而我们可以在所得系统中导出原来的 $\vee\mathsf{E}$ 规则。
+\end{enumerate}
+
+\subsection*{第 3.6 节}
+\begin{enumerate}
+  \setcounter{enumi}{25}
+  \item 完成可靠性定理证明中的若干其他归纳步骤。
+  \item 设 $P = \{\mathsf{A}, \mathsf{B}, \mathsf{C}\}$。证明 $\{\mathsf{C} \to (\mathsf{A} \vee \bot),\; (\neg \mathsf{B}) \vee (\neg \mathsf{C})\} \nvdash \mathsf{A} \to (\neg \mathsf{B})$。
+  \item \begin{enumerate}
+    \item 在可靠性定理的证明中，我们展示了结论~(2) 如何容易地由结论~(1) 推出。证明这一蕴涵关系可以反过来：即利用“每个可满足的公式集合都是一致的”这一假设，给出“若 $\Gamma \vdash \varphi$，则 $\Gamma \models \varphi$”的简短证明。
+    \item 在完备性定理的证明中，我们展示了结论~(2) 如何容易地由结论~(1) 推出。证明这一蕴涵关系可以反过来：即利用“若 $\Gamma \models \varphi$，则 $\Gamma \vdash \varphi$”这一假设，给出“每个一致的公式集合都是可满足的”的简短证明。
+  \end{enumerate}
+  \item 参照习题~11 中 $\mathsf{Subst}_\gamma^\theta$ 的定义。设 $\theta, \gamma \in \mathsf{Form}_P$ 且 $\Gamma \subseteq \mathsf{Form}_P$。假设 $\theta \vdash \gamma$ 且 $\gamma \vdash \theta$。证明若 $\Gamma \vdash \varphi$，则 $\Gamma \vdash \mathsf{Subst}_\gamma^\theta(\varphi)$。\\
+  \emph{提示}：不必停留在语法一侧，无须逞英雄。
+\end{enumerate}
+
+\subsection*{第 3.7 节}
+\begin{enumerate}
+  \setcounter{enumi}{29}
+  \item 证明如何仅用简短的语义论证，从紧致性定理的两个版本之一推出另一个版本。
+  \item 设 $X$ 与 $Y$ 为（可能无穷的）集合，且 $R \subseteq X \times Y$。假设满足以下两条：
+  \begin{itemize}
+    \item 对每个 $x \in X$，集合 $\{y \in Y : (x, y) \in R\}$ 是有限的。
+    \item 对每个有限子集 $X_0 \subseteq X$，存在单射 $f_0 \colon X_0 \to Y$ 使得对所有 $x \in X_0$ 都有 $(x, f_0(x)) \in R$。
+  \end{itemize}
+  利用紧致性定理证明存在单射 $f \colon X \to Y$ 使得对所有 $x \in X$ 都有 $(x, f(x)) \in R$。\\
+  \emph{直观}：对每个 $x \in X$，集合 $\{y \in Y : (x, y) \in R\}$ 是 $x$ 的所有可能配对对象组成的集合。因此本题要求你证明：若对每个有限子集 $X_0 \subseteq X$ 都存在有效配对，则对整个 $X$ 也存在有效配对。
+  \item 通过给出明确反例，证明如果去掉习题~31 中的第一条假设，结论便不再一定成立。
+  \item 给定集合 $B$ 上的两个偏序 $<$ 与 $<'$，我们称 $<'$ \textbf{扩张}（extends）$<$，如果每当 $a < b$ 时都有 $a <' b$。换言之，满足关系 $<$ 的有序对集合是满足关系 $<'$ 的有序对集合的子集。回顾一下，线性序是一种偏序，且满足额外性质：对所有 $a, b \in B$，$a = b$、$a < b$ 或 $b < a$ 中至少有一条成立。
+  \begin{enumerate}
+    \item 证明：若 $(B, <)$ 是有限偏序（即 $B$ 有限），则存在扩张 $<$ 的 $B$ 上线性序 $<'$。
+    \item 证明：若 $(B, <)$ 是任意偏序，则存在扩张 $<$ 的 $B$ 上线性序 $<'$。
+  \end{enumerate}
+  \item 设 $B$ 为偏序集。$B$ 中的一条\textbf{链}（chain）是指其中任意两个元素都可比较的子集 $C \subseteq B$（即对所有 $a, b \in C$，$a < b$、$a = b$ 或 $b < a$ 必居其一）。$B$ 中的一条\textbf{反链}（antichain）是指其中任意两个不同元素都不可比较的子集 $A \subseteq B$（即对所有 $a, b \in A$，有 $a \not< b$ 且 $b \not< a$）。
+  \begin{enumerate}
+    \item 假设 $k \in \mathbb{N}^+$，且 $B$ 是一个（可能无穷的）偏序集，使得 $B$ 的每个有限子集都是 $k$ 条链的并。证明 $B$ 是 $k$ 条链的并。
+    \item 有限组合学中一条称为\textbf{迪尔沃思定理}（Dilworth's Theorem）的结果断言：在有限偏序集 $B$ 中，反链的最大规模等于其并等于 $B$ 的链的最小数目。结合此定理与第~(a) 小题，证明若 $B$ 是一个（可能无穷的）偏序集且其反链的最大规模等于 $k \in \mathbb{N}^+$，则 $B$ 是 $k$ 条链的并。
+  \end{enumerate}
+  \item $(*)$ 下面勾勒紧致性定理的一个纯语义证明，它避免使用语法蕴涵概念。称集合 $\Gamma \subseteq \mathsf{Form}_P$ 是\textbf{有限可满足的}（finitely satisfiable），如果 $\Gamma$ 的每个有限子集都是可满足的。
+  \begin{enumerate}
+    \item 证明：若 $\Gamma \subseteq \mathsf{Form}_P$ 有限可满足且 $\varphi \in \mathsf{Form}_P$，则要么 $\Gamma \cup \{\varphi\}$ 有限可满足，要么 $\Gamma \cup \{\neg \varphi\}$ 有限可满足。
+    \item 证明：若 $\Gamma \subseteq \mathsf{Form}_P$ 有限可满足，则存在既完备又有限可满足的集合 $\Delta \supseteq \Gamma$。
+    \item 证明：若 $\Delta$ 既完备又有限可满足，则 $\Delta$ 是可满足的。
+    \item 建立紧致性定理。
+  \end{enumerate}
+  \item $(**)$ 我们还可以运用拓扑学的思想来证明紧致性定理。对任意集合 $P$，令 $T_P$ 为拓扑空间 $\{0, 1\}^P$（既可视为以 $P$ 为指标的 $\{0, 1\}$ 的乘积，也可视为 $P$ 上的所有真值指派），其中赋予 $\{0, 1\}$ 离散拓扑，并赋予 $\{0, 1\}^P$ 相应的乘积拓扑。
+  \begin{enumerate}
+    \item 将 $T_P$ 的元素视作真值指派，证明对每个 $\varphi \in \mathsf{Form}_P$，集合 $\{M \in T_P : v_M(\varphi) = 1\}$ 都是闭集。
+    \item 利用吉洪诺夫定理（Tychonov's Theorem）证明紧致性定理。
+    \item 不使用吉洪诺夫定理，利用紧致性定理证明对每个 $P$，$T_P$ 都是紧致的。
+  \end{enumerate}
+\end{enumerate}
+
+
+\end{document}

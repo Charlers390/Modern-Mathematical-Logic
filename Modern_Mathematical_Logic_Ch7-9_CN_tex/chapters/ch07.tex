@@ -1,0 +1,505 @@
+\chapter{模型论}
+\label{ch:ml7}
+
+在许多数学领域（如偏序、群或图）中，我们写下若干公理时，脑海里立刻会有多个不同的公理模型。在一阶逻辑的框架下，这对应于在某种语言中写下一组语句 $\Sigma$，并考察初等类 $\mathrm{Mod}(\Sigma)$。由命题 6.5.3 知 $\mathrm{Mod}(\Sigma) = \mathrm{Mod}(\mathrm{Cn}(\Sigma))$，且由命题 6.5.4 知 $\mathrm{Cn}(\Sigma)$ 是一个理论，因此我们可以把这种情形看作研究某个理论的（初等）模型类。
+
+如果我们换一种方式来构造理论 $T$（而不是将其作为某组易于描述的语句 $\Sigma$ 的推论集 $\mathrm{Cn}(\Sigma)$），那么在某些情形下，我们可能会预期 $T$ 只有一个模型。例如，考虑有序半环的语言 $\mathcal{L} = \{\mathtt{0}, \mathtt{1}, \mathtt{+}, \mathtt{\cdot}, \mathtt{<}\}$，令 $\mathcal{M} = (\mathbb{N}, 0, 1, +, \cdot, <)$。$\mathrm{Th}(\mathcal{M})$ 是否完全决定了模型 $\mathcal{M}$？换言之，$\mathrm{Th}(\mathcal{M})$ 的每个模型是否都同构于 $\mathcal{M}$？
+
+其实我们已经在很一般的意义上回答过这个问题。由第 4 章习题 7（后的注记）可知，如果 $\mathcal{M}$ 是有限语言 $\mathcal{L}$ 中的有限结构，那么 $\mathrm{Th}(\mathcal{M})$ 的任何模型都同构于 $\mathcal{M}$。然而，如果 $T$ 是可数语言中的理论且至少有一个无穷模型，则由定理 5.5.3 和命题 6.4.4 可知，$T$ 既有可数模型，也有不可数模型。特别地，如果 $\mathcal{M}$ 是可数语言中的无穷结构，那么 $\mathrm{Th}(\mathcal{M})$ 至少有两个不同构的模型。一旦我们发展出集合论工具，最终还将证明：若语言 $\mathcal{L}$ 中的理论 $T$ 至少有一个无穷模型，则对每个不小于 $|\mathcal{L}|$ 的无穷基数，$T$ 都有该基数的模型（见第 10.1 节）。因此，在有限领域之外，一阶逻辑的力量不足以控制不同无穷大小模型的存在性。
+
+特别地，存在许多不同构于自然数的 $\mathrm{Th}((\mathbb{N}, 0, 1, +, \cdot, <))$ 的模型！我们将在第 7.2 节花些篇幅研究此类模型的结构。更一般地，本章将广泛运用紧致性定理，深入探索给定理论的模型类。
+
+\section{图与嵌入}
+\label{sec:7.1}
+
+给定一个 $\mathcal{L}$-结构 $\mathcal{M}$，集合 $\mathrm{Th}(\mathcal{M}) = \{\sigma \in \mathrm{Sent}_{\mathcal{L}} : \mathcal{M} \models \sigma\}$ 包含了在 $\mathcal{M}$ 中为真的所有一阶事实。正如我们所见，该集合所含信息量的多少取决于语言与结构本身。例如，我们知道 $\mathrm{Th}((\mathbb{Q}, <)) = \mathrm{Th}((\mathbb{R}, <))$，且这个共同的理论正是 $\mathrm{DLO}$，即几条简单公理的推论集。相比之下，若我们在环的语言中工作，则
+\[
+  \mathrm{Th}((\mathbb{Q}, 0, 1, +, -, \cdot)) \neq \mathrm{Th}((\mathbb{R}, 0, 1, +, -, \cdot)),
+\]
+因为后者包含语句 $\exists\mathtt{x}(\mathtt{x} \cdot \mathtt{x} = \mathtt{1} + \mathtt{1})$，而前者不包含。
+
+下面我们来探索有序半环语言 $\mathcal{L}$ 中结构 $\mathcal{M} = (\mathbb{N}, 0, 1, +, \cdot, <)$ 的理论。如前所述，存在不同构于 $\mathcal{M}$ 的 $\mathrm{Th}(\mathcal{M})$ 的模型。为了理解这些模型，我们先考察结构 $\mathcal{M}$ 的几个特殊性质。回顾定义 4.4.18，闭项是不含自由变元的项。通过将常元符号 $\mathtt{1}$ 反复与自身相加，我们可以得到 $\mathcal{L}$ 中的许多闭项。由于 $M = \mathbb{N}$ 中的每个非零元素都可以通过将 $1$ 与自身相加有限次得到，因此 $M$ 中的每个元素都能被某个闭项“命名”。
+
+\begin{mdef}{定义}{7.1.1}
+设 $\mathcal{L}$ 为有序半环语言。对每个 $n \in \mathbb{N}$，定义闭项 $\underline{n} \in \mathrm{Term}_{\mathcal{L}}$ 如下：令 $\underline{0} = \mathtt{0}$，$\underline{1} = \mathtt{1}$，且对每个 $n \in \mathbb{N}^+$，令 $\underline{n+1} = (\underline{n} \mathtt{+} \mathtt{1})$。
+\end{mdef}
+
+请注意，$\underline{n+1}$ 中的 $1$ 和 $+$ 表示真正的自然数 $1$ 与自然数加法，而 $(\underline{n} \mathtt{+} \mathtt{1})$ 中的 $\mathtt{1}$ 和 $\mathtt{+}$ 表示形式语言 $\mathcal{L}$ 中的符号。因此，例如 $\underline{2}$ 是项 $\mathtt{1} \mathtt{+} \mathtt{1}$，$\underline{3}$ 是项 $(\mathtt{1} \mathtt{+} \mathtt{1}) \mathtt{+} \mathtt{1}$。在结构 $\mathcal{M} = (\mathbb{N}, 0, 1, +, \cdot, <)$ 中，容易通过归纳看出对所有 $n \in \mathbb{N}$ 有 $\underline{n}^{\mathcal{M}} = n$。
+
+利用这些特殊的闭项，我们可以写出在 $\mathcal{M}$ 中为真的简单语句（如 $\underline{2} \mathtt{+} \underline{3} = \underline{5}$），它们都属于 $\mathrm{Th}(\mathcal{M})$。事实上，对任意 $m, n \in \mathbb{N}$，语句 $\underline{m} \mathtt{+} \underline{n} = \underline{m+n}$ 与 $\underline{m} \mathtt{\cdot} \underline{n} = \underline{m\cdot n}$ 都属于 $\mathrm{Th}(\mathcal{M})$。类似地，$\underline{3} \mathtt{<} \underline{7}$ 以及更复杂的 $\forall\mathtt{x}(\mathtt{x} \mathtt{<} \underline{3} \to (\mathtt{x} = \underline{0} \vee \mathtt{x} = \underline{1} \vee \mathtt{x} = \underline{2}))$ 也属于 $\mathrm{Th}(\mathcal{M})$。若 $\mathcal{N}$ 是所有在 $\mathcal{M}$ 中为真的文字语句（见定义 4.5.9）的模型，那么 $\{\underline{n}^{\mathcal{N}} : n \in \mathbb{N}\}$ 就是 $\mathcal{N}$ 中一个同构于 $\mathcal{M}$ 的子结构。下面我们将其精确化为一般性命题（第 2 部分进而说明若 $\mathcal{N} \models \mathrm{Th}(\mathcal{M})$，则 $\{\underline{n}^{\mathcal{N}} : n \in \mathbb{N}\}$ 实际上是 $\mathcal{N}$ 的初等子结构）。
+
+\begin{mthm}{命题}{7.1.2}
+设 $\mathcal{M}$ 与 $\mathcal{N}$ 为 $\mathcal{L}$-结构。假定对每个 $a \in M$，都存在闭项 $t \in \mathrm{Term}_{\mathcal{L}}$ 使得 $t^{\mathcal{M}} = a$。定义 $h: M \to N$ 为 $h(a) = t^{\mathcal{N}}$（其中 $t \in \mathrm{Term}_{\mathcal{L}}$ 是满足 $t^{\mathcal{M}} = a$ 的某个闭项）。
+\begin{enumerate}
+  \item 若 $\mathcal{N}$ 是 $\{\sigma \in \mathrm{Sent}_{\mathcal{L}} : \sigma \in \mathrm{Literal}_{\mathcal{L}} \text{ 且 } \mathcal{M} \models \sigma\}$ 的模型，则 $h$ 是良定义的从 $\mathcal{M}$ 到 $\mathcal{N}$ 的嵌入。
+  \item 若 $\mathcal{N}$ 是 $\mathrm{Th}(\mathcal{M}) = \{\sigma \in \mathrm{Sent}_{\mathcal{L}} : \mathcal{M} \models \sigma\}$ 的模型，则 $h$ 是从 $\mathcal{M}$ 到 $\mathcal{N}$ 的初等嵌入。
+\end{enumerate}
+\end{mthm}
+
+\begin{proof}
+先设 $\mathcal{N}$ 是 $\{\sigma \in \mathrm{Sent}_{\mathcal{L}} : \sigma \in \mathrm{Literal}_{\mathcal{L}} \text{ 且 } \mathcal{M} \models \sigma\}$ 的模型。逐项验证 $h$ 是良定义的嵌入：
+\begin{itemize}
+  \item \textbf{良定义性}：任取 $a \in M$，设闭项 $t, u \in \mathrm{Term}_{\mathcal{L}}$ 满足 $t^{\mathcal{M}} = a = u^{\mathcal{M}}$。则 $\mathcal{M} \models t = u$，因 $t = u$ 是文字语句，故 $\mathcal{N} \models t = u$，从而 $t^{\mathcal{N}} = u^{\mathcal{N}}$。
+  \item \textbf{单射性}：任取 $a, b \in M$ 且 $a \neq b$，取闭项 $t, u$ 使 $t^{\mathcal{M}} = a, u^{\mathcal{M}} = b$。则 $\mathcal{M} \models \neg(t = u)$，故 $\mathcal{N} \models \neg(t = u)$，从而 $h(a) = t^{\mathcal{N}} \neq u^{\mathcal{N}} = h(b)$。
+  \item \textbf{保持常元}：对任意常元符号 $\mathtt{c} \in \mathrm{ConSym}$，因 $\mathtt{c}$ 本身是闭项，由定义立得 $h(\mathtt{c}^{\mathcal{M}}) = \mathtt{c}^{\mathcal{N}}$。
+  \item \textbf{保持关系}：任取 $\mathtt{R} \in \mathrm{RelSym}_k$ 与 $a_1, \dots, a_k \in M$，取闭项 $t_i$ 使 $t_i^{\mathcal{M}} = a_i$。若 $(a_1, \dots, a_k) \in \mathtt{R}^{\mathcal{M}}$，则 $\mathcal{M} \models \mathtt{R}t_1\cdots t_k$，故 $\mathcal{N} \models \mathtt{R}t_1\cdots t_k$，从而 $(h(a_1), \dots, h(a_k)) \in \mathtt{R}^{\mathcal{N}}$；若 $(a_1, \dots, a_k) \notin \mathtt{R}^{\mathcal{M}}$，同理用 $\neg\mathtt{R}t_1\cdots t_k$ 得 $(h(a_1), \dots, h(a_k)) \notin \mathtt{R}^{\mathcal{N}}$。
+  \item \textbf{保持函数}：任取 $\mathtt{f} \in \mathrm{FuncSym}_k$ 与 $a_1, \dots, a_k \in M$，令 $b = \mathtt{f}^{\mathcal{M}}(a_1, \dots, a_k)$，取闭项 $t_i, u$ 使 $t_i^{\mathcal{M}} = a_i, u^{\mathcal{M}} = b$。则 $\mathcal{M} \models \mathtt{f}t_1\cdots t_k = u$，故 $\mathcal{N} \models \mathtt{f}t_1\cdots t_k = u$，从而 $h(\mathtt{f}^{\mathcal{M}}(a_1, \dots, a_k)) = h(b) = \mathtt{f}^{\mathcal{N}}(h(a_1), \dots, h(a_k))$。
+\end{itemize}
+
+现设 $\mathcal{N} \models \mathrm{Th}(\mathcal{M})$。任取 $\varphi(\mathtt{x}_1, \dots, \mathtt{x}_k) \in \mathrm{Form}_{\mathcal{L}}$ 与 $a_1, \dots, a_k \in M$，取闭项 $t_i$ 使 $t_i^{\mathcal{M}} = a_i$。若 $(\mathcal{M}, a_1, \dots, a_k) \models \varphi$，由推论 4.4.20 知 $\varphi[t_1, \dots, t_k]$ 是语句且 $\mathcal{M} \models \varphi[t_1, \dots, t_k]$，故 $\mathcal{N} \models \varphi[t_1, \dots, t_k]$，再由推论 4.4.20 及 $t_i^{\mathcal{N}} = h(a_i)$ 得 $(\mathcal{N}, h(a_1), \dots, h(a_k)) \models \varphi$。反之，若 $(\mathcal{M}, a_1, \dots, a_k) \not\models \varphi$，对 $\neg\varphi$ 施同样论证即得 $(\mathcal{N}, h(a_1), \dots, h(a_k)) \not\models \varphi$。因此 $h$ 是初等嵌入。
+\end{proof}
+
+由于许多结构（如非平凡群、无常元语言中的结构或实数有序域 $\mathcal{R} = (\mathbb{R}, 0, 1, +, -, \cdot, <)$）并非每个元素都能由闭项命名，为了普遍应用命题 7.1.2，我们只需扩张语言，为结构中的每个元素引入一个新的常元符号。
+
+\begin{mdef}{定义}{7.1.3}
+设 $\mathcal{M}$ 为 $\mathcal{L}$-结构。回顾定义 5.3.5，$\mathcal{L}^M_{\mathrm{exp}}$ 是在 $\mathcal{L}$ 中为每个 $a \in M$ 添加一个新常元符号 $\underline{a}$ 所得的扩张语言，$\mathcal{M}_{\mathrm{exp}}$ 是令 $\underline{a}^{\mathcal{M}_{\mathrm{exp}}} = a$（对所有 $a \in M$）所得的 $\mathcal{M}$ 的扩张。
+\begin{itemize}
+  \item 令 $\mathrm{Diag}(\mathcal{M}) = \{\sigma \in \mathrm{Sent}_{\mathcal{L}^M_{\mathrm{exp}}} : \sigma \in \mathrm{Literal}_{\mathcal{L}^M_{\mathrm{exp}}} \text{ 且 } \mathcal{M}_{\mathrm{exp}} \models \sigma\}$，称为 $\mathcal{M}$ 的\textbf{（原子）图}（(atomic) diagram）。
+  \item 令 $\mathrm{ElemDiag}(\mathcal{M}) = \{\sigma \in \mathrm{Sent}_{\mathcal{L}^M_{\mathrm{exp}}} : \mathcal{M}_{\mathrm{exp}} \models \sigma\}$，称为 $\mathcal{M}$ 的\textbf{初等图}（elementary diagram）。
+\end{itemize}
+\end{mdef}
+
+直观上，对群而言，$\mathrm{Diag}(\mathcal{M})$ 就像是该群凯莱表（乘法表）向任意结构的推广。由命题 7.1.2 立即得到：
+
+\begin{mthm}{推论}{7.1.4}
+设 $\mathcal{L}$ 为语言，$\mathcal{M}$ 为 $\mathcal{L}$-结构，$\mathcal{N}$ 为 $\mathcal{L}^M_{\mathrm{exp}}$-结构，定义 $h: M \to N$ 为 $h(a) = \underline{a}^{\mathcal{N}}$。
+\begin{enumerate}
+  \item 若 $\mathcal{N} \models \mathrm{Diag}(\mathcal{M})$，则 $h$ 是从 $\mathcal{M}_{\mathrm{exp}}$ 到 $\mathcal{N}$ 的嵌入，从而是从 $\mathcal{M}$ 到 $\mathcal{N}\upharpoonright\mathcal{L}$ 的嵌入。
+  \item 若 $\mathcal{N} \models \mathrm{ElemDiag}(\mathcal{M})$，则 $h$ 是从 $\mathcal{M}_{\mathrm{exp}}$ 到 $\mathcal{N}$ 的初等嵌入，从而是从 $\mathcal{M}$ 到 $\mathcal{N}\upharpoonright\mathcal{L}$ 的初等嵌入。
+\end{enumerate}
+\end{mthm}
+
+将推论 7.1.4 与紧致性定理结合，便可以构造包含给定无穷结构作为真初等子结构的更大模型：
+
+\begin{mthm}{推论}{7.1.5}
+设 $\mathcal{L}$ 为语言。对任意无穷 $\mathcal{L}$-结构 $\mathcal{M}$，存在 $\mathcal{L}$-结构 $\mathcal{N}$ 满足 $\mathcal{M} \preceq \mathcal{N}$ 且 $M \subsetneq N$。此外，若 $\mathcal{L}$ 与 $\mathcal{M}$ 皆可数，则存在可数的此类 $\mathcal{N}$。
+\end{mthm}
+
+\begin{proof}
+令 $\mathcal{L}' = \mathcal{L}^M_{\mathrm{exp}} \cup \{\mathtt{c}\}$（$\mathtt{c}$ 为新常元符号），并令 $\Sigma = \mathrm{ElemDiag}(\mathcal{M}) \cup \{\neg(\mathtt{c} = \underline{a}) : a \in M\}$。因 $M$ 无穷，$\Sigma$ 的每个有限子集都可满足（只需在 $\mathcal{M}_{\mathrm{exp}}$ 中将 $\mathtt{c}$ 解释为不同于该有限子集中出现的有限个 $a$ 的某个元素）。由紧致性定理，$\Sigma$ 有模型 $\mathcal{N}$。由推论 7.1.4，$h(a) = \underline{a}^{\mathcal{N}}$ 是从 $\mathcal{M}$ 到 $\mathcal{N}\upharpoonright\mathcal{L}$ 的初等嵌入，且 $\mathtt{c}^{\mathcal{N}} \notin \mathrm{range}(h)$。将 $\mathcal{M}$ 与其像等同即可视 $\mathcal{N}$ 为 $\mathcal{M}$ 的真初等扩张。若 $\mathcal{L}$ 与 $M$ 均可用，则 $\mathcal{L}'$ 可数，由推论 6.1.8 存在可数模型 $\mathcal{N}$。
+\end{proof}
+
+\begin{mthm}{推论}{7.1.6}
+设 $\mathcal{L}$ 为语言。对任意无穷 $\mathcal{L}$-结构 $\mathcal{M}$，存在不可数 $\mathcal{L}$-结构 $\mathcal{N}$ 满足 $\mathcal{M} \preceq \mathcal{N}$。
+\end{mthm}
+
+\begin{proof}
+令 $\mathcal{L}' = \mathcal{L}^M_{\mathrm{exp}} \cup \{\mathtt{c}_a : a \in \mathbb{R}\}$ 与 $\Sigma = \mathrm{ElemDiag}(\mathcal{M}) \cup \{\neg(\mathtt{c}_a = \mathtt{c}_b) : a, b \in \mathbb{R}, a \neq b\}$。同命题 6.4.4 与推论 7.1.5，由紧致性定理得不可数模型 $\mathcal{N}$，且 $\mathcal{M}$ 初等嵌入到 $\mathcal{N}\upharpoonright\mathcal{L}$ 中。
+\end{proof}
+
+下面我们给出推论 7.1.4 的逆命题：
+
+\begin{mthm}{命题}{7.1.7}
+设 $\mathcal{M}, \mathcal{N}$ 为 $\mathcal{L}$-结构，$h: M \to N$ 为函数。将 $\mathcal{N}$ 扩张为 $\mathcal{L}^M_{\mathrm{exp}}$-结构 $\mathcal{N}'$，令 $\underline{a}^{\mathcal{N}'} = h(a)$（对所有 $a \in M$）。
+\begin{enumerate}
+  \item 若 $h$ 是从 $\mathcal{M}$ 到 $\mathcal{N}$ 的嵌入，则 $\mathcal{N}'$ 是 $\mathrm{Diag}(\mathcal{M})$ 的模型。
+  \item 若 $h$ 是从 $\mathcal{M}$ 到 $\mathcal{N}$ 的初等嵌入，则 $\mathcal{N}'$ 是 $\mathrm{ElemDiag}(\mathcal{M})$ 的模型。
+\end{enumerate}
+\end{mthm}
+
+\begin{proof}
+1. 若 $h$ 是 $\mathcal{L}$-嵌入，因 $h(\underline{a}^{\mathcal{M}_{\mathrm{exp}}}) = h(a) = \underline{a}^{\mathcal{N}'}$，故 $h$ 也是 $\mathcal{L}^M_{\mathrm{exp}}$-嵌入。由定理 5.2.7，无量词语句在 $\mathcal{M}_{\mathrm{exp}}$ 与 $\mathcal{N}'$ 中真值相同，故 $\mathcal{N}' \models \mathrm{Diag}(\mathcal{M})$。
+
+2. 若 $h$ 是初等嵌入，任取 $\sigma \in \mathrm{ElemDiag}(\mathcal{M})$，设其中出现的新常元为 $\underline{b}_1, \dots, \underline{b}_n$。由命题 4.4.21，存在 $\psi(\mathtt{y}_1, \dots, \mathtt{y}_n) \in \mathrm{Form}_{\mathcal{L}}$ 使 $\sigma = \psi[\underline{b}_1, \dots, \underline{b}_n]$。由推论 4.4.19 与命题 4.2.11 依次推得 $(\mathcal{M}, b_1, \dots, b_n) \models \psi$，进而 $(\mathcal{N}, h(b_1), \dots, h(b_n)) \models \psi$，即 $(\mathcal{N}', \underline{b}_1^{\mathcal{N}'}, \dots, \underline{b}_n^{\mathcal{N}'}) \models \psi$，故 $\mathcal{N}' \models \sigma$。
+\end{proof}
+
+\section{算术与分析的非标准模型}
+\label{sec:7.2}
+
+本节我们考察两类重要结构的非标准模型：自然数算术与实数分析。
+
+先在有序半环语言 $\mathcal{L} = \{\mathtt{0}, \mathtt{1}, \mathtt{+}, \mathtt{\cdot}, \mathtt{<}\}$ 中考察 $\mathcal{N} = (\mathbb{N}, 0, 1, +, \cdot, <)$。由命题 7.1.2，对 $\mathrm{Th}(\mathcal{N})$ 的任意模型 $\mathcal{M}$，映射 $h(n) = \underline{n}^{\mathcal{M}}$ 是初等嵌入，因此我们将 $\mathbb{N}$ 与其像等同，视为 $\mathcal{N} \preceq \mathcal{M}$（从而 $\mathbb{N} \subseteq M$）。
+
+\begin{mdef}{定义}{7.2.1}
+设 $\mathcal{M}$ 为 $\mathrm{Th}(\mathcal{N})$ 的模型。通过 $h(n) = \underline{n}^{\mathcal{M}}$ 将 $\mathbb{N}$ 等同为其像，使 $\mathcal{N} \preceq \mathcal{M}$。若 $\mathbb{N} \subsetneq M$，则称 $\mathcal{M}$ 为\textbf{算术的非标准模型}（nonstandard model of arithmetic）。
+\end{mdef}
+
+由推论 7.1.5，存在可数的算术非标准模型。在任意算术非标准模型 $\mathcal{M}$ 中，所有在 $\mathcal{N}$ 中成立的一阶语句均成立（例如加法与乘法的结合律、交换律、消去律，线性序公理，以及每个非零元都有前驱 $\forall\mathtt{x}(\neg(\mathtt{x} = \mathtt{0}) \to \exists\mathtt{y}(\mathtt{y} \mathtt{+} \mathtt{1} = \mathtt{x}))$）。
+
+\begin{mthm}{命题}{7.2.2}
+设 $\mathcal{M}$ 为算术非标准模型。若 $a \in M \setminus \mathbb{N}$ 且 $n \in \mathbb{N}$，则 $n < a$。
+\end{mthm}
+
+\begin{proof}
+语句 $\forall\mathtt{x}(\mathtt{x} \mathtt{<} \underline{n} \to \bigvee_{i=0}^{n-1}(\mathtt{x} = \underline{i}))$ 属于 $\mathrm{Th}(\mathcal{N})$，故在 $\mathcal{M}$ 中成立。因 $a \notin \mathbb{N}$ 且 $<$ 是线序，故必有 $n < a$。
+\end{proof}
+
+\begin{mdef}{定义}{7.2.3}
+给定算术非标准模型 $\mathcal{M}$，记 $M_{\mathrm{inf}} = M \setminus \mathbb{N}$，称为 $\mathcal{M}$ 的\textbf{无穷元素集}（set of infinite elements）。
+\end{mdef}
+
+对每个 $a \in M_{\mathrm{inf}}$，由于 $\mathcal{M}$ 满足离散性，向上下反复取后继与前驱会得到一个同构于 $(\mathbb{Z}, <)$ 的双向离散无端点线序：
+\[
+  0 < 1 < 2 < \cdots \quad \cdots < a-2 < a-1 < a < a+1 < a+2 < \cdots
+\]
+由此立即可见 $<$ 在 $M$ 上\emph{不是}良序！为了刻画 $M_{\mathrm{inf}}$ 中这些 $\mathbb{Z}$-链的排列结构，我们引入如下等价关系：
+
+\begin{mdef}{定义}{7.2.4}
+在算术非标准模型 $\mathcal{M}$ 上定义关系 $\sim$：$a \sim b$ 当且仅当存在 $n \in \mathbb{N}$ 使得 $a + n = b$ 或 $b + n = a$。
+\end{mdef}
+
+\begin{mthm}{命题}{7.2.5}
+若 $\mathcal{M}$ 为算术非标准模型，则 $\sim$ 是 $M$ 上的等价关系。（证明见习题 6。）
+\end{mthm}
+
+\begin{mdef}{定义}{7.2.6}
+对 $a, b \in M$，记 $a \ll b$ 表示 $a < b$ 且 $a \not\sim b$。
+\end{mdef}
+
+\begin{mthm}{引理}{7.2.7}
+设 $a, b, c \in M$ 满足 $a \le b \le c$ 且 $a \sim c$。则 $a \sim b$ 且 $b \sim c$。
+\end{mthm}
+
+\begin{proof}
+不妨设 $a < b < c$，取 $n \in \mathbb{N}^+$ 使 $a + n = c$。语句 $\forall\mathtt{x}\forall\mathtt{y}((\mathtt{x} \mathtt{<} \mathtt{y} \wedge \mathtt{y} \mathtt{<} \mathtt{x} \mathtt{+} \underline{n}) \to \bigvee_{i=0}^{n-1}(\mathtt{y} = \mathtt{x} \mathtt{+} \underline{i}))$ 属于 $\mathrm{Th}(\mathcal{N})$，故存在 $k \in \mathbb{N}$ 使 $b = a + k$，即 $a \sim b$；同理 $b \sim c$。
+\end{proof}
+
+\begin{mthm}{命题}{7.2.8}
+若 $a_0 \ll b_0$，且 $a \sim a_0, b \sim b_0$，则 $a \ll b$。
+\end{mthm}
+
+\begin{proof}
+若 $b \le a$，由引理 7.2.7 可分别得 $a_0 < b$ 与 $a < b_0$，从而 $a_0 < b \le a < b_0$，推出 $b \sim a_0$ 进而 $a_0 \sim b_0$，矛盾；故 $a < b$。又因 $\sim$ 是等价关系，$a \sim b$ 会推出 $a_0 \sim b_0$，故 $a \not\sim b$。
+\end{proof}
+
+\begin{mdef}{定义}{7.2.9}
+在 $\sim$ 的等价类上定义序 $[a] < [b]$ 当且仅当 $a \ll b$。
+\end{mdef}
+
+\begin{mthm}{命题}{7.2.10}
+对任意 $a \in M_{\mathrm{inf}}$，有 $a \ll a + a$。
+\end{mthm}
+
+\begin{proof}
+由 $\forall\mathtt{x}(\neg(\mathtt{x} = \mathtt{0}) \to \mathtt{x} \mathtt{<} \mathtt{x} \mathtt{+} \mathtt{x}) \in \mathrm{Th}(\mathcal{N})$ 知 $a < a + a$；又由加法消去律，不存在 $n \in \mathbb{N}$ 使 $a + a = a + n$，故 $a \ll a + a$。
+\end{proof}
+
+\begin{mthm}{引理}{7.2.11}
+对任意 $a \in M$，要么存在 $b \in M$ 使 $a = 2 \cdot b$，要么存在 $b \in M$ 使 $a = 2 \cdot b + 1$。
+\end{mthm}
+
+\begin{mthm}{命题}{7.2.12}
+对任意 $a \in M_{\mathrm{inf}}$，存在 $b \in M_{\mathrm{inf}}$ 使得 $b \ll a$。
+\end{mthm}
+
+\begin{proof}
+由引理 7.2.11，若 $a = 2 \cdot b = b + b$，则 $b \in M_{\mathrm{inf}}$ 且由命题 7.2.10 有 $b \ll b + b = a$；若 $a = 2 \cdot b + 1 = (b + b) + 1$，同理 $b \ll b + b \sim a$，由命题 7.2.8 得 $b \ll a$。
+\end{proof}
+
+\begin{mthm}{命题}{7.2.13}
+对任意 $a, b \in M_{\mathrm{inf}}$ 且 $a \ll b$，存在 $c \in M_{\mathrm{inf}}$ 使得 $a \ll c \ll b$。（证明见习题 7。）
+\end{mthm}
+
+综上所述，去掉最小等价类 $[0] = \mathbb{N}$ 后，其余所有无穷等价类按 $<$ 构成一个无端点稠密线序！特别地，若 $\mathcal{M}$ 是可数算术非标准模型，由定理 5.4.6，其无穷等价类的序型同构于 $(\mathbb{Q}, <)$，从而整个 $(\mathcal{M}, <)$ 的序型为 $\mathbb{N} \oplus (\mathbb{Q} \otimes \mathbb{Z})$。
+
+\begin{mthm}{命题}{7.2.14}
+设 $\mathcal{M}$ 为算术非标准模型，$\varphi(\mathtt{x}) \in \mathrm{Form}_{\mathcal{L}}$。以下两条等价：
+\begin{enumerate}
+  \item 存在无穷多个 $n \in \mathbb{N}$ 使得 $(\mathcal{N}, n) \models \varphi[\mathtt{x}]$。
+  \item 存在 $a \in M_{\mathrm{inf}}$ 使得 $(\mathcal{M}, a) \models \varphi[\mathtt{x}]$。
+\end{enumerate}
+\end{mthm}
+
+\begin{proof}
+若 (1) 成立，则 $\forall\mathtt{y}\exists\mathtt{x}(\mathtt{y} \mathtt{<} \mathtt{x} \wedge \varphi[\mathtt{x}]) \in \mathrm{Th}(\mathcal{N})$，在 $\mathcal{M}$ 中任取 $b \in M_{\mathrm{inf}}$ 即得 $a > b$ 满足 $\varphi$，故 $a \in M_{\mathrm{inf}}$。反之，若仅有有限个 $n \in \mathbb{N}$ 满足 $\varphi$，取上界 $m \in \mathbb{N}$，则 $\forall\mathtt{x}(\varphi[\mathtt{x}] \to \mathtt{x} \mathtt{<} \underline{m}) \in \mathrm{Th}(\mathcal{N})$，由命题 7.2.2 知无 $a \in M_{\mathrm{inf}}$ 满足 $\varphi$。
+\end{proof}
+
+接下来转向\textbf{非标准分析}。为了在非标准实数中畅通无阻地使用所有实函数与实关系，我们在庞大语言
+\[
+  \mathcal{L} = \{\mathtt{0}, \mathtt{1}, \mathtt{+}, \mathtt{-}, \mathtt{\cdot}, \mathtt{<}\} \cup \{\underline{r} : r \in \mathbb{R}\} \cup \{\underline{P} : P \subseteq \mathbb{R}^k\} \cup \{\underline{f} : f : \mathbb{R}^k \to \mathbb{R}\}
+\]
+中工作，令 $\mathcal{R}$ 为以 $\mathbb{R}$ 为论域、按自然方式解释所有符号的 $\mathcal{L}$-结构（定义 7.2.15）。
+
+\begin{mdef}{定义}{7.2.16}
+设 $\mathcal{M}$ 为 $\mathrm{Th}(\mathcal{R})$ 的模型。通过 $h(r) = \underline{r}^{\mathcal{M}}$ 将 $\mathbb{R}$ 等同为其像，使 $\mathcal{R} \preceq \mathcal{M}$。若 $\mathbb{R} \subsetneq M$，则称 $\mathcal{M}$ 为\textbf{分析的非标准模型}（nonstandard model of analysis）。
+\end{mdef}
+
+固定一个分析的非标准模型，记作 ${}^*\mathcal{R}$，其论域记作 ${}^*\mathbb{R}$；对每个 $f: \mathbb{R}^k \to \mathbb{R}$ 将 $\underline{f}^{{}^*\mathcal{R}}$ 简记为 ${}^*f$，对每个 $P \subseteq \mathbb{R}^k$ 记作 ${}^*P$，而 $+, \cdot, -, <$ 通常省去星号（记号 7.2.17）。
+
+\begin{mthm}{命题}{7.2.18}
+${}^*\mathcal{R}$ 是有序域。
+\end{mthm}
+
+\begin{mthm}{命题}{7.2.19}
+存在 $z \in {}^*\mathbb{R}$ 使得 $z > 0$ 且对所有实数 $\varepsilon > 0$ 有 $z < \varepsilon$（即存在正无穷小）。
+\end{mthm}
+
+\begin{proof}
+任取 $a \in {}^*\mathbb{R} \setminus \mathbb{R}$。若对所有 $r \in \mathbb{R}$ 有 $a > r$，取 $z = \frac{1}{a}$；若对所有 $r \in \mathbb{R}$ 有 $a < r$，取 $z = \frac{1}{-a}$。否则集合 $X = \{r \in \mathbb{R} : r < a\}$ 非空且有上界，令 $s = \sup X \in \mathbb{R}$。因 $a \neq s$，若 $s < a$ 取 $z = a - s$，若 $a < s$ 取 $z = s - a$，易验证 $0 < z < \varepsilon$ 对所有实数 $\varepsilon > 0$ 成立。
+\end{proof}
+
+\begin{mdef}{定义}{7.2.20}
+定义 ${}^*\mathbb{R}$ 的三个子集：
+\begin{enumerate}
+  \item \textbf{无穷小集}（infinitesimals）：$\mathcal{Z} = \{a \in {}^*\mathbb{R} : \text{对所有实数 }\varepsilon > 0,\ |a| < \varepsilon\}$。
+  \item \textbf{有限元集}（finite / limited elements）：$\mathcal{F} = \{a \in {}^*\mathbb{R} : \text{存在实数 }r > 0,\ |a| < r\}$。
+  \item \textbf{无穷元集}（infinite / unlimited elements）：$\mathcal{I} = {}^*\mathbb{R} \setminus \mathcal{F}$。
+\end{enumerate}
+\end{mdef}
+
+\begin{mthm}{命题}{7.2.21}
+(1) $\mathcal{Z}$ 是 ${}^*\mathbb{R}$ 的子环；(2) $\mathcal{F}$ 是 ${}^*\mathbb{R}$ 的子环；(3) $\mathcal{Z}$ 是 $\mathcal{F}$ 的素理想。
+\end{mthm}
+
+\begin{proof}
+(1) 显然 $0 \in \mathcal{Z}$ 且对负元封闭；若 $a, b \in \mathcal{Z}$，对任意实数 $\varepsilon > 0$ 有 $|a+b| \le |a|+|b| < \frac{\varepsilon}{2} + \frac{\varepsilon}{2} = \varepsilon$ 及 $|a\cdot b| = |a||b| < 1\cdot\varepsilon = \varepsilon$。(2) 留作习题。(3) 若 $a \in \mathcal{F}$（取实数 $r > 0$ 使 $|a| < r$）且 $b \in \mathcal{Z}$，则对任意实数 $\varepsilon > 0$ 有 $|b| < \frac{\varepsilon}{r}$，故 $|ab| < \varepsilon$，从而 $\mathcal{Z}$ 是 $\mathcal{F}$ 的理想；若 $a, b \in \mathcal{F} \setminus \mathcal{Z}$，取实数 $\varepsilon, \delta > 0$ 使 $|a| \ge \varepsilon, |b| \ge \delta$，则 $|ab| \ge \varepsilon\delta$，故 $ab \notin \mathcal{Z}$。
+\end{proof}
+
+\begin{mdef}{定义}{7.2.22--7.2.24}
+对 $a, b \in {}^*\mathbb{R}$，记 $a \approx b$ 表示 $a - b \in \mathcal{Z}$，记 $a \sim b$ 表示 $a - b \in \mathcal{F}$。两者皆为等价关系（命题 7.2.23）。$a$ 的 $\approx$-等价类称为 $a$ 的\textbf{晕}（halo），$\sim$-等价类称为 $a$ 的\textbf{星系}（galaxy）。
+\end{mdef}
+
+\begin{mthm}{命题}{7.2.25}
+设 $a_1, b_1, a_2, b_2 \in {}^*\mathbb{R}$ 满足 $a_1 \approx b_1$ 且 $a_2 \approx b_2$。则：
+\begin{enumerate}
+  \item $a_1 + a_2 \approx b_1 + b_2$；
+  \item $a_1 - a_2 \approx b_1 - b_2$；
+  \item 若 $a_1, b_1, a_2, b_2 \in \mathcal{F}$，则 $a_1 \cdot a_2 \approx b_1 \cdot b_2$；
+  \item 若 $a_1, b_1 \in \mathcal{F}$ 且 $a_2, b_2 \in \mathcal{F} \setminus \mathcal{Z}$，则 $\frac{a_1}{a_2} \approx \frac{b_1}{b_2}$。
+\end{enumerate}
+\end{mthm}
+
+\begin{mthm}{命题}{7.2.26}
+对每个 $a \in \mathcal{F}$，存在唯一的 $r \in \mathbb{R}$ 使得 $a \approx r$。
+\end{mthm}
+
+\begin{mdef}{定义}{7.2.27 与推论 7.2.28}
+定义映射 $\mathrm{st} : \mathcal{F} \to \mathbb{R}$ 为满足 $a \approx \mathrm{st}(a)$ 的唯一实数，称为 $a$ 的\textbf{标准部}（standard part）或\textbf{影}（shadow）。$\mathrm{st}: \mathcal{F} \to \mathbb{R}$ 是满环同态且 $\ker(\mathrm{st}) = \mathcal{Z}$，故商环 $\mathcal{F}/\mathcal{Z} \cong \mathbb{R}$。
+\end{mdef}
+
+\begin{mthm}{命题}{7.2.29}
+设 $f: \mathbb{R} \to \mathbb{R}$ 且 $r, \ell \in \mathbb{R}$。以下等价：
+\begin{enumerate}
+  \item $\lim_{x \to r} f(x) = \ell$。
+  \item 对所有 $a \approx r$ 且 $a \neq r$，有 ${}^*f(a) \approx \ell$。
+\end{enumerate}
+\end{mthm}
+
+\begin{proof}
+$(1) \Rightarrow (2)$：任取 $a \in {}^*\mathbb{R} \setminus \{r\}$ 使 $a \approx r$，任取实数 $\varepsilon > 0$。取实数 $\delta > 0$ 使 $0 < |x - r| < \delta \Rightarrow |f(x) - \ell| < \varepsilon$；此一阶语句在 $\mathcal{R}$ 中为真故在 ${}^*\mathcal{R}$ 中为真，代入 $a$ 得 $|{}^*f(a) - \ell| < \varepsilon$，故 ${}^*f(a) \approx \ell$。
+
+$(2) \Rightarrow (1)$：固定正无穷小 $z \in \mathcal{Z}$。对任意实数 $\varepsilon > 0$，语句 $\exists\mathtt{\delta}(\mathtt{\delta} > \mathtt{0} \wedge \forall\mathtt{x}((\mathtt{0} < |\mathtt{x} - \underline{r}| \wedge |\mathtt{x} - \underline{r}| < \mathtt{\delta}) \to |\underline{f}(\mathtt{x}) - \underline{\ell}| < \underline{\varepsilon}))$ 在 ${}^*\mathcal{R}$ 中由 $z$ 见证为真，因 $\mathrm{Th}({}^*\mathcal{R}) = \mathrm{Th}(\mathcal{R})$，故在 $\mathcal{R}$ 中亦为真。
+\end{proof}
+
+由命题 7.2.25 与 7.2.29 立即以纯代数方式导出极限四则运算法则（命题 7.2.30）及连续性的非标准刻画：
+
+\begin{mthm}{推论}{7.2.31}
+设 $f: \mathbb{R} \to \mathbb{R}$ 且 $r \in \mathbb{R}$。则 $f$ 在 $r$ 处连续当且仅当对所有 $a \approx r$ 有 ${}^*f(a) \approx f(r)$。
+\end{mthm}
+
+\section{理论与全称语句}
+\label{sec:7.3}
+
+由推论 5.2.12，若 $\mathcal{A}$ 是理论 $T$ 某个模型 $\mathcal{M}$ 的子结构，则 $\mathcal{A}$ 满足 $T$ 中的所有全称语句。下面利用图与紧致性定理证明其逆命题。
+
+\begin{mthm}{命题}{7.3.1}
+设 $T$ 是语言 $\mathcal{L}$ 中的理论，令 $\Sigma = \{\tau \in T : \tau \text{ 是全称语句}\}$。对 $\Sigma$ 的每个模型 $\mathcal{A}$，存在 $T$ 的一个模型 $\mathcal{M}$ 使得 $\mathcal{A}$ 是 $\mathcal{M}$ 的子结构。
+\end{mthm}
+
+\begin{proof}
+只需证 $T \cup \mathrm{Diag}(\mathcal{A})$ 可满足（再由推论 7.1.4 即可）。反证：若不可满足，由紧致性定理存在 $\delta_1, \dots, \delta_k \in \mathrm{Diag}(\mathcal{A})$ 使 $T \models \neg(\delta_1 \wedge \cdots \wedge \delta_k)$。设其中出现的新常元为 $\underline{a}_1, \dots, \underline{a}_n$，由命题 4.4.21 取无量词公式 $\psi(\mathtt{y}_1, \dots, \mathtt{y}_n) \in \mathrm{Form}_{\mathcal{L}}$ 使 $\neg(\delta_1 \wedge \cdots \wedge \delta_k) = \psi[\underline{a}_1, \dots, \underline{a}_n]$。由命题 6.1.6 得 $T \models \forall\mathtt{y}_1\cdots\forall\mathtt{y}_n\psi$，故该全称语句属于 $\Sigma$。于是 $\mathcal{A} \models \forall\mathtt{y}_1\cdots\forall\mathtt{y}_n\psi$，从而 $\mathcal{A}_{\mathrm{exp}} \models \neg(\delta_1 \wedge \cdots \wedge \delta_k)$，与 $\delta_i \in \mathrm{Diag}(\mathcal{A})$ 矛盾。
+\end{proof}
+
+\begin{mdef}{定义}{7.3.2 与推论 7.3.3}
+给定理论 $T$，令 $T_\forall = \mathrm{Cn}(\{\tau \in T : \tau \text{ 是全称语句}\})$。则一个 $\mathcal{L}$-结构 $\mathcal{A}$ 是 $T_\forall$ 的模型，当且仅当存在 $T$ 的模型 $\mathcal{M}$ 使得 $\mathcal{A}$ 是 $\mathcal{M}$ 的子结构。
+\end{mdef}
+
+\begin{mthm}{推论}{7.3.4}
+设 $T$ 是 $\mathcal{L}$-理论。若 $\Sigma \subseteq T$ 是一组全称语句，且 $\Sigma$ 的每个模型都能嵌入到 $T$ 的某个模型中，则 $T_\forall = \mathrm{Cn}(\Sigma)$。
+\end{mthm}
+
+由此立得：(1) 在环的语言 $\{\mathtt{0}, \mathtt{1}, \mathtt{+}, \mathtt{-}, \mathtt{\cdot}\}$ 中，域理论 $T$ 的全称理论 $T_\forall$ 是整环理论（因为每个整环可嵌入其分式域）；(2) 在幺半群语言 $\{\mathtt{e}, \mathtt{\cdot}\}$ 中，交换群理论的 $T_\forall$ 是交换消去幺半群理论；(3) 在序语言 $\{\mathtt{<}\}$ 中，$\mathrm{DLO}_\forall$ 是线序理论。
+
+\section{量词消去}
+\label{sec:7.4}
+
+给定理论 $T$，若 $T \models \varphi \leftrightarrow \psi$，则称 $\varphi$ 与 $\psi$ 相对于 $T$ 等价。命题 7.4.1（命题 4.5.3 的相对化版本）保证相对等价性在所有联结词与量词下保持。
+
+\begin{mdef}{定义}{7.4.2}
+设 $T$ 为理论。称 $T$ 具有\textbf{量词消去}（quantifier elimination，简称 QE），如果对每个 $\varphi(\mathtt{x}_1, \dots, \mathtt{x}_k) \in \mathrm{Form}_{\mathcal{L}}$，存在无量词公式 $\psi(\mathtt{x}_1, \dots, \mathtt{x}_k)$ 使得 $T \models \varphi \leftrightarrow \psi$。
+\end{mdef}
+
+\begin{mthm}{命题}{7.4.3}
+设 $T$ 为理论，以下四条等价：
+\begin{enumerate}
+  \item $T$ 具有 QE。
+  \item 对每个无量词公式 $\theta(\mathtt{x}_1, \dots, \mathtt{x}_k, \mathtt{y})$，存在无量词公式 $\psi(\mathtt{x}_1, \dots, \mathtt{x}_k)$ 使 $T \models (\exists\mathtt{y}\theta) \leftrightarrow \psi$。
+  \item 对任意文字 $\pi_1, \dots, \pi_m(\mathtt{x}_1, \dots, \mathtt{x}_k, \mathtt{y})$，存在无量词公式 $\psi(\mathtt{x}_1, \dots, \mathtt{x}_k)$ 使 $T \models \exists\mathtt{y}(\bigwedge_{i=1}^m \pi_i) \leftrightarrow \psi$。
+  \item 对任意均以 $\mathtt{y}$ 为自由变元的文字 $\pi_1, \dots, \pi_m(\mathtt{x}_1, \dots, \mathtt{x}_k, \mathtt{y})$，存在无量词公式 $\psi(\mathtt{x}_1, \dots, \mathtt{x}_k)$ 使 $T \models \exists\mathtt{y}(\bigwedge_{i=1}^m \pi_i) \leftrightarrow \psi$。
+\end{enumerate}
+\end{mthm}
+
+\begin{proof}
+$(1)\Rightarrow(2)\Rightarrow(3)\Rightarrow(4)$ 平凡。$(2)\Rightarrow(1)$：化为前束范式，用 $\neg\exists\neg$ 替换 $\forall$，由内向外逐层消去 $\exists$。$(3)\Rightarrow(2)$：将 $\theta$ 化为析取范式并把 $\exists\mathtt{y}$ 分配进 $\vee$。$(4)\Rightarrow(3)$：用命题 4.5.8 将不含 $\mathtt{y}$ 的文字提出 $\exists\mathtt{y}$ 之外。
+\end{proof}
+
+\begin{mthm}{定理}{7.4.4}
+在空语言 $\mathcal{L} = \emptyset$ 中，无穷结构理论 $T = \mathrm{Cn}(\{\sigma_n : n \ge 2\})$（其中 $\sigma_n$ 断言至少有 $n$ 个不同元素）具有 QE。
+\end{mthm}
+
+\begin{proof}
+应用命题 7.4.3(4)：若合取项中出现 $\mathtt{y} = \mathtt{x}_j$，直接代入得 $\theta^{\mathtt{x}_j}_{\mathtt{y}}$；若出现 $\neg(\mathtt{y} = \mathtt{y})$ 则等价于 $\bot$；其余情形删去 $\mathtt{y} = \mathtt{y}$ 后仅剩有限个 $\neg(\mathtt{y} = \mathtt{x}_j)$，因模型无穷，恒等价于 $\top$。
+\end{proof}
+
+\begin{mthm}{定理}{7.4.5}
+理论 $\mathrm{DLO}$ 具有 QE。
+\end{mthm}
+
+\begin{proof}
+应用命题 7.4.3(4)。忽略 $\mathtt{y} = \mathtt{y}$ 与 $\neg(\mathtt{y} < \mathtt{y})$；若有 $\neg(\mathtt{y} = \mathtt{y})$ 或 $\mathtt{y} < \mathtt{y}$ 则等价于 $\bot$。将 $\neg(\mathtt{x}_j < \mathtt{y})$ 换为 $\mathtt{y} = \mathtt{x}_j \vee \mathtt{y} < \mathtt{x}_j$（$\neg(\mathtt{y} < \mathtt{x}_j)$ 同理）并分配进析取；若有 $\mathtt{y} = \mathtt{x}_j$ 直接代入消去。于是可设所有文字形如 $\neg(\mathtt{y} = \mathtt{x}_j)$、$\mathtt{y} < \mathtt{x}_j$ 或 $\mathtt{x}_j < \mathtt{y}$。令 $L = \{j : \mathtt{x}_j < \mathtt{y} \text{ 出现}\}$，$U = \{j : \mathtt{y} < \mathtt{x}_j \text{ 出现}\}$。若 $L = \emptyset$ 或 $U = \emptyset$，因无端点，原式等价于 $\top$；若两者皆非空，因稠密性，原式等价于 $\bigwedge_{j \in L}\bigwedge_{u \in U} (\mathtt{x}_j < \mathtt{x}_u)$。
+\end{proof}
+
+\begin{mthm}{命题}{7.4.6 与推论 7.4.7}
+若理论 $T$ 具有 QE，则在 $T$ 的任意模型 $\mathcal{M}$ 中，集合 $X \subseteq M^k$ 可（带参数）定义当且仅当它可由无量词公式（带参数）定义，也即当且仅当 $X$ 属于由原子公式（带参数）所定义集合族在补与并下生成的布尔代数。
+\end{mthm}
+
+\begin{mthm}{命题}{7.4.8}
+若理论 $T$ 具有 QE，$\mathcal{A}$ 与 $\mathcal{M}$ 皆为 $T$ 的模型且 $\mathcal{A}$ 是 $\mathcal{M}$ 的子结构，则 $\mathcal{A} \preceq \mathcal{M}$。（特别地，$(\mathbb{Q}, <) \preceq (\mathbb{R}, <)$。）
+\end{mthm}
+
+\begin{mthm}{命题}{7.4.9}
+若理论 $T$ 具有 QE，且存在一个 $\mathcal{L}$-结构 $\mathcal{A}$（未必是 $T$ 的模型）能嵌入到 $T$ 的每个模型中，则 $T$ 是完备的。
+\end{mthm}
+
+\begin{proof}
+对 $T$ 的任意两模型 $\mathcal{M}_1, \mathcal{M}_2$ 与语句 $\sigma$，取无量词语句 $\tau$ 使 $T \models \sigma \leftrightarrow \tau$，沿 $\mathcal{A}$ 的嵌入像传递真值即得 $\mathcal{M}_1 \models \sigma \iff \mathcal{A} \models \tau \iff \mathcal{M}_2 \models \sigma$，故 $\mathcal{M}_1 \equiv \mathcal{M}_2$。
+\end{proof}
+
+下面给出量词消去的语义刻画定理：
+
+\begin{mthm}{定理}{7.4.10}
+设 $T$ 为理论，$\varphi(\mathtt{x}_1, \dots, \mathtt{x}_n) \in \mathrm{Form}_{\mathcal{L}}$。以下两条等价：
+\begin{enumerate}
+  \item 存在无量词公式 $\psi(\mathtt{x}_1, \dots, \mathtt{x}_n) \in \mathrm{Form}_{\mathcal{L}}$ 使得 $T \models \varphi \leftrightarrow \psi$。
+  \item 只要 $\mathcal{M}$ 与 $\mathcal{N}$ 是共享公共子结构 $\mathcal{A}$ 的 $T$ 的模型，且 $a_1, \dots, a_n \in A$，就有 $(\mathcal{M}, a_1, \dots, a_n) \models \varphi \iff (\mathcal{N}, a_1, \dots, a_n) \models \varphi$。
+\end{enumerate}
+\end{mthm}
+
+\begin{proof}
+$(1)\Rightarrow(2)$ 直接由推论 5.2.9 推出。$(2)\Rightarrow(1)$：令 $\Gamma = \{\gamma(\mathtt{x}_1, \dots, \mathtt{x}_n) \in \mathrm{Form}_{\mathcal{L}} : \gamma \text{ 无量词且 } T \models \varphi \to \gamma\}$。我们断言 $T \cup \Gamma \models \varphi$。任取 $T \cup \Gamma$ 的模型 $(\mathcal{M}, a_1, \dots, a_n)$，令 $\mathcal{A}$ 为 $\mathcal{M}$ 中由 $\{a_1, \dots, a_n\}$ 生成的子结构，扩张语言 $\mathcal{L}' = \mathcal{L} \cup \{\underline{a}_1, \dots, \underline{a}_n\}$ 得到 $\mathcal{A}'$，令 $\Sigma = \{\sigma \in \mathrm{Sent}_{\mathcal{L}'} : \sigma \in \mathrm{Literal}_{\mathcal{L}'} \text{ 且 } \mathcal{A}' \models \sigma\}$。断言 $T \cup \Sigma \cup \{\varphi[\underline{a}_1, \dots, \underline{a}_n]\}$ 可满足：否则由紧致性存在 $\psi_1, \dots, \psi_k \in \mathrm{Literal}_{\mathcal{L}}$ 使 $T \models \varphi \to \neg(\psi_1 \wedge \cdots \wedge \psi_k)$，故 $\neg(\psi_1 \wedge \cdots \wedge \psi_k) \in \Gamma$，进而 $(\mathcal{A}, a_1, \dots, a_n) \models \neg(\psi_1 \wedge \cdots \wedge \psi_k)$，与 $\mathcal{A}' \models \psi_i[\underline{a}_1, \dots, \underline{a}_n]$ 矛盾。取 $T \cup \Sigma \cup \{\varphi[\underline{a}_1, \dots, \underline{a}_n]\}$ 的模型 $\mathcal{N}'$，由命题 7.1.2 可将 $\mathcal{A}$ 视为 $\mathcal{N} = \mathcal{N}'\upharpoonright\mathcal{L}$ 的子结构，且 $(\mathcal{N}, a_1, \dots, a_n) \models \varphi$，再由条件 (2) 得 $(\mathcal{M}, a_1, \dots, a_n) \models \varphi$。至此 $T \cup \Gamma \models \varphi$，由紧致性取有限子集 $\{\gamma_1, \dots, \gamma_m\} \subseteq \Gamma$，令 $\psi = \gamma_1 \wedge \cdots \wedge \gamma_m$ 即得 $T \models \varphi \leftrightarrow \psi$。
+\end{proof}
+
+\section{代数闭域}
+\label{sec:7.5}
+
+\begin{mdef}{定义}{7.5.1}
+在环的语言 $\mathcal{L} = \{\mathtt{0}, \mathtt{1}, \mathtt{+}, \mathtt{-}, \mathtt{\cdot}\}$ 中，令 $\pi$ 为域公理的合取；对每个 $n \in \mathbb{N}^+$，令 $\rho_n$ 为 $\forall\mathtt{a}_0\cdots\forall\mathtt{a}_n(\mathtt{a}_n \neq \mathtt{0} \to \exists\mathtt{x}(\mathtt{a}_n\mathtt{x}^n + \cdots + \mathtt{a}_1\mathtt{x} + \mathtt{a}_0 = \mathtt{0}))$，令 $\tau_n$ 为 $\underbrace{\mathtt{1} + \cdots + \mathtt{1}}_{n\text{ 个}} = \mathtt{0}$。定义：
+\begin{itemize}
+  \item $\mathrm{ACF} = \mathrm{Cn}(\{\pi\} \cup \{\rho_n : n \in \mathbb{N}^+\})$；
+  \item 对素数 $p$，$\mathrm{ACF}_p = \mathrm{Cn}(\{\pi\} \cup \{\rho_n : n \in \mathbb{N}^+\} \cup \{\tau_p\})$；
+  \item $\mathrm{ACF}_0 = \mathrm{Cn}(\{\pi\} \cup \{\rho_n : n \in \mathbb{N}^+\} \cup \{\neg\tau_n : n \in \mathbb{N}^+\})$。
+\end{itemize}
+\end{mdef}
+
+\begin{mthm}{命题}{7.5.2}
+设 $E, K$ 为代数闭域且 $E$ 是 $K$ 的子域，$f_1, \dots, f_n, g_1, \dots, g_m \in E[y]$。若存在 $c \in K$ 使对所有 $i$ 有 $f_i(c) = 0$ 且对所有 $j$ 有 $g_j(c) \neq 0$，则存在 $d \in E$ 满足同样条件。
+\end{mthm}
+
+\begin{proof}
+若某个 $f_i$ 非零，则 $c$ 在 $E$ 上代数，因 $E$ 代数闭故 $c \in E$，取 $d = c$；若所有 $f_i$ 皆零多项式，则每个 $g_j$ 非零且在 $E$ 中仅有有限个根，而代数闭域 $E$ 无穷，故必存在 $d \in E$ 使所有 $g_j(d) \neq 0$。
+\end{proof}
+
+\begin{mthm}{命题}{7.5.3}
+设 $K_1, K_2$ 为包含公共子环 $R$ 的代数闭域。则存在包含 $R$ 的代数闭子域 $E_1 \subseteq K_1$ 与 $E_2 \subseteq K_2$ 及逐点固定 $R$ 的同构 $\theta : E_1 \to E_2$。
+\end{mthm}
+
+\begin{proof}
+取 $R$ 在 $K_i$ 中的分式域 $F_i$（命题 A.3.6），再取 $F_i$ 在 $K_i$ 中的代数闭包 $E_i$（命题 A.3.12），由命题 A.3.14 将同构 $\rho: F_1 \to F_2$ 扩张为 $\theta: E_1 \to E_2$。
+\end{proof}
+
+\begin{mthm}{定理}{7.5.4}
+理论 $\mathrm{ACF}$ 具有 QE。
+\end{mthm}
+
+\begin{proof}
+结合命题 7.4.3、定理 7.4.10、命题 7.5.2 与命题 7.5.3，对多项式等式与不等式组的存在语句直接验证条件 (2) 即得。
+\end{proof}
+
+\begin{mthm}{推论}{7.5.5--7.5.7}
+\begin{enumerate}
+  \item 若 $F \subseteq K$ 皆为代数闭域，则 $(F, 0, 1, +, -, \cdot) \preceq (K, 0, 1, +, -, \cdot)$（特别地 $\overline{\mathbb{Q}} \preceq \mathbb{C}$）。
+  \item 在任意代数闭域 $F$ 中，每个带参数可定义子集 $X \subseteq F$ 要么有限，要么余有限。
+  \item $\mathrm{ACF}_0$ 完备，且对每个素数 $p$，$\mathrm{ACF}_p$ 完备（由命题 7.4.9 及素环 $\mathbb{Z}$ 或 $\mathbb{Z}/p\mathbb{Z}$ 的嵌入即得）。
+\end{enumerate}
+\end{mthm}
+
+记 $\mathbb{F}_p = \mathbb{Z}/p\mathbb{Z}$，$\overline{\mathbb{F}}_p$ 为其代数闭包。
+
+\begin{mthm}{定理}{7.5.8（Lefschetz 转移原理）}
+设 $\mathcal{L}$ 为环的语言，$\sigma \in \mathrm{Sent}_{\mathcal{L}}$。以下六条等价：
+\begin{enumerate}
+  \item $\sigma \in \mathrm{ACF}_0$；
+  \item $(\mathbb{C}, 0, 1, +, -, \cdot) \models \sigma$；
+  \item 存在 $m \in \mathbb{N}$ 使对所有素数 $p > m$ 有 $\sigma \in \mathrm{ACF}_p$；
+  \item 存在 $m \in \mathbb{N}$ 使对所有素数 $p > m$ 有 $(\overline{\mathbb{F}}_p, 0, 1, +, -, \cdot) \models \sigma$；
+  \item 对无穷多个素数 $p$ 有 $\sigma \in \mathrm{ACF}_p$；
+  \item 对无穷多个素数 $p$ 有 $(\overline{\mathbb{F}}_p, 0, 1, +, -, \cdot) \models \sigma$。
+\end{enumerate}
+\end{mthm}
+
+\begin{proof}
+由完备性即得 $(1)\Leftrightarrow(2)$、$(3)\Leftrightarrow(4)$、$(5)\Leftrightarrow(6)$，且 $(3)\Rightarrow(5)$ 平凡。$(1)\Rightarrow(3)$ 由紧致性定理立即得出；$(5)\Rightarrow(1)$ 对 $\neg\sigma$ 用 $(1)\Rightarrow(3)$ 取逆否即得。
+\end{proof}
+
+\begin{mthm}{定理}{7.5.9（Ax--Grothendieck 定理）}
+从 $\mathbb{C}^n$ 到 $\mathbb{C}^n$ 的每个单射多项式映射都是满射。
+\end{mthm}
+
+\begin{proof}
+对任意固定 $n, d \in \mathbb{N}^+$，可写出环语言语句 $\sigma_{n,d}$ 断言从 $F^n$ 到 $F^n$ 的每个总次数不超过 $d$ 的单射多项式映射必为满射。由定理 7.5.8，只需对所有素数 $p$ 在 $\overline{\mathbb{F}}_p$ 中证明之。设 $f = (f_1, \dots, f_n) : \overline{\mathbb{F}}_p^n \to \overline{\mathbb{F}}_p^n$ 是单射多项式映射，任取 $(b_1, \dots, b_n) \in \overline{\mathbb{F}}_p^n$。令 $C$ 为 $f_1, \dots, f_n$ 的全部系数之有限集，令 $K$ 为 $\overline{\mathbb{F}}_p$ 中由 $C \cup \{b_1, \dots, b_n\}$ 生成的子域。因 $\overline{\mathbb{F}}_p$ 是有限域的直极限，故 $K$ 有限。于是 $f\upharpoonright K^n : K^n \to K^n$ 是有限集到自身的单射，从而必为满射，故存在 $(a_1, \dots, a_n) \in K^n \subseteq \overline{\mathbb{F}}_p^n$ 使 $f(a_1, \dots, a_n) = (b_1, \dots, b_n)$。
+\end{proof}
+
+\section*{习题}
+\addcontentsline{toc}{section}{习题}
+
+\noindent\textbf{第 7.1 节}
+\begin{enumerate}
+  \item 设 $\mathcal{M}$ 是 $\mathcal{L}$-结构，且 $M$ 中每个元素都由闭项命名。证明存在 $\mathcal{N} \equiv \mathcal{M}$ 含有一个不能由闭项命名的元素。
+  \item $(*)$ 设 $F$ 为域。(a) 用图与紧致性定理证明存在扩域 $E \supseteq F$ 使 $F[x]$ 中每个非常数多项式在 $E$ 中有根；(b) 迭代 (a) 证明存在代数闭扩域 $K \supseteq F$。
+\end{enumerate}
+
+\noindent\textbf{第 7.2 节}
+\begin{enumerate}
+  \setcounter{enumi}{2}
+  \item 设 $\mathcal{M}$ 为 $\mathrm{Th}(\mathcal{N})$ 的模型，$h(n) = \underline{n}^{\mathcal{M}}$。证明 $\mathcal{N} \cong \mathcal{M}$ 当且仅当 $h$ 是满射。
+  \item 在 $\mathbb{N}[x]$ 上定义 $p < q$ 当且仅当 $q - p$ 的首项系数为正。证明 $(\mathbb{N}[x], 0, 1, +, \cdot, <) \not\equiv \mathcal{N}$。
+  \item 令 $A = \{0\} \cup \{f \in \mathbb{Z}[x]\setminus\{0\} : f \text{ 的首项系数为正}\}$，按同样方式定义 $<$。证明 $(A, 0, 1, +, \cdot, <) \not\equiv \mathcal{N}$。
+  \item 证明命题 7.2.5。
+  \item 补全命题 7.2.13 的证明细节。
+  \item 令 $\psi(\mathtt{x}, \mathtt{y})$ 为 $\exists\mathtt{z}(\mathtt{x}\mathtt{\cdot}\mathtt{z} = \mathtt{y})$。(a) 证明任何算术非标准模型 $\mathcal{M}$ 都存在非零元 $a \in M$ 被所有正有限元整除；(b) 设 $P \subseteq \mathbb{N}$ 为素数集，$Q \subseteq P$，证明存在可数算术非标准模型 $\mathcal{M}$ 及 $a \in M_{\mathrm{inf}}$ 使对所有 $p \in Q$ 有 $(\mathcal{M}, p, a) \models \psi$，而对所有 $p \in P \setminus Q$ 有 $(\mathcal{M}, p, a) \models \neg\psi$。
+  \item $(*)$ 设 $\mathcal{M}$ 为算术非标准模型。证明 $\mathbb{N} \subseteq M$ 在 $\mathcal{M}$ 中不可定义（提示：考虑 $\mathbb{N}$ 上成立的归纳法）。
+\end{enumerate}
+
+\noindent\textbf{第 7.3 节}
+\begin{enumerate}
+  \setcounter{enumi}{9}
+  \item 证明对 $\mathcal{L}$-理论 $T$，以下等价：(a) 存在全称语句集 $\Sigma$ 使 $\mathrm{Cn}(\Sigma) = T$；(b) $T$ 的每个模型的子结构都是 $T$ 的模型。
+  \item 证明每个线序都可嵌入到 (a) 无端点稠密线序中；(b) 无端点离散线序（定义 6.5.23）中。
+  \item $(*)$ 证明每个交换消去幺半群都可嵌入到群中。
+\end{enumerate}
+
+\noindent\textbf{第 7.4 节}
+\begin{enumerate}
+  \setcounter{enumi}{12}
+  \item 设 $\mathcal{M}$ 是 $\mathrm{DLO}$ 的模型，确定 $M^2$ 中所有在 $\mathcal{M}$ 中可定义的子集。
+  \item 设 $\mathcal{M}$ 是 $\mathrm{DLO}$ 的模型，证明 $M$ 的子集带参数可定义当且仅当它是有限个开区间（允许无界）与点的并。
+  \item 证明无端点离散线序理论（定义 6.5.23）不具有 QE。
+  \item 在语言 $\mathcal{L} = \{\mathtt{0}, \mathtt{1}, \mathtt{+}\}$ 中令 $\mathcal{M} = (\mathbb{Z}, 0, 1, +), T = \mathrm{Th}(\mathcal{M})$。(a) 证明无量词可定义子集 $X \subseteq \mathbb{Z}$ 必有限或余有限；(b) 找一个既非有限亦非余有限的可定义子集从而说明 $T$ 无 QE。
+  \item 设 $\mathcal{L} = \{\mathtt{R}\}$，理论 $T$ 的模型是有无穷多个等价类且每个等价类无穷的等价关系。(a) 证明任意两可数模型同构且 $T$ 完备；(b) 验证题中给出的两个模型 $\mathcal{M} \equiv \mathcal{N}$ 但 $\mathcal{M} \not\cong \mathcal{N}$；(c) 证明 $T$ 具有 QE。
+  \item 设 $\mathcal{L} = \{\mathtt{f}\}$，$T$ 是无有限圈的双射理论。(a) 证明 $T$ 的所有模型无穷；(b) 给出一个不同构于 $(\mathbb{Z}, a \mapsto a+1)$ 的可数模型；(c) $(*)$ 证明 $T$ 具有 QE；(d) 证明 $T$ 完备。
+  \item 回顾随机图理论 $\mathrm{RG}$（定义 6.6.6）：(a) 证明 $\mathrm{RG}$ 具有 QE；(b) 确定 $\mathrm{RG}$ 任意模型 $\mathcal{M}$ 中 $M$ 的可定义子集。
+\end{enumerate}
+
+\noindent\textbf{第 7.5 节}
+\begin{enumerate}
+  \setcounter{enumi}{19}
+  \item 写出定理 7.5.9 证明中的语句 $\sigma_{2,2}$。
+  \item $(*)$ 证明 $\mathrm{ACF}$ 不是有限可公理化的。
+\end{enumerate}
+
+\noindent\textbf{综合习题}
+\begin{enumerate}
+  \setcounter{enumi}{21}
+  \item 设 $\mathcal{M}_1, \mathcal{M}_2, \dots$ 是 $\mathcal{L}$-结构链（$\mathcal{M}_k$ 是 $\mathcal{M}_{k+1}$ 的子结构）。(a) 在 $M = \bigcup_{k=1}^\infty M_k$ 上赋予 $\mathcal{L}$-结构使每个 $\mathcal{M}_k$ 为其子结构；(b) 证明 $\forall\exists$-语句在链并下保持；(c) 推广到由任意线序 $(A, <)$ 指标化的链。
+  \item $(*)$ 若上题中 $\mathcal{M}_k \preceq \mathcal{M}_{k+1}$（初等链），证明对所有 $k$ 有 $\mathcal{M}_k \preceq \mathcal{M}$，并推广到任意线序指标链。
+\end{enumerate}

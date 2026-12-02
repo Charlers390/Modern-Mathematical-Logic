@@ -1,0 +1,235 @@
+\chapter{公理集合论}
+\label{ch:ml8}
+
+集合论最初源于试图理解和分类实数集中的“小”或“可忽略”集合。康托尔（Cantor）早期对超穷领域的探索受到研究三角级数收敛点集的驱动。这些基本思想迅速成为分析学的基础，并渗透到数学的许多其他分支。自此，集合论既成为统一数学实践的方式，也成为数学家在各个领域驾驭无穷的工具。
+
+我们当然可以不引入逻辑就探索集合论观点，但那样在若干地方就必须依赖略显模糊的集合“性质”概念。相反，本章采用公理化进路：在一阶语言中陈述公理，并用该语言中的公式把“性质”概念精确化。尽管一阶逻辑存在显著局限，但令人惊叹的是，我们仍能将几乎全部数学编码进这一一阶理论之中；而且，我们甚至可以像研究群论的模型（即群）那样去研究集合论的模型。
+
+\section{公理的动机}
+\label{sec:8.1}
+
+我们研究的对象是\textbf{集合}（sets），仅配备一个表示成员关系的二元关系 $\in$。以下先非形式地引出各条公理：
+\begin{itemize}
+  \item \textbf{存在公理}（Axiom of Existence）：存在一个集合。
+  \item \textbf{外延公理}（Axiom of Extensionality）：对任意两个集合 $A$ 和 $B$，若 $A \subseteq B$ 且 $B \subseteq A$，则 $A = B$。这说明集合完全由其元素决定，无序、无重数，且除空集外不存在无元素的“原子”。
+  \item \textbf{分离公理}（Axiom of Separation）：为避免罗素悖论（Russell's paradox，$z = \{x : x \notin x\}$ 导致 $z \in z \iff z \notin z$），我们不允许由任意性质直接造出“过大”的集合 $\{x : P(x)\}$，而只允许从已知集合 $A$ 中分离出子集：对任意集合 $A$ 与性质 $P(x)$，存在集合 $\{x \in A : P(x)\}$。
+  \item \textbf{配对公理}（Axiom of Pairing）：对任意两个集合 $x, y$，存在集合 $A$ 使 $x \in A$ 且 $y \in A$。
+  \item \textbf{并集公理}（Axiom of Union）：对任意集合 $\mathcal{F}$，存在集合 $U$ 使对所有 $x$，若存在 $A \in \mathcal{F}$ 满足 $x \in A$，则 $x \in U$。
+  \item \textbf{幂集公理}（Axiom of Power Set）：对任意集合 $A$，存在集合 $\mathcal{F}$ 使对所有满足 $B \subseteq A$ 的集合 $B$，均有 $B \in \mathcal{F}$。
+  \item \textbf{无穷公理}（Axiom of Infinity）：采用冯·诺依曼构造，$0 = \emptyset$，后继 $S(x) = x \cup \{x\}$，从而 $1 = \{0\}, 2 = \{0, 1\}, \dots$。无穷公理断言：存在集合 $A$ 使 $\emptyset \in A$ 且对所有 $x \in A$ 有 $S(x) \in A$。所有此类集合中的最小者记作 $\omega$（自然数集）。
+  \item \textbf{替换公理}（Axiom of Replacement）：为了构造诸如 $\{\omega, \omega+1, \omega+2, \dots\}$ 或由集合 $A$ 指标化的集族 $\{A_x : x \in A\}$，规定：若 $A$ 是集合且性质 $P(x, y)$ 满足对每个 $x \in A$ 存在唯一集合 $y$ 使 $P(x, y)$ 成立，则存在集合 $B$，其元素恰为所有满足 $\exists x \in A\, P(x, y)$ 的 $y$。
+  \item \textbf{选择公理}（Axiom of Choice）：设 $\mathcal{F}$ 是由非空且两两不交的集合构成的集族，则存在集合 $C$ 使对每个 $A \in \mathcal{F}$，$C \cap A$ 恰含唯一元素。
+  \item \textbf{基础公理}（Axiom of Foundation）：为了排除循环隶属（如 $x \in x$）与无穷递降链 $\cdots \in x_2 \in x_1 \in x_0$，规定：对任意非空集合 $A$，存在 $x \in A$ 使得不存在集合 $z$ 同时满足 $z \in A$ 与 $z \in x$。
+\end{itemize}
+
+\section{一阶公理集合论}
+\label{sec:8.2}
+
+现在在仅含单个二元关系符号 $\mathtt{\in}$ 的一阶语言 $\mathcal{L} = \{\mathtt{\in}\}$ 中给出上述公理的形式版本（其中 $\vec{\mathtt{p}}$ 表示有限个参数变元）：
+\begin{itemize}
+  \item \textbf{存在公理}：$\exists\mathtt{x}(\mathtt{x} = \mathtt{x})$。
+  \item \textbf{外延公理}：$\forall\mathtt{a}\forall\mathtt{b}(\forall\mathtt{x}(\mathtt{x}\mathtt{\in}\mathtt{a} \leftrightarrow \mathtt{x}\mathtt{\in}\mathtt{b}) \to \mathtt{a} = \mathtt{b})$。
+  \item \textbf{分离公理（模式）}：对每个公式 $\varphi(\mathtt{x}, \vec{\mathtt{p}})$，
+  \[
+    \forall\vec{\mathtt{p}}\forall\mathtt{a}\exists\mathtt{b}\forall\mathtt{x}(\mathtt{x}\mathtt{\in}\mathtt{b} \leftrightarrow (\mathtt{x}\mathtt{\in}\mathtt{a} \wedge \varphi[\mathtt{x}, \vec{\mathtt{p}}])).
+  \]
+  \item \textbf{配对公理}：$\forall\mathtt{x}\forall\mathtt{y}\exists\mathtt{a}(\mathtt{x}\mathtt{\in}\mathtt{a} \wedge \mathtt{y}\mathtt{\in}\mathtt{a})$。
+  \item \textbf{并集公理}：$\forall\mathtt{f}\exists\mathtt{u}\forall\mathtt{x}(\exists\mathtt{a}(\mathtt{x}\mathtt{\in}\mathtt{a} \wedge \mathtt{a}\mathtt{\in}\mathtt{f}) \to \mathtt{x}\mathtt{\in}\mathtt{u})$。
+  \item \textbf{幂集公理}：$\forall\mathtt{a}\exists\mathtt{f}\forall\mathtt{b}(\forall\mathtt{x}(\mathtt{x}\mathtt{\in}\mathtt{b} \to \mathtt{x}\mathtt{\in}\mathtt{a}) \to \mathtt{b}\mathtt{\in}\mathtt{f})$。
+  \item \textbf{无穷公理}：$\exists\mathtt{a}(\exists\mathtt{z}(\mathtt{z}\mathtt{\in}\mathtt{a} \wedge \neg\exists\mathtt{w}(\mathtt{w}\mathtt{\in}\mathtt{z})) \wedge \forall\mathtt{x}(\mathtt{x}\mathtt{\in}\mathtt{a} \to \exists\mathtt{y}(\mathtt{y}\mathtt{\in}\mathtt{a} \wedge \forall\mathtt{w}(\mathtt{w}\mathtt{\in}\mathtt{y} \leftrightarrow (\mathtt{w}\mathtt{\in}\mathtt{x} \vee \mathtt{w} = \mathtt{x})))))$。
+  \item \textbf{替换公理（模式）}：对每个公式 $\varphi(\mathtt{x}, \mathtt{y}, \vec{\mathtt{p}})$，
+  \begin{align*}
+    \forall\vec{\mathtt{p}}\forall\mathtt{a}\big((\forall\mathtt{x}(\mathtt{x}\mathtt{\in}\mathtt{a} \to \exists\mathtt{y}\varphi[\mathtt{x},\mathtt{y},\vec{\mathtt{p}}]) &\wedge \forall\mathtt{x}(\mathtt{x}\mathtt{\in}\mathtt{a} \to \forall\mathtt{y}\forall\mathtt{z}((\varphi[\mathtt{x},\mathtt{y},\vec{\mathtt{p}}] \wedge \varphi[\mathtt{x},\mathtt{z},\vec{\mathtt{p}}]) \to \mathtt{y} = \mathtt{z}))) \\
+    &\to \exists\mathtt{b}\forall\mathtt{y}(\exists\mathtt{x}(\mathtt{x}\mathtt{\in}\mathtt{a} \wedge \varphi[\mathtt{x},\mathtt{y},\vec{\mathtt{p}}]) \leftrightarrow \mathtt{y}\mathtt{\in}\mathtt{b})\big).
+  \end{align*}
+  \item \textbf{选择公理}：
+  \begin{align*}
+    \forall\mathtt{f}\Big(\big(&\forall\mathtt{a}(\mathtt{a}\mathtt{\in}\mathtt{f} \to \exists\mathtt{x}(\mathtt{x}\mathtt{\in}\mathtt{a})) \\
+    &\wedge \forall\mathtt{a}\forall\mathtt{b}((\mathtt{a}\mathtt{\in}\mathtt{f} \wedge \mathtt{b}\mathtt{\in}\mathtt{f} \wedge \exists\mathtt{x}(\mathtt{x}\mathtt{\in}\mathtt{a} \wedge \mathtt{x}\mathtt{\in}\mathtt{b})) \to \mathtt{a} = \mathtt{b})\big) \\
+    \to {}&\exists\mathtt{c}\forall\mathtt{a}\big(\mathtt{a}\mathtt{\in}\mathtt{f} \to (\exists\mathtt{x}(\mathtt{x}\mathtt{\in}\mathtt{a} \wedge \mathtt{x}\mathtt{\in}\mathtt{c}) \\
+    &\qquad \wedge \forall\mathtt{x}\forall\mathtt{y}((\mathtt{x}\mathtt{\in}\mathtt{a} \wedge \mathtt{x}\mathtt{\in}\mathtt{c} \wedge \mathtt{y}\mathtt{\in}\mathtt{a} \wedge \mathtt{y}\mathtt{\in}\mathtt{c}) \to \mathtt{x} = \mathtt{y}))\big)\Big).
+  \end{align*}
+  \item \textbf{基础公理}：$\forall\mathtt{a}(\exists\mathtt{x}(\mathtt{x}\mathtt{\in}\mathtt{a}) \to \exists\mathtt{x}(\mathtt{x}\mathtt{\in}\mathtt{a} \wedge \neg\exists\mathtt{y}(\mathtt{y}\mathtt{\in}\mathtt{a} \wedge \mathtt{y}\mathtt{\in}\mathtt{x})))$。
+\end{itemize}
+
+记上述语句集为 $\mathrm{Ax}_{\mathrm{ZFC}}$，令 $\mathrm{ZFC} = \mathrm{Cn}(\mathrm{Ax}_{\mathrm{ZFC}})$（带选择公理的策梅洛-弗兰克尔集合论）；去掉选择公理所得理论记作 $\mathrm{ZF}$。
+
+由于 $\mathcal{L} = \{\mathtt{\in}\}$ 是可数语言，如果 $\mathrm{ZFC}$ 可满足，那么它必然既有可数模型也有不可数模型——尽管 $\mathrm{ZFC}$ 内部可以证明不可数集的存在，这一表面悖论称为\textbf{斯科伦悖论}（Skolem's paradox），我们将在第 8.7 节加以澄清。我们可以把 $\mathcal{L}$-结构形象地看作有向图：例如在结构 $\mathcal{N} = (\mathbb{N}, <)$ 中，外延、配对、并集、幂集、选择与基础公理皆成立，而分离、无穷与替换公理均不成立。此外，必须清楚区分我们进行逻辑推理所处的\textbf{元理论}（metatheory）与我们形式化构造的理论 $\mathrm{ZFC}$ 本身。
+
+\section{基本集合构造}
+\label{sec:8.3}
+
+以下我们在 $\mathrm{ZFC}$ 中（第 9.5 节前不使用选择公理，第 8.6 节前不使用幂集公理，全程除少数习题外不使用基础公理）自然地展开集合论。
+
+\begin{mdef}{定义}{8.3.1 与命题 8.3.2--8.3.6}
+记 $A \subseteq B$ 表示 $\forall c(c \in A \to c \in B)$。
+\begin{itemize}
+  \item \textbf{空集}（命题 8.3.2，定义 8.3.3）：由存在公理、分离公理（应用于 $\neg(\mathtt{x} = \mathtt{x})$）与外延公理，存在唯一不含任何元素的集合，记作 $\emptyset$。
+  \item \textbf{无全集}（命题 8.3.4）：不存在包含所有集合的集合 $u$（否则对 $u$ 与 $\neg(\mathtt{x}\mathtt{\in}\mathtt{x})$ 施分离得 $c$，导出 $c \in c \iff c \notin c$ 矛盾）。
+  \item \textbf{无序对与单元素集}（命题 8.3.5、推论 8.3.6、记号 8.3.7）：由配对、分离与外延公理，对任意 $a, b$ 存在唯一集合 $\{a, b\}$（特别地 $\{a\} = \{a, a\}$）。
+  \item \textbf{广义并}（命题 8.3.8、记号 8.3.9）：对任意集合 $\mathcal{F}$，由并集、分离与外延公理存在唯一集合 $\bigcup\mathcal{F} = \{a : \exists B \in \mathcal{F}(a \in B)\}$；记 $A \cup B = \bigcup\{A, B\}$。
+  \item \textbf{广义交}（命题 8.3.11、定义 8.3.12）：对任意\emph{非空}集合 $\mathcal{F}$，取 $C \in \mathcal{F}$，令 $\bigcap\mathcal{F} = \{a \in C : \forall B \in \mathcal{F}(a \in B)\}$；记 $A \cap B = \bigcap\{A, B\}$。
+\end{itemize}
+\end{mdef}
+
+\begin{mdef}{定义}{8.3.13（库拉托夫斯基有序对）与命题 8.3.14}
+对任意集合 $a, b$，定义有序对 $(a, b) = \{\{a\}, \{a, b\}\}$。则 $(a, b) = (c, d) \implies a = c \text{ 且 } b = d$。
+\end{mdef}
+
+\begin{mthm}{命题}{8.3.15（笛卡尔积）}
+对任意集合 $A, B$，存在唯一集合 $A \times B = \{(a, b) : a \in A \text{ 且 } b \in B\}$。
+\end{mthm}
+
+\begin{proof}
+对每个固定 $b \in B$，用替换公理于 $A$ 得 $S_b = \{(a, b) : a \in A\}$；再对 $B$ 用替换公理得 $\mathcal{F} = \{S_b : b \in B\}$，令 $A \times B = \bigcup\mathcal{F}$。
+\end{proof}
+
+\begin{mdef}{定义}{8.3.16--8.3.18（关系与函数）}
+\textbf{（二元）关系}是每个元素均为有序对的集合 $R$；其\textbf{定义域} $\mathrm{domain}(R) = \{a \in \bigcup\bigcup R : \exists b((a, b) \in R)\}$，\textbf{值域} $\mathrm{range}(R) = \{b \in \bigcup\bigcup R : \exists a((a, b) \in R)\}$。\textbf{函数} $f$ 是满足“对每个 $a \in \mathrm{domain}(f)$ 存在唯一 $b \in \mathrm{range}(f)$ 使 $(a, b) \in f$”的关系。
+\end{mdef}
+
+\begin{mdef}{定义}{8.3.19 与命题 8.3.20--8.3.22}
+对集合 $A, B$：
+\begin{enumerate}
+  \item $A \preceq B$ 表示存在单射 $f: A \to B$（传递，命题 8.3.20）；
+  \item $A \approx B$ 表示存在双射 $f: A \to B$（自反、对称、传递，命题 8.3.21）；
+  \item $A \prec B$ 表示 $A \preceq B$ 且 $A \not\approx B$。
+\end{enumerate}
+若 $A \neq \emptyset$ 且 $f: A \to B$ 为单射，则存在满左逆 $g: B \to A$ 使 $g \circ f = id_A$（命题 8.3.22；但满射存在单右逆一般需要选择公理，见命题 9.5.3）。
+\end{mdef}
+
+\section{自然数与归纳法}
+\label{sec:8.4}
+
+\begin{mdef}{定义}{8.4.1--8.4.6}
+令 $0 = \emptyset$，对任意集合 $x$ 定义后继 $S(x) = x \cup \{x\}$。称集合 $I$ 为\textbf{归纳集}（inductive），如果 $0 \in I$ 且对所有 $x \in I$ 有 $S(x) \in I$。由无穷公理与分离公理，存在唯一的最小归纳集（命题 8.4.4），记作 $\omega$（定义 8.4.5）。在 $\omega$ 上定义关系 $<$ 为 $m < n \iff m \in n$（定义 8.4.6）。
+\end{mdef}
+
+\begin{mthm}{命题}{8.4.7--8.4.15 与定理 8.4.16}
+\begin{enumerate}
+  \item 不存在 $n \in \omega$ 使 $n < 0$；对所有 $m, n \in \omega$，$m < S(n) \iff m \le n$（命题 8.4.7）。
+  \item \textbf{步归纳原理}（命题 8.4.8）：若 $X \subseteq \omega$ 满足 $0 \in X$ 且 $n \in X \Rightarrow S(n) \in X$，则 $X = \omega$。
+  \item 对所有 $n \in \omega$ 有 $0 \le n$（命题 8.4.9）、$n \subseteq \omega$（命题 8.4.10），且要么 $n = 0$ 要么存在 $m \in \omega$ 使 $n = S(m)$（命题 8.4.11）。
+  \item $<$ 在 $\omega$ 上传递（命题 8.4.12），满足 $S(m) \le n \iff m < n$（命题 8.4.13），且反自反（命题 8.4.14）。
+  \item \textbf{序归纳原理}（命题 8.4.15）：若 $X \subseteq \omega$ 满足“只要对所有 $m < n$ 有 $m \in X$ 则 $n \in X$”，则 $X = \omega$。
+  \item \textbf{定理 8.4.16}：关系 $<$ 是 $\omega$ 上的良序。
+\end{enumerate}
+\end{mthm}
+
+\section{有限集、有限幂与递归}
+\label{sec:8.5}
+
+\begin{mdef}{定义}{8.5.1 与命题 8.5.2--8.5.7}
+称集合 $A$ 为\textbf{有限的}（finite），若存在 $n \in \omega$ 使 $A \approx n$；否则称 $A$ 为\textbf{无穷的}。
+\begin{itemize}
+  \item 对所有 $n \in \omega$，任意单射 $f: n \to n$ 必为双射（命题 8.5.2，对 $n$ 归纳）。
+  \item \textbf{鸽巢原理}（推论 8.5.3）：若 $m, n \in \omega$ 且 $m < n$，则 $n \not\preceq m$。从而 $m \approx n \Rightarrow m = n$（推论 8.5.4），每个有限集 $A$ 对应的 $n \in \omega$ 唯一（推论 8.5.5），称为 $A$ 的\textbf{基数} $|A|$（定义 8.5.6）。
+  \item 对非空集 $A$ 与 $n \in \omega$，三者等价：(1) $A \preceq n$；(2) 存在满射 $g: n \to A$；(3) $A$ 有限且 $|A| \le n$（命题 8.5.7）。
+\end{itemize}
+\end{mdef}
+
+利用替换公理与归纳法（无需幂集公理），对任意集合 $A$ 与 $n \in \omega$，存在所有从 $n$ 到 $A$ 的函数构成的唯一集合 $A^n$（命题 8.5.8），以及所有来自 $A$ 的有限序列构成的集合 $A^{<\omega} = \bigcup_{n\in\omega} A^n$（命题 8.5.9）。
+
+\begin{mthm}{定理}{8.5.10（$\omega$ 上的步递归定义）}
+设 $A$ 为集合，$b \in A$，$g: \omega \times A \to A$。则存在唯一函数 $f: \omega \to A$ 满足 $f(0) = b$ 且对所有 $n \in \omega$ 有 $f(S(n)) = g(n, f(n))$。
+\end{mthm}
+
+\begin{proof}
+称 $\sigma: S(n) \to A$ 为\textbf{相容序列}（coherent），若 $\sigma(0) = b$ 且对所有 $k < n$ 有 $\sigma(S(k)) = g(k, \sigma(k))$。对 $n \in \omega$ 归纳证存在唯一相容序列 $\sigma_n : S(n) \to A$，且 $m < n \Rightarrow \sigma_n\upharpoonright S(m) = \sigma_m$。令 $f(n) = \sigma_n(n)$ 即可验证满足要求且唯一。
+\end{proof}
+
+同理可得带参数的步递归定理（定理 8.5.11），据此在 $\omega$ 上递归定义加法 $+$（$m + 0 = m,\ m + S(n) = S(m+n)$，定义 8.5.12，满足 $0 + n = n$ 与结合律，命题 8.5.13--8.5.14）和乘法 $\cdot$（$m \cdot 0 = 0,\ m \cdot S(n) = (m \cdot n) + m$，定义 8.5.15）。类似地，利用定义域为 $n$ 的相容序列可证 $\omega$ 上的\textbf{序递归定理}：
+
+\begin{mthm}{定理}{8.5.16 与定理 8.5.17（$\omega$ 上的递归定义）}
+设 $A$ 为集合，$g: A^{<\omega} \to A$，则存在唯一函数 $f: \omega \to A$ 使对所有 $n \in \omega$ 有 $f(n) = g(f\upharpoonright n)$（带参数版本：对 $g: P \times A^{<\omega} \to A$，存在唯一 $f: P \times \omega \to A$ 使 $f(p, n) = g(p, f_p\upharpoonright n)$）。
+\end{mthm}
+
+\section{可数集与不可数集}
+\label{sec:8.6}
+
+由命题 8.5.2 易证 $\omega$ 是无穷集（命题 8.6.1），从而若 $\omega \preceq A$ 则 $A$ 无穷（推论 8.6.2）。在 $\omega$ 基础上，用等价类可构造整数集 $\mathbb{Z}$ 与有理数集 $\mathbb{Q}$，再通过戴德金分割（首次实质用到幂集公理）构造实数集 $\mathbb{R} \subseteq \mathcal{P}(\mathbb{Q})$。同样利用幂集与分离公理，对任意集合 $A, B$ 存在所有从 $B$ 到 $A$ 的函数之集 $A^B = \{f \in \mathcal{P}(B \times A) : f \text{ 是定义域为 } B \text{ 的函数}\}$（命题 8.6.3）。
+
+\begin{mdef}{定义}{8.6.4 与命题 8.6.5}
+称集合 $A$ 为\textbf{可数无穷的}，若 $A \approx \omega$；称为\textbf{可数的}，若 $A$ 有限或可数无穷；否则称为\textbf{不可数的}。对非空集 $A$，以下等价：(1) $A \preceq \omega$；(2) 存在满射 $g: \omega \to A$；(3) $A$ 可数（命题 8.6.5）。
+\end{mdef}
+
+由此立得：两可数集之并可数（推论 8.6.6），$\omega \times \omega$ 可数无穷（$f(m, n) = 2^m(2n+1)$ 单射，推论 8.6.7），两可数集之积可数（推论 8.6.8），$\mathbb{Z}$ 与 $\mathbb{Q}$ 皆可数无穷（推论 8.6.9）。
+
+\begin{mthm}{命题}{8.6.10 与定理 8.6.11（康托尔定理）}
+对任意集合 $A$，有 $2^A \approx \mathcal{P}(A)$（通过特征函数），且 $A \prec 2^A \approx \mathcal{P}(A)$。
+\end{mthm}
+
+\begin{proof}
+$a \mapsto \{a\}$ 给出 $A \preceq \mathcal{P}(A) \approx 2^A$。对任意 $F: A \to 2^A$，令 $g(a) = 1 - F(a)(a)$，则 $g \notin \mathrm{range}(F)$，故不存在满射。
+\end{proof}
+
+\begin{mthm}{定理}{8.6.12（康托尔--施罗德--伯恩斯坦定理）}
+设 $A, B$ 为集合。若 $A \preceq B$ 且 $B \preceq A$，则 $A \approx B$。
+\end{mthm}
+
+\begin{proof}
+取单射 $f: A \to B$ 与 $g: B \to A$。令 $D = B \setminus \mathrm{range}(f)$，递归定义 $p: \omega \times D \to A$ 使 $p(0, b) = g(b)$ 且 $p(S(n), b) = g(f(p(n, b)))$，令 $C = \mathrm{range}(p) \subseteq \mathrm{range}(g)$。定义 $h: A \to B$ 为：当 $a \notin C$ 时 $h(a) = f(a)$，当 $a \in C$ 时 $h(a) = g^{-1}(a)$。逐项验证 $h$ 为双射。
+\end{proof}
+
+\begin{mthm}{命题}{8.6.13--8.6.20}
+\begin{enumerate}
+  \item $2^\omega \approx \mathbb{R}$（由 $x \mapsto \{q \in \mathbb{Q} : q < x\}$ 得 $\mathbb{R} \preceq \mathcal{P}(\mathbb{Q}) \approx 2^\omega$，由 $q \mapsto \sum_{n=0}^\infty \frac{q(n)}{10^n}$ 得 $2^\omega \preceq \mathbb{R}$，命题 8.6.13）。
+  \item 任意非空开区间 $(a, b) \approx 2^\omega$（引理 8.6.14、命题 8.6.15），从而任意非空开集 $A \subseteq \mathbb{R}$ 满足 $A \approx 2^\omega$（推论 8.6.16）。
+  \item 称闭集 $P \subseteq \mathbb{R}$ 为\textbf{完备集}（perfect），如果它没有孤立点（定义 8.6.17）。利用将有界完备集三等分并递归构造区间套二叉树的方法（命题 8.6.18--8.6.19），可得：每个非空完备集 $P \subseteq \mathbb{R}$ 均满足 $P \approx 2^\omega$（命题 8.6.20）。
+\end{enumerate}
+\end{mthm}
+
+\section{模型、集合与类}
+\label{sec:8.7}
+
+回到斯科伦悖论：假设 $\mathcal{M}$ 是 $\mathrm{ZFC}$ 的一个可数模型。在元理论看来，$M$ 本身只有可数个顶点，因而指向代表 $\mathbb{R}$ 的顶点 $r \in M$ 的顶点集在元理论中也是可数的；但在 $\mathcal{M}$ 内部，$\mathbb{R}$ 不可数只是说 $M$ 中\emph{不存在}编码从 $\omega^{\mathcal{M}}$ 到 $r$ 的双射的顶点——这毫不矛盾，因为 $\mathcal{M}$ 根本“看不到”元理论中的那个双射！
+
+\begin{mdef}{定义}{8.7.1--8.7.4}
+给定 $\mathcal{L} = \{\mathtt{\in}\}$ 中的公式 $\varphi(\mathtt{x}, \vec{\mathtt{p}})$ 及参数集合，称所有满足 $\varphi[\mathtt{x}, \vec{\mathtt{p}}]$ 的（内部）集合 $x$ 所成的汇集 $\{x : P(x)\}$ 为一个\textbf{类}（class）。记 $\mathbf{V} = \{x : x = x\}$ 为全体集合之类。不是集合的类称为\textbf{真类}（proper class，例如 $\mathbf{V}$ 以及所有群的类）。
+\end{mdef}
+
+利用类的语言，分离公理可重述为“类与集合的交是集合”，替换公理可重述为“定义域为集合的类函数其值域必为集合”。进而可将递归定理推广到以类函数 $\mathbf{G}: \omega \times \mathbf{V} \to \mathbf{V}$ 为迭代器的版本（定理 8.7.5），例如由此可合法定义 $f(0) = \omega,\ f(S(n)) = \mathcal{P}(f(n))$。注意，全称量化于类的定理在 $\mathrm{ZFC}$ 内部实际上是无穷多条定理的模式（每个公式一条）。
+
+\section*{习题}
+\addcontentsline{toc}{section}{习题}
+
+\noindent\textbf{第 8.1--8.3 节}
+\begin{enumerate}
+  \item 用朴素集合论解释非形式版基础公理为何排除了 $\in$ 的无穷递降链。
+  \item 在 $\mathcal{L} = \{\mathtt{\in}\}$ 中写出表达“$\mathtt{x}$ 是 $\mathtt{y}$ 的真子集”的公式 $\varphi(\mathtt{x}, \mathtt{y})$。
+  \item 若将替换公理最后条款中的 $\leftrightarrow$ 弱化为 $\to$，证明结构 $\mathcal{N} = (\mathbb{N}, <)$ 满足该弱化替换公理。
+  \item 对结构 $\mathcal{Z} = (\mathbb{Z}, \mid)$（整除关系），逐条判定哪些 $\mathrm{ZFC}$ 公理为真。
+  \item 证明若 $a \in A, b \in B$，则 $(a, b) \in \mathcal{P}(\mathcal{P}(A \cup B))$（从而可用幂集与分离构造 $A \times B$）。
+  \item 由公理证明对任意集合 $a, b, c$，集合 $\{a, b, c\}$ 存在。
+  \item 若改定义 $(a, b) = \{\{0, a\}, \{1, b\}\}$，命题 8.3.14 是否仍成立？请说明理由。
+\end{enumerate}
+
+\noindent\textbf{第 8.4--8.5 节}
+\begin{enumerate}
+  \setcounter{enumi}{7}
+  \item 证明对所有 $m, n \in \omega$，若 $m < n$，则 $S(m) < S(n)$。
+  \item 证明对 $m, n \in \omega$：(a) $m \cup n = \max\{m, n\}$；(b) $m \cap n = \min\{m, n\}$。
+  \item 证明对任意 $n \in \omega$，每个非空子集 $X \subseteq n$ 均有最大元。
+  \item 证明不存在函数 $f: \omega \to \omega$ 使对所有 $n \in \omega$ 有 $f(S(n)) < f(n)$。
+  \item 证明三种归纳法变体：(a) 从 $k \in \omega$ 开始的步归纳；(b) 截止到 $k \in \omega$ 的有限步归纳；(c) $\omega \times \omega$ 上的词典序双重归纳。
+  \item 证明有限集 $A$ 的任意子集 $B \subseteq A$ 有限且 $|B| \le |A|$。
+  \item 证明有限集基数的三条基本性质：(a) $b \notin A \Rightarrow |A \cup \{b\}| = |A| + 1$；(b) $A \cap B = \emptyset \Rightarrow |A \cup B| = |A| + |B|$；(c) $|A \times B| = |A| \cdot |B|$。
+  \item 证明对所有 $m, n \in \omega$：(a) $1 \cdot n = n$；(b) $1 + n = S(n)$；(c) $m + n = n + m$。
+  \item (a) 说明如何用定理 8.5.10 形式定义 $f(n) = 2^n$；(b) 证明若 $|A| = n$，则 $|\mathcal{P}(A)| = 2^n$。
+  \item 证明对 $m, n, k \in \omega$，若 $m < n$，则 $m + k < n + k$。
+  \item 证明线序 $(A, <)$ 的每个非空有限子集均有最小元。
+  \item 证明对 $n \in \omega$，任意满射 $g: n \to n$ 必为双射。
+\end{enumerate}
+
+\noindent\textbf{第 8.6--8.7 节}
+\begin{enumerate}
+  \setcounter{enumi}{19}
+  \item 证明 $\omega$ 的每个有界子集有限，每个无界子集可数无穷。
+  \item 设 $f: \omega \to \omega$ 为单射，证明对所有 $k \in \omega$ 存在 $n \in \omega$ 使 $f(n) > k$。
+  \item 给定集族 $\{A_i : i \in I\}$，说明为何笛卡尔积 $\prod_{i \in I} A_i$ 是集合。
+  \item 证明 (a) $2^\omega \times 2^\omega \approx 2^\omega$；(b) $\mathbb{R} \times \mathbb{R} \approx \mathbb{R}$。
+  \item 证明 (a) $(2^\omega)^\omega \approx 2^{\omega \times \omega}$；(b) $(2^\omega)^\omega \approx 2^\omega$；(c) $\omega^\omega \approx 2^\omega$。
+  \item 证明所有有序对之类是真类。
+  \item 设 $a$ 为集合，用定理 8.7.5 证明存在包含 $a$ 且对后继封闭的最小集合 $B$。
+  \item $(*)$ 证明若 $\mathrm{ZFC}$ 可满足，则存在 $\mathrm{ZFC}$ 的模型 $\mathcal{M}$ 使其内部的 $\omega$ 在元理论看来是不可数的。
+\end{enumerate}
